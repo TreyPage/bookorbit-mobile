@@ -6,6 +6,7 @@ on:
       - main
       - 'feat/**'
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -62,5 +63,5 @@ jobs:
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Lagrange-debug-apk
+          name: BookOrbit-Mobile-debug-apk
           path: app/build/outputs/apk/debug/Lagrange-debug-*.apk
