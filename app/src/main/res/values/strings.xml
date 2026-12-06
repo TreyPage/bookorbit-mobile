@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">BookOrbit Mobile</string>
+    <string name="app_name">Tomeward Mobile</string>
     <string name="settings_category_permissions">Permissions</string>
     <string name="settings_category_permissions_summary">Android permissions used by Lagrange</string>
     <string name="settings_permissions_summary">Android permissions used by Lagrange</string>
