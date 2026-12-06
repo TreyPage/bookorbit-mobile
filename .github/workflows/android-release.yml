@@ -33,6 +33,17 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
 
+      - name: Validate release version and run checks
+        run: |
+          chmod +x gradlew
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected a stable semantic version tag." >&2; exit 1; }
+          declared="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)"
+          test "$declared" = "$version" || { echo "Release tag does not match versionName." >&2; exit 1; }
+          test -f "docs/release-notes/v${version}.md"
+          python3 -m unittest tools/test_check_hardcoded_ui_strings.py
+          ./gradlew testDebugUnitTest lintDebug assembleDebugAndroidTest --no-daemon --console=plain
+
       - name: Configure release signing
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
