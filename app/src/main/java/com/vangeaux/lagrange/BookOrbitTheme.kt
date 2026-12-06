@@ -16,13 +16,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val OrbitNavy = Color(0xFF102A43)
-private val OrbitNavyDeep = Color(0xFF071B2B)
-private val OrbitAmber = Color(0xFFF0B429)
-private val OrbitPaper = Color(0xFFFAF6ED)
-private val OrbitSurface = Color(0xFFFFFCF6)
-private val OrbitSlate = Color(0xFF486581)
-private val OrbitMist = Color(0xFFD9E2EC)
+private val TomewardForest = Color(0xFF315A43)
+private val TomewardInk = Color(0xFF202D25)
+private val TomewardGold = Color(0xFFD8B66D)
+private val TomewardPaper = Color(0xFFF7F3E9)
+private val TomewardSurface = Color(0xFFFFFCF3)
+private val TomewardSage = Color(0xFF526355)
+private val TomewardMist = Color(0xFFC4D0C2)
 
 internal val LocalColorEinkTheme = staticCompositionLocalOf { false }
 
@@ -30,24 +30,24 @@ internal fun isColorEinkTheme(themeMode: AppThemeMode): Boolean =
     themeMode == AppThemeMode.COLOR_EINK
 
 private val LightColors = lightColorScheme(
-    primary = OrbitNavy,
+    primary = TomewardForest,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFDCEAF2),
-    onPrimaryContainer = OrbitNavyDeep,
-    secondary = Color(0xFF8A5A00),
+    primaryContainer = Color(0xFFDCEBDD),
+    onPrimaryContainer = TomewardInk,
+    secondary = Color(0xFF78551B),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFDEA1),
-    onSecondaryContainer = Color(0xFF2B1A00),
-    tertiary = OrbitSlate,
+    secondaryContainer = Color(0xFFF2D9A0),
+    onSecondaryContainer = Color(0xFF2B2110),
+    tertiary = TomewardSage,
     onTertiary = Color.White,
-    background = OrbitPaper,
-    onBackground = OrbitNavyDeep,
-    surface = OrbitSurface,
-    onSurface = OrbitNavyDeep,
-    surfaceVariant = Color(0xFFEAF0F3),
-    onSurfaceVariant = Color(0xFF40515D),
-    outline = Color(0xFF71828D),
-    outlineVariant = OrbitMist,
+    background = TomewardPaper,
+    onBackground = TomewardInk,
+    surface = TomewardSurface,
+    onSurface = TomewardInk,
+    surfaceVariant = Color(0xFFE5EBDD),
+    onSurfaceVariant = Color(0xFF526355),
+    outline = Color(0xFF65786A),
+    outlineVariant = TomewardMist,
     error = Color(0xFFBA1A1A),
     onError = Color.White
 )
@@ -96,24 +96,24 @@ private val ColorEinkColors = lightColorScheme(
 )
 
 private val CharcoalColors = darkColorScheme(
-    primary = Color(0xFFA8CDE0),
-    onPrimary = Color(0xFF0B3445),
-    primaryContainer = Color(0xFF263E49),
-    onPrimaryContainer = Color(0xFFD0EAF5),
-    secondary = OrbitAmber,
+    primary = Color(0xFFD8B66D),
+    onPrimary = Color(0xFF292313),
+    primaryContainer = Color(0xFF354B3D),
+    onPrimaryContainer = Color(0xFFE1EDDF),
+    secondary = TomewardGold,
     onSecondary = Color(0xFF422D00),
     secondaryContainer = Color(0xFF55400D),
-    onSecondaryContainer = Color(0xFFFFDEA1),
+    onSecondaryContainer = Color(0xFFF2D9A0),
     tertiary = Color(0xFFC7C7CC),
     onTertiary = Color(0xFF2A292D),
-    background = Color(0xFF0D0D0F),
-    onBackground = Color(0xFFF1F1F3),
-    surface = Color(0xFF151517),
-    onSurface = Color(0xFFF1F1F3),
-    surfaceVariant = Color(0xFF222226),
-    onSurfaceVariant = Color(0xFFC8C7CC),
-    outline = Color(0xFF929198),
-    outlineVariant = Color(0xFF424147),
+    background = Color(0xFF141C18),
+    onBackground = Color(0xFFF1EBDD),
+    surface = Color(0xFF1C2921),
+    onSurface = Color(0xFFF1EBDD),
+    surfaceVariant = Color(0xFF24352C),
+    onSurfaceVariant = Color(0xFFB6C4B9),
+    outline = Color(0xFF8F9F93),
+    outlineVariant = Color(0xFF43534A),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
@@ -121,14 +121,14 @@ private val CharcoalColors = darkColorScheme(
 )
 
 private val WarmBlackColors = darkColorScheme(
-    primary = Color(0xFFB7D4E2),
-    onPrimary = Color(0xFF123542),
-    primaryContainer = Color(0xFF294751),
-    onPrimaryContainer = Color(0xFFD2ECF7),
-    secondary = OrbitAmber,
+    primary = Color(0xFFD8B66D),
+    onPrimary = Color(0xFF292313),
+    primaryContainer = Color(0xFF51442C),
+    onPrimaryContainer = Color(0xFFF2D9A0),
+    secondary = TomewardGold,
     onSecondary = Color(0xFF422D00),
     secondaryContainer = Color(0xFF57420E),
-    onSecondaryContainer = Color(0xFFFFDEA1),
+    onSecondaryContainer = Color(0xFFF2D9A0),
     tertiary = Color(0xFFD5C4AE),
     onTertiary = Color(0xFF392F23),
     background = Color(0xFF100E0B),
@@ -146,14 +146,14 @@ private val WarmBlackColors = darkColorScheme(
 )
 
 private val OledBlackColors = darkColorScheme(
-    primary = Color(0xFFA8CDE0),
-    onPrimary = Color(0xFF073447),
-    primaryContainer = Color(0xFF1C3D4A),
-    onPrimaryContainer = Color(0xFFC8E8F7),
-    secondary = OrbitAmber,
+    primary = Color(0xFFD8B66D),
+    onPrimary = Color(0xFF292313),
+    primaryContainer = Color(0xFF354B3D),
+    onPrimaryContainer = Color(0xFFE1EDDF),
+    secondary = TomewardGold,
     onSecondary = Color(0xFF422D00),
     secondaryContainer = Color(0xFF4C3908),
-    onSecondaryContainer = Color(0xFFFFDEA1),
+    onSecondaryContainer = Color(0xFFF2D9A0),
     tertiary = Color(0xFFCCCCD0),
     onTertiary = Color(0xFF29292C),
     background = Color.Black,
