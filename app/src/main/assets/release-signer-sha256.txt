@@ -1,1 +1,1 @@
-# Tomeward release certificate SHA-256 fingerprint not configured.
+1f72e44ae6cfccd6a5564619ac479481a4d35e8822f8e92d75de7e4dcd9f3016
