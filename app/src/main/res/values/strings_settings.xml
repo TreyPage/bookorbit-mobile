@@ -260,4 +260,6 @@
     <string name="settings_about_link_notices">Third-party notices</string>
     <string name="settings_about_link_upstream">Original Lagrange Reader project</string>
     <string name="settings_about_debug_updates">Automatic and manual release checks are disabled in debug builds.</string>
+    <string name="settings_reading_focus">Reading focus mode</string>
+    <string name="settings_reading_focus_summary">Hide server management while keeping native browsing, reading, listening and downloads available.</string>
 </resources>

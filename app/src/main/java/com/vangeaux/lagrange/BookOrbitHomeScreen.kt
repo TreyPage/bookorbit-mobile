@@ -1282,6 +1282,7 @@ internal fun NativeLibraryBrowserScreen(
     val filteredBooks = remoteSearchResults.orEmpty()
     var showLibraryPicker by rememberSaveable { mutableStateOf(false) }
     var showMoreMenu by rememberSaveable { mutableStateOf(false) }
+    var showServerManagement by remember(state.serverUrl, state.profileId) { mutableStateOf(false) }
     var showProfileMenu by rememberSaveable { mutableStateOf(false) }
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     var libraryTab by rememberSaveable { mutableStateOf(LibraryTab.RECOMMENDED) }
@@ -1563,6 +1564,10 @@ internal fun NativeLibraryBrowserScreen(
         }
     }
 
+    if (showServerManagement && !state.isOfflineSnapshot && !appPreferences.readingFocusMode) {
+        ServerManagementDialog(state.serverUrl, onClose = { showServerManagement = false })
+    }
+
     if (showMoreMenu) {
         val moreSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(
@@ -1578,6 +1583,10 @@ internal fun NativeLibraryBrowserScreen(
             MoreMenu(
                 seriesAvailable = seriesCatalogAvailable,
                 authorsAvailable = authorsAvailable,
+                onManageServer = if (state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
+                    showMoreMenu = false
+                    showServerManagement = true
+                }),
                 onCollections = {
                     showMoreMenu = false
                     destination = BrowserDestination.COLLECTIONS
@@ -2760,7 +2769,8 @@ private fun MoreMenu(
     onSeries: () -> Unit,
     onAuthors: () -> Unit,
     onAnnotations: () -> Unit,
-    onLocalBooks: () -> Unit
+    onLocalBooks: () -> Unit,
+    onManageServer: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -2772,6 +2782,13 @@ private fun MoreMenu(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             style = MaterialTheme.typography.headlineSmall
         )
+        if (onManageServer != null) {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.management_title)) },
+                leadingContent = { Icon(Icons.Default.Settings, contentDescription = null) },
+                modifier = Modifier.testTag("more-menu-manage-server").clickable(onClick = onManageServer)
+            )
+        }
         ListItem(
             headlineContent = { Text(stringResource(R.string.browse_collections)) },
             leadingContent = { Icon(Icons.Default.CollectionsBookmark, contentDescription = null) },
@@ -4344,6 +4361,17 @@ internal fun OptionsScreen(
                 value = themeLabels.getValue(preferences.themeMode),
                 testTag = "options-theme",
                 onClick = { openDialog = OptionsDialog.THEME }
+            )
+        }
+        if (selectedCategory == OptionsCategory.GENERAL) item(key = "reading-focus") {
+            AppPreferenceSwitchRow(
+                title = stringResource(R.string.settings_reading_focus),
+                summary = stringResource(R.string.settings_reading_focus_summary),
+                checked = preferences.readingFocusMode,
+                testTag = "options-reading-focus",
+                onCheckedChange = {
+                    onPreferencesChange(preferences.copy(readingFocusMode = it))
+                }
             )
         }
         if (selectedCategory == OptionsCategory.GENERAL) item(key = "opening-screen") {

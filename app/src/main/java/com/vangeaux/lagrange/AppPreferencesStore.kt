@@ -97,7 +97,8 @@ data class AppPreferences(
     val libraryReaderPreferences: Map<String, LibraryReaderPreferences> = emptyMap(),
     val libraryBrowseOptionsExpanded: Map<String, Boolean> = emptyMap(),
     val lockedBookFilters: Map<String, String> = emptyMap(),
-    val lockedSeriesFilters: Map<String, String> = emptyMap()
+    val lockedSeriesFilters: Map<String, String> = emptyMap(),
+    val readingFocusMode: Boolean = false
 )
 
 internal class AppPreferencesStore(context: Context) {
@@ -117,6 +118,7 @@ internal class AppPreferencesStore(context: Context) {
             preferences.getString(DEFAULT_OPENING_SCREEN_KEY, null)
         ),
         reduceMotion = preferences.getBoolean(REDUCE_MOTION_KEY, false),
+        readingFocusMode = preferences.getBoolean(READING_FOCUS_MODE_KEY, false),
         hideNavigationBarWhileReading = preferences.getBoolean(HIDE_NAVIGATION_BAR_WHILE_READING_KEY, true),
         hideStatusBarWhileReading = preferences.getBoolean(HIDE_STATUS_BAR_WHILE_READING_KEY, false),
         showEpubTapZoneTutorialAfterChanges = preferences.getBoolean(
@@ -219,6 +221,7 @@ internal class AppPreferencesStore(context: Context) {
                 defaultOpeningScreenStorageValue(value.defaultOpeningScreen)
             )
             .putBoolean(REDUCE_MOTION_KEY, value.reduceMotion)
+            .putBoolean(READING_FOCUS_MODE_KEY, value.readingFocusMode)
             .putBoolean(HIDE_NAVIGATION_BAR_WHILE_READING_KEY, value.hideNavigationBarWhileReading)
             .putBoolean(HIDE_STATUS_BAR_WHILE_READING_KEY, value.hideStatusBarWhileReading)
             .putBoolean(
@@ -435,6 +438,7 @@ internal class AppPreferencesStore(context: Context) {
         const val THEME_MODE_KEY = "theme_mode"
         const val DEFAULT_OPENING_SCREEN_KEY = "default_opening_screen"
         const val REDUCE_MOTION_KEY = "reduce_motion"
+        const val READING_FOCUS_MODE_KEY = "reading_focus_mode"
         const val HIDE_NAVIGATION_BAR_WHILE_READING_KEY = "hide_navigation_bar_while_reading"
         const val HIDE_STATUS_BAR_WHILE_READING_KEY = "hide_status_bar_while_reading"
         const val SHOW_EPUB_TAP_ZONE_TUTORIAL_AFTER_CHANGES_KEY =
