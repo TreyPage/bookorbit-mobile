@@ -585,7 +585,7 @@ private fun LoadingScreen() {
                 contentDescription = stringResource(R.string.cd_lagrange_logo),
                 modifier = Modifier.size(96.dp)
             )
-            Text("Lagrange", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
             Text(
                 stringResource(R.string.shell_tagline),
                 color = MaterialTheme.colorScheme.secondary,
@@ -616,7 +616,7 @@ private fun StartupScreen(message: String) {
                 contentDescription = stringResource(R.string.cd_lagrange_logo),
                 modifier = Modifier.size(80.dp)
             )
-            Text("Lagrange", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
             Text(
                 message,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
