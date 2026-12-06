@@ -15,13 +15,13 @@ class ReleaseApkCacheTest {
     fun `cleanup deletes installed versions and older files but keeps newer update candidates`() {
         val cacheDir = temporaryFolder.newFolder("release-apk-cache")
         val updateDir = File(cacheDir, "update-apks").apply { mkdirs() }
-        val obsoleteApk = File(updateDir, "Lagrange-2.1.2.apk").apply { writeText("old") }
-        val installedApk = File(updateDir, "Lagrange-2.1.3.apk").apply { writeText("current") }
-        val obsoletePartial = File(updateDir, "Lagrange-2.1.2.apk.part").apply { writeText("partial") }
-        val pendingApk = File(updateDir, "Lagrange-2.1.4.apk").apply { writeText("pending") }
-        val pendingPartial = File(updateDir, "Lagrange-2.1.4.apk.part").apply { writeText("pending-partial") }
+        val obsoleteApk = File(updateDir, "Tomeward-Mobile-2.1.2.apk").apply { writeText("old") }
+        val installedApk = File(updateDir, "Tomeward-Mobile-2.1.3.apk").apply { writeText("current") }
+        val obsoletePartial = File(updateDir, "Tomeward-Mobile-2.1.2.apk.part").apply { writeText("partial") }
+        val pendingApk = File(updateDir, "Tomeward-Mobile-2.1.4.apk").apply { writeText("pending") }
+        val pendingPartial = File(updateDir, "Tomeward-Mobile-2.1.4.apk.part").apply { writeText("pending-partial") }
         val unrelatedApk = File(updateDir, "other-app.apk").apply { writeText("unrelated") }
-        val backupFile = File(updateDir, "Lagrange-2.1.2.apk.bak").apply { writeText("backup") }
+        val backupFile = File(updateDir, "Tomeward-Mobile-2.1.2.apk.bak").apply { writeText("backup") }
 
         ReleaseApkCache.cleanupInstalledOrOlder(cacheDir, "2.1.3")
 
@@ -36,7 +36,7 @@ class ReleaseApkCacheTest {
 
     @Test
     fun `partial download is deleted when the download action fails`() {
-        val partial = File(temporaryFolder.newFolder("release-apk-partial"), "Lagrange-2.1.4.apk.part")
+        val partial = File(temporaryFolder.newFolder("release-apk-partial"), "Tomeward-Mobile-2.1.4.apk.part")
         partial.writeText("incomplete")
 
         org.junit.Assert.assertThrows(IllegalStateException::class.java) {
@@ -52,7 +52,7 @@ class ReleaseApkCacheTest {
     fun `cleanup leaves candidates untouched when installed version is not parseable`() {
         val cacheDir = temporaryFolder.newFolder("release-apk-cache-invalid-version")
         val updateDir = File(cacheDir, "update-apks").apply { mkdirs() }
-        val candidate = File(updateDir, "Lagrange-2.1.2.apk").apply { writeText("candidate") }
+        val candidate = File(updateDir, "Tomeward-Mobile-2.1.2.apk").apply { writeText("candidate") }
 
         ReleaseApkCache.cleanupInstalledOrOlder(cacheDir, "2.1")
 
