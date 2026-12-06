@@ -1,23 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="@android:color/transparent"
-        android:pathData="M18,61C18,40 34,25 54,23C72,22 87,31 91,46C95,62 85,78 67,85C47,92 27,84 19,69C17,66 17,63 18,61"
-        android:strokeColor="@color/launcher_orbit_accent"
-        android:strokeLineCap="round"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/launcher_orbit_accent" android:strokeWidth="4"
         android:strokeLineJoin="round"
-        android:strokeWidth="5.5" />
-    <path
-        android:fillColor="@color/launcher_foreground"
-        android:pathData="M25,39C36,37 46,39 53,45L53,78C45,73 36,71 25,73Z" />
-    <path
-        android:fillColor="@color/launcher_foreground"
-        android:pathData="M55,45C62,39 72,37 83,39L83,73C72,71 63,73 55,78Z" />
-    <path
-        android:fillColor="@color/launcher_orbit_accent"
-        android:pathData="M82,54m-6.5,0a6.5,6.5 0,1 1,13 0a6.5,6.5 0,1 1,-13 0" />
+        android:pathData="M54,24 L79,34 L79,57 Q79,72 54,84 Q29,72 29,57 L29,34 Z" />
+    <path android:fillColor="@color/launcher_foreground"
+        android:pathData="M36,43 Q45,41 52,47 L52,68 Q45,62 36,64 Z M56,47 Q63,41 72,43 L72,64 Q63,62 56,68 Z" />
 </vector>
