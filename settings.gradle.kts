@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "bookorbit-mobile"
+rootProject.name = "tomeward-mobile"
 include(":app")

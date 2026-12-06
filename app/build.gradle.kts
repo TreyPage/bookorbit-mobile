@@ -23,7 +23,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.treypage.bookorbit"
+        applicationId = "com.treypage.tomeward"
         minSdk = 26
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -120,7 +120,7 @@ val copyDebugApkWithTimestamp by tasks.registering {
         check(sourceApk.isFile) { "Expected debug APK was not produced: ${sourceApk.absolutePath}" }
 
         val timestamp = SimpleDateFormat("yyyyMMddHHmm", Locale.ROOT).format(Date())
-        val timestampedApk = sourceApk.parentFile.resolve("Lagrange-debug-$timestamp.apk")
+        val timestampedApk = sourceApk.parentFile.resolve("Tomeward-Mobile-debug-$timestamp.apk")
         sourceApk.copyTo(timestampedApk, overwrite = true)
         logger.lifecycle("Timestamped debug APK: ${timestampedApk.absolutePath}")
     }
