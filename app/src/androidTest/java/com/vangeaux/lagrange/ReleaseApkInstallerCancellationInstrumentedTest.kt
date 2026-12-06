@@ -69,7 +69,7 @@ class ReleaseApkInstallerCancellationInstrumentedTest {
                 .setBody(Buffer().write(byteArrayOf(0x50, 0x4b, 0x03, 0x04, 0x00)))
                 .setBodyDelay(5, TimeUnit.SECONDS)
         )
-        val fileName = "Lagrange-2.1.4.apk"
+        val fileName = "Tomeward-Mobile-2.1.4.apk"
         val updateDirectory = File(testCacheDir, "update-apks")
         val partial = File(updateDirectory, "$fileName.part")
         val target = File(updateDirectory, fileName)
@@ -142,8 +142,8 @@ class ReleaseApkInstallerCancellationInstrumentedTest {
         tagName = "v2.1.4",
         title = "Lagrange 2.1.4",
         notes = "",
-        htmlUrl = "https://github.com/van-geaux/lagrange-reader/releases/tag/v2.1.4",
-        apkDownloadUrl = "https://github.com/van-geaux/lagrange-reader/releases/download/v2.1.4/Lagrange-2.1.4.apk",
-        apkFileName = "Lagrange-2.1.4.apk"
+        htmlUrl = "https://github.com/TreyPage/tomeward-mobile/releases/tag/v2.1.4",
+        apkDownloadUrl = "https://github.com/TreyPage/tomeward-mobile/releases/download/v2.1.4/Tomeward-Mobile-2.1.4.apk",
+        apkFileName = "Tomeward-Mobile-2.1.4.apk"
     )
 }

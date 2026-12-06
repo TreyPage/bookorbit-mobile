@@ -98,7 +98,11 @@ class AppGraph private constructor(
             val repositoryResolver = ProviderRepositoryResolver(context)
             val coordinator = AppCoordinator(
                 repository,
-                releaseChecker = GitHubReleaseChecker()::check,
+                releaseChecker = if (BuildConfig.DEBUG) {
+                    { null }
+                } else {
+                    GitHubReleaseChecker()::check
+                },
                 readIgnoredReleaseTag = preferencesStore::readIgnoredReleaseTag,
                 saveIgnoredReleaseTag = preferencesStore::saveIgnoredReleaseTag,
                 schedulerOverride = WorkManagerDownloadScheduler(context),

@@ -90,8 +90,8 @@ class ReleaseApkInstallerVerificationInstrumentedTest {
         tagName = "v2.1.4",
         title = "Lagrange 2.1.4",
         notes = "",
-        htmlUrl = "https://github.com/van-geaux/lagrange-reader/releases/tag/v2.1.4",
-        apkDownloadUrl = "https://github.com/van-geaux/lagrange-reader/releases/download/v2.1.4/Lagrange-2.1.4.apk",
-        apkFileName = "Lagrange-2.1.4.apk"
+        htmlUrl = "https://github.com/TreyPage/tomeward-mobile/releases/tag/v2.1.4",
+        apkDownloadUrl = "https://github.com/TreyPage/tomeward-mobile/releases/download/v2.1.4/Tomeward-Mobile-2.1.4.apk",
+        apkFileName = "Tomeward-Mobile-2.1.4.apk"
     )
 }

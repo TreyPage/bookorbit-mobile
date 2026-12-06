@@ -67,7 +67,9 @@ class MainActivity : ComponentActivity() {
         if (::preferencesStore.isInitialized) {
             appPreferencesState.value = preferencesStore.read()
         }
-        // Fork releases are managed externally until independent signing is configured.
+        if (!BuildConfig.DEBUG && ::appCoordinator.isInitialized) {
+            appCoordinator.checkForAppUpdate()
+        }
     }
 
     private fun downloadReleaseApk(update: ReleaseUpdate) {
@@ -145,8 +147,8 @@ class MainActivity : ComponentActivity() {
         val releaseUri = Uri.Builder()
             .scheme("https")
             .authority("github.com")
-            .appendPath("van-geaux")
-            .appendPath("lagrange-reader")
+            .appendPath("TreyPage")
+            .appendPath("tomeward-mobile")
             .appendPath("releases")
             .appendPath("tag")
             .appendPath(update.tagName)
