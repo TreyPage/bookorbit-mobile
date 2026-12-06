@@ -63,5 +63,5 @@ jobs:
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BookOrbit-Mobile-debug-apk
-          path: app/build/outputs/apk/debug/Lagrange-debug-*.apk
+          name: Tomeward-Mobile-debug-apk
+          path: app/build/outputs/apk/debug/Tomeward-Mobile-debug-*.apk
