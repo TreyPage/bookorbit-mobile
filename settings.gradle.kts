@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "lagrange-reader"
+rootProject.name = "bookorbit-mobile"
 include(":app")
