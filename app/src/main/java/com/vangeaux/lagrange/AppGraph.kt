@@ -98,7 +98,8 @@ class AppGraph private constructor(
             val repositoryResolver = ProviderRepositoryResolver(context)
             val coordinator = AppCoordinator(
                 repository,
-                releaseChecker = GitHubReleaseChecker()::check,
+                // Independent releases are not available yet. Never query upstream releases.
+                releaseChecker = { throw IllegalStateException("Tomeward Mobile updates are not configured") },
                 readIgnoredReleaseTag = preferencesStore::readIgnoredReleaseTag,
                 saveIgnoredReleaseTag = preferencesStore::saveIgnoredReleaseTag,
                 schedulerOverride = WorkManagerDownloadScheduler(context),
