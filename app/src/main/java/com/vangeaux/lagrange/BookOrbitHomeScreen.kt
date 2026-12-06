@@ -1564,7 +1564,7 @@ internal fun NativeLibraryBrowserScreen(
         }
     }
 
-    if (showServerManagement && !state.isOfflineSnapshot) {
+    if (showServerManagement && !state.isOfflineSnapshot && !appPreferences.readingFocusMode) {
         ServerManagementDialog(state.serverUrl, onClose = { showServerManagement = false })
     }
 
@@ -1583,7 +1583,7 @@ internal fun NativeLibraryBrowserScreen(
             MoreMenu(
                 seriesAvailable = seriesCatalogAvailable,
                 authorsAvailable = authorsAvailable,
-                onManageServer = if (state.isOfflineSnapshot) null else ({
+                onManageServer = if (state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
                     showMoreMenu = false
                     showServerManagement = true
                 }),
@@ -4361,6 +4361,17 @@ internal fun OptionsScreen(
                 value = themeLabels.getValue(preferences.themeMode),
                 testTag = "options-theme",
                 onClick = { openDialog = OptionsDialog.THEME }
+            )
+        }
+        if (selectedCategory == OptionsCategory.GENERAL) item(key = "reading-focus") {
+            AppPreferenceSwitchRow(
+                title = stringResource(R.string.settings_reading_focus),
+                summary = stringResource(R.string.settings_reading_focus_summary),
+                checked = preferences.readingFocusMode,
+                testTag = "options-reading-focus",
+                onCheckedChange = {
+                    onPreferencesChange(preferences.copy(readingFocusMode = it))
+                }
             )
         }
         if (selectedCategory == OptionsCategory.GENERAL) item(key = "opening-screen") {
