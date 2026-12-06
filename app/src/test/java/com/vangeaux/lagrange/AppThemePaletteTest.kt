@@ -27,14 +27,17 @@ class AppThemePaletteTest {
     }
 
     @Test
-    fun `dark choices expose distinct neutral warm and oled backgrounds`() {
+    fun `dark choices expose distinct forest warm and oled backgrounds`() {
         val charcoal = appColorSchemeForTheme(AppThemeMode.CHARCOAL, systemDark = false)
         val warmBlack = appColorSchemeForTheme(AppThemeMode.WARM_BLACK, systemDark = false)
         val oledBlack = appColorSchemeForTheme(AppThemeMode.OLED_BLACK, systemDark = false)
 
-        assertEquals(Color(0xFF0D0D0F), charcoal.background)
+        assertEquals(Color(0xFF141C18), charcoal.background)
         assertEquals(Color(0xFF100E0B), warmBlack.background)
         assertEquals(Color.Black, oledBlack.background)
+        assertEquals(Color(0xFFD8B66D), charcoal.primary)
+        assertEquals(Color(0xFFD8B66D), warmBlack.primary)
+        assertEquals(Color(0xFFD8B66D), oledBlack.primary)
         assertNotEquals(charcoal.surface, warmBlack.surface)
         assertNotEquals(warmBlack.surface, oledBlack.surface)
         assertNotEquals(oledBlack.background, oledBlack.surface)
