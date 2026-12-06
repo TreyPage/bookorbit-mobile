@@ -658,11 +658,11 @@ class BookOrbitRepositoryHelpersTest {
                 .put("tag_name", "v1.2.0")
                 .put("name", "Lagrange 1.2")
                 .put("body", "New reader improvements")
-                .put("html_url", "https://github.com/van-geaux/lagrange-reader/releases/tag/v1.2.0")
+                .put("html_url", "https://github.com/TreyPage/tomeward-mobile/releases/tag/v1.2.0")
                 .put("assets", JSONArray().put(
                     JSONObject()
-                        .put("name", "Lagrange-1.2.0.apk")
-                        .put("browser_download_url", "https://github.com/van-geaux/lagrange-reader/releases/download/v1.2.0/Lagrange-1.2.0.apk")
+                        .put("name", "Tomeward-Mobile-1.2.0.apk")
+                        .put("browser_download_url", "https://github.com/TreyPage/tomeward-mobile/releases/download/v1.2.0/Tomeward-Mobile-1.2.0.apk")
                 ))
                 .toString(),
             "1.1.0"
@@ -672,9 +672,9 @@ class BookOrbitRepositoryHelpersTest {
         assertEquals("1.2.0", update.versionName)
         assertEquals("v1.2.0", update.tagName)
         assertEquals("New reader improvements", update.notes)
-        assertEquals("Lagrange-1.2.0.apk", update.apkFileName)
+        assertEquals("Tomeward-Mobile-1.2.0.apk", update.apkFileName)
         assertEquals(
-            "https://github.com/van-geaux/lagrange-reader/releases/download/v1.2.0/Lagrange-1.2.0.apk",
+            "https://github.com/TreyPage/tomeward-mobile/releases/download/v1.2.0/Tomeward-Mobile-1.2.0.apk",
             update.apkDownloadUrl
         )
         val noCombinedApk = parseGitHubReleaseUpdate(
@@ -682,8 +682,8 @@ class BookOrbitRepositoryHelpersTest {
                 .put("tag_name", "v1.2.0")
                 .put("assets", JSONArray().put(
                     JSONObject()
-                        .put("name", "Lagrange-1.2.0-arm.apk")
-                        .put("browser_download_url", "https://github.com/van-geaux/lagrange-reader/releases/download/v1.2.0/Lagrange-1.2.0-arm.apk")
+                        .put("name", "Tomeward-Mobile-1.2.0-arm.apk")
+                        .put("browser_download_url", "https://github.com/TreyPage/tomeward-mobile/releases/download/v1.2.0/Tomeward-Mobile-1.2.0-arm.apk")
                 ))
                 .toString(),
             "1.1.0"
