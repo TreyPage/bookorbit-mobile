@@ -3,7 +3,7 @@ package com.vangeaux.lagrange
 import java.io.File
 
 internal object ReleaseApkCache {
-    private val versionedApkFile = Regex("^Lagrange-(\\d+\\.\\d+\\.\\d+)\\.apk(\\.part)?$")
+    private val versionedApkFile = Regex("^Tomeward-Mobile-(\\d+\\.\\d+\\.\\d+)\\.apk(\\.part)?$")
 
     fun cleanupInstalledOrOlder(cacheDir: File, installedVersion: String) {
         val installed = parseVersion(installedVersion) ?: return
