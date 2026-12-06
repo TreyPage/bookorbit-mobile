@@ -7730,7 +7730,7 @@ private fun AboutScreen(
                 )
                 OutlinedButton(
                     onClick = onCheckForUpdates,
-                    enabled = releaseCheckStatus != ReleaseCheckStatus.CHECKING,
+                    enabled = !BuildConfig.DEBUG && releaseCheckStatus != ReleaseCheckStatus.CHECKING,
                     modifier = Modifier.testTag("check-for-updates")
                 ) {
                     if (releaseCheckStatus == ReleaseCheckStatus.CHECKING) {
@@ -7741,6 +7741,9 @@ private fun AboutScreen(
                         Spacer(Modifier.width(8.dp))
                     }
                     Text(stringResource(R.string.settings_about_check_updates))
+                }
+                if (BuildConfig.DEBUG) {
+                    Text(stringResource(R.string.settings_about_debug_updates))
                 }
                 val updateStatusRes = when (releaseCheckStatus) {
                     ReleaseCheckStatus.UP_TO_DATE -> R.string.settings_about_up_to_date
@@ -7787,19 +7790,22 @@ private fun AboutScreen(
                     stringResource(R.string.settings_about_project_links),
                     style = MaterialTheme.typography.titleMedium
                 )
-                TextButton(onClick = { openLink("https://github.com/van-geaux/lagrange-reader") }) {
+                TextButton(onClick = { openLink("https://github.com/TreyPage/tomeward-mobile") }) {
                     Text(stringResource(R.string.settings_about_link_github))
                 }
-                TextButton(onClick = { openLink("https://github.com/BookOrbit") }) {
+                TextButton(onClick = { openLink("https://github.com/van-geaux/lagrange-reader") }) {
+                    Text(stringResource(R.string.settings_about_link_upstream))
+                }
+                TextButton(onClick = { openLink("https://github.com/bookorbit/bookorbit") }) {
                     Text(stringResource(R.string.settings_about_link_bookorbit))
                 }
                 TextButton(onClick = { openLink("https://readium.org/") }) {
                     Text(stringResource(R.string.settings_about_link_readium))
                 }
-                TextButton(onClick = { openLink("https://github.com/van-geaux/lagrange-reader/blob/main/LICENSE") }) {
+                TextButton(onClick = { openLink("https://github.com/TreyPage/tomeward-mobile/blob/main/LICENSE") }) {
                     Text(stringResource(R.string.settings_about_link_license))
                 }
-                TextButton(onClick = { openLink("https://github.com/van-geaux/lagrange-reader/blob/main/THIRD_PARTY_NOTICES.md") }) {
+                TextButton(onClick = { openLink("https://github.com/TreyPage/tomeward-mobile/blob/main/THIRD_PARTY_NOTICES.md") }) {
                     Text(stringResource(R.string.settings_about_link_notices))
                 }
             }

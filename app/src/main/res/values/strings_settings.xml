@@ -236,9 +236,9 @@
 
     <!-- About screen -->
     <string name="settings_about_eyebrow">About</string>
-    <string name="settings_about_title">Lagrange Reader</string>
-    <string name="settings_about_intro">An independent Android app for reading and listening to books hosted on BookOrbit.</string>
-    <string name="settings_about_description">Lagrange is a standalone native Android client, not a wrapper around the BookOrbit web interface. BookOrbit supplies the authenticated server and library data; Lagrange provides the Android interface, local state, reading, listening, and offline behavior.</string>
+    <string name="settings_about_title">Tomeward Mobile</string>
+    <string name="settings_about_intro">An independent native Android reader and audiobook player for supported library servers.</string>
+    <string name="settings_about_description">Tomeward Mobile is a modified version of Lagrange Reader, with native reading, listening, downloads and offline support.</string>
     <string name="settings_about_build_info">Build information</string>
     <string name="settings_about_version">Version %1$s (%2$d)</string>
     <string name="settings_about_connected_server">Connected server</string>
@@ -247,15 +247,17 @@
     <string name="settings_about_up_to_date">You are up to date.</string>
     <string name="settings_about_update_available">An update is available.</string>
     <string name="settings_about_update_error">Unable to check for updates.</string>
-    <string name="settings_about_not_official">Not an official BookOrbit application</string>
-    <string name="settings_about_not_official_body">Lagrange Reader is an independent community project. It is not affiliated with, endorsed by, or sponsored by the BookOrbit maintainers. BookOrbit remains the source of the server and library experience used by this app.</string>
+    <string name="settings_about_not_official">Independent community project</string>
+    <string name="settings_about_not_official_body">Modified from Lagrange Reader on December 5, 2026. Not an official Lagrange or BookOrbit release. Distributed under GPLv3, without warranty. Original copyright and third-party notices remain applicable.</string>
     <string name="settings_about_acknowledgements">Acknowledgements</string>
-    <string name="settings_about_acknowledgements_body">Thanks to the BookOrbit maintainers and contributors, the Readium Foundation, the Android and Kotlin open-source communities, and everyone who tests Lagrange Reader and reports issues.</string>
+    <string name="settings_about_acknowledgements_body">Thanks to the Lagrange Reader and BookOrbit maintainers and contributors, the Readium Foundation, and the Android and Kotlin open-source communities.</string>
     <string name="settings_about_acknowledgements_libraries">The app uses BookOrbit, Readium, AndroidX, Jetpack Compose, Kotlin, Media3, OkHttp, Room, and other open-source libraries. Their respective licenses and notices remain authoritative.</string>
     <string name="settings_about_project_links">Project links</string>
-    <string name="settings_about_link_github">Lagrange Reader on GitHub</string>
+    <string name="settings_about_link_github">Tomeward Mobile source code</string>
     <string name="settings_about_link_bookorbit">BookOrbit on GitHub</string>
     <string name="settings_about_link_readium">Readium Foundation</string>
     <string name="settings_about_link_license">GPLv3 license</string>
     <string name="settings_about_link_notices">Third-party notices</string>
+    <string name="settings_about_link_upstream">Original Lagrange Reader project</string>
+    <string name="settings_about_debug_updates">Automatic and manual release checks are disabled in debug builds.</string>
 </resources>

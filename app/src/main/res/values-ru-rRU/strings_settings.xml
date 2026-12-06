@@ -228,9 +228,7 @@
     <string name="settings_card_large">Большие</string>
     <!-- About screen -->
     <string name="settings_about_eyebrow">О приложении</string>
-    <string name="settings_about_title">Lagrange Reader</string>
-    <string name="settings_about_intro">Независимое приложение для Android: читайте и слушайте книги с сервера BookOrbit.</string>
-    <string name="settings_about_description">Lagrange — самостоятельный клиент Android, а не оболочка для веб-интерфейса BookOrbit. BookOrbit предоставляет доступ к серверу и данным библиотеки, а Lagrange отвечает за интерфейс Android, локальные данные, чтение, прослушивание и работу офлайн.</string>
+    <string name="settings_about_title">Tomeward Mobile</string>
     <string name="settings_about_build_info">Сведения о сборке</string>
     <string name="settings_about_version">Версия %1$s (%2$d)</string>
     <string name="settings_about_connected_server">Подключённый сервер</string>
@@ -239,13 +237,9 @@
     <string name="settings_about_up_to_date">У вас последняя версия.</string>
     <string name="settings_about_update_available">Доступно обновление.</string>
     <string name="settings_about_update_error">Не удалось проверить обновления.</string>
-    <string name="settings_about_not_official">Неофициальное приложение для BookOrbit</string>
-    <string name="settings_about_not_official_body">Lagrange Reader — независимый проект сообщества. Разработчики BookOrbit не связаны с ним, не одобряют его официально и не финансируют. Сервер и библиотека, с которыми работает приложение, предоставляются BookOrbit.</string>
     <string name="settings_about_acknowledgements">Благодарности</string>
-    <string name="settings_about_acknowledgements_body">Спасибо разработчикам и участникам BookOrbit, фонду Readium, сообществам Android и Kotlin и всем, кто тестирует Lagrange Reader и сообщает о проблемах.</string>
     <string name="settings_about_acknowledgements_libraries">Приложение использует BookOrbit, Readium, AndroidX, Jetpack Compose, Kotlin, Media3, OkHttp, Room и другие библиотеки с открытым исходным кодом. Для каждой действуют её лицензия и уведомления.</string>
     <string name="settings_about_project_links">Ссылки проекта</string>
-    <string name="settings_about_link_github">Lagrange Reader на GitHub</string>
     <string name="settings_about_link_bookorbit">BookOrbit на GitHub</string>
     <string name="settings_about_link_readium">Фонд Readium</string>
     <string name="settings_about_link_license">Лицензия GPLv3</string>
