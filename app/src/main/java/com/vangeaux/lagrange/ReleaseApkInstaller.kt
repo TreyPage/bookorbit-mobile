@@ -34,13 +34,14 @@ internal class ReleaseApkInstaller(
         val url = update.apkDownloadUrl?.takeIf { candidate ->
             runCatching { candidate.toHttpUrlOrNull() }.getOrNull()?.let { parsed ->
                 parsed.isHttps && parsed.host == "github.com" &&
+                    parsed.pathSegments.take(2).map { it.lowercase() } == listOf("treypage", "tomeward-mobile") &&
                     parsed.encodedPathSegments.contains("releases") &&
                     parsed.encodedPathSegments.contains("download") &&
                     parsed.encodedPath.endsWith(".apk")
             } == true
         } ?: throw IllegalArgumentException("No compatible APK is available for this release.")
         val fileName = update.apkFileName?.takeIf {
-            it.matches(Regex("Lagrange-[0-9]+\\.[0-9]+\\.[0-9]+\\.apk"))
+            it.matches(Regex("Tomeward-Mobile-[0-9]+\\.[0-9]+\\.[0-9]+\\.apk"))
         } ?: throw IllegalArgumentException("The release APK filename is invalid.")
         val updateDirectory = File(context.cacheDir, "update-apks")
         check(updateDirectory.exists() || updateDirectory.mkdirs()) {
