@@ -67,7 +67,9 @@ class MainActivity : ComponentActivity() {
         if (::preferencesStore.isInitialized) {
             appPreferencesState.value = preferencesStore.read()
         }
-        // Fork releases are managed externally until independent signing is configured.
+        if (!BuildConfig.DEBUG && ::appCoordinator.isInitialized) {
+            appCoordinator.checkForAppUpdate()
+        }
     }
 
     private fun downloadReleaseApk(update: ReleaseUpdate) {
