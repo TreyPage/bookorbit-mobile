@@ -122,4 +122,9 @@
     <string name="settings_category_downloads_summary">Downloads, storage, and offline library data</string>
     <string name="settings_category_network">Network &amp; Sync</string>
     <string name="settings_category_network_summary">Background network and playback behavior</string>
+    <string name="management_title">Manage server</string>
+    <string name="management_reload">Reload</string>
+    <string name="management_session_notice">Separate web session. Sign in to manage your server; close to return to the native reader.</string>
+    <string name="management_webview_unsupported">This WebView does not support isolated profiles. Update Android System WebView to use server management.</string>
+    <string name="management_external_blocked">Navigation outside the configured server is blocked.</string>
 </resources>
