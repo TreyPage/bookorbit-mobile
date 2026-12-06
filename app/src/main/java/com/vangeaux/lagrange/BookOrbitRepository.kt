@@ -251,10 +251,10 @@ internal fun catalogImageResponseMayPersistCookies(
     trustLatch.credentialsRemainAllowed
 
 internal const val LAGRANGE_GITHUB_RELEASES_API_URL =
-    "https://api.github.com/repos/van-geaux/lagrange-reader/releases/latest"
+    "https://api.github.com/repos/TreyPage/tomeward-mobile/releases/latest"
 
 private const val LAGRANGE_GITHUB_RELEASES_PAGE_URL =
-    "https://github.com/van-geaux/lagrange-reader/releases/tag/"
+    "https://github.com/TreyPage/tomeward-mobile/releases/tag/"
 
 data class ReleaseUpdate(
     val versionName: String,
@@ -281,7 +281,7 @@ internal fun parseGitHubReleaseUpdate(
         .takeIf { it.startsWith("https://") || it.startsWith("http://") }
         ?: LAGRANGE_GITHUB_RELEASES_PAGE_URL + tagName
     val apkAsset = release.optJSONArray("assets")?.let { assets ->
-        val expectedName = "Lagrange-${remoteVersion.toDisplayString()}.apk"
+        val expectedName = "Tomeward-Mobile-${remoteVersion.toDisplayString()}.apk"
         (0 until assets.length()).asSequence()
             .mapNotNull(assets::optJSONObject)
             .firstOrNull { asset ->
@@ -289,6 +289,7 @@ internal fun parseGitHubReleaseUpdate(
                     asset.optString("browser_download_url").let { url ->
                         runCatching { url.toHttpUrlOrNull() }.getOrNull()?.let { parsed ->
                             parsed.isHttps && parsed.host == "github.com" &&
+                                parsed.pathSegments.take(2).map { it.lowercase() } == listOf("treypage", "tomeward-mobile") &&
                                 parsed.encodedPathSegments.contains("releases") &&
                                 parsed.encodedPathSegments.contains("download")
                         } == true
@@ -298,7 +299,7 @@ internal fun parseGitHubReleaseUpdate(
     return ReleaseUpdate(
         versionName = remoteVersion.toDisplayString(),
         tagName = tagName,
-        title = release.optString("name").trim().ifBlank { "Lagrange " + remoteVersion.toDisplayString() },
+        title = release.optString("name").trim().ifBlank { "Tomeward Mobile " + remoteVersion.toDisplayString() },
         notes = release.optString("body").trim().take(8_000),
         htmlUrl = htmlUrl,
         apkDownloadUrl = apkAsset?.optString("browser_download_url"),
