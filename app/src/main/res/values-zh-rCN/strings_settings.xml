@@ -228,9 +228,7 @@
     <string name="settings_card_large">大</string>
     <!-- About screen -->
     <string name="settings_about_eyebrow">关于</string>
-    <string name="settings_about_title">Lagrange Reader</string>
-    <string name="settings_about_intro">一款独立的 Android 应用，用于阅读和收听托管在 BookOrbit 上的图书。</string>
-    <string name="settings_about_description">Lagrange 是独立的原生 Android 客户端，并非 BookOrbit 网页界面的封装。BookOrbit 提供经过身份验证的服务器和书库数据；Lagrange 提供 Android 界面、本地状态、阅读、收听和离线功能。</string>
+    <string name="settings_about_title">Tomeward Mobile</string>
     <string name="settings_about_build_info">构建信息</string>
     <string name="settings_about_version">版本 %1$s（%2$d）</string>
     <string name="settings_about_connected_server">已连接的服务器</string>
@@ -239,13 +237,9 @@
     <string name="settings_about_up_to_date">已是最新版本。</string>
     <string name="settings_about_update_available">有可用更新。</string>
     <string name="settings_about_update_error">无法检查更新。</string>
-    <string name="settings_about_not_official">非 BookOrbit 官方应用</string>
-    <string name="settings_about_not_official_body">Lagrange Reader 是独立的社区项目，与 BookOrbit 维护者无关联，也未获其认可或赞助。本应用所使用的服务器和书库体验仍由 BookOrbit 提供。</string>
     <string name="settings_about_acknowledgements">致谢</string>
-    <string name="settings_about_acknowledgements_body">感谢 BookOrbit 维护者与贡献者、Readium 基金会、Android 与 Kotlin 开源社区，以及所有测试 Lagrange Reader 并报告问题的人。</string>
     <string name="settings_about_acknowledgements_libraries">本应用使用 BookOrbit、Readium、AndroidX、Jetpack Compose、Kotlin、Media3、OkHttp、Room 等开源库，各库的许可证和声明仍具权威性。</string>
     <string name="settings_about_project_links">项目链接</string>
-    <string name="settings_about_link_github">GitHub 上的 Lagrange Reader</string>
     <string name="settings_about_link_bookorbit">GitHub 上的 BookOrbit</string>
     <string name="settings_about_link_readium">Readium 基金会</string>
     <string name="settings_about_link_license">GPLv3 许可证</string>
