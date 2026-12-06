@@ -863,7 +863,7 @@ class AppCoordinatorTest {
             tagName = "v1.2.0",
             title = "Lagrange 1.2",
             notes = "Notes",
-            htmlUrl = "https://github.com/van-geaux/lagrange-reader/releases/tag/v1.2.0"
+            htmlUrl = "https://github.com/TreyPage/tomeward-mobile/releases/tag/v1.2.0"
         )
         val coordinator = AppCoordinator(
             repository = FakeBookOrbitDataSource(),
@@ -891,7 +891,7 @@ class AppCoordinatorTest {
             tagName = "v1.2.0",
             title = "Lagrange 1.2",
             notes = "Notes",
-            htmlUrl = "https://github.com/van-geaux/lagrange-reader/releases/tag/v1.2.0"
+            htmlUrl = "https://github.com/TreyPage/tomeward-mobile/releases/tag/v1.2.0"
         )
         var storedIgnoredTag: String? = null
         val coordinator = AppCoordinator(
@@ -931,7 +931,7 @@ class AppCoordinatorTest {
             tagName = "v1.2.0",
             title = "Lagrange 1.2",
             notes = "Notes",
-            htmlUrl = "https://github.com/van-geaux/lagrange-reader/releases/tag/v1.2.0"
+            htmlUrl = "https://github.com/TreyPage/tomeward-mobile/releases/tag/v1.2.0"
         )
         val coordinator = AppCoordinator(
             repository = FakeBookOrbitDataSource(),
