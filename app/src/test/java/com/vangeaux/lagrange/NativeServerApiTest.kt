@@ -10,6 +10,33 @@ class NativeServerApiTest {
     private val candidate = NativeRequestCandidate("A Book", listOf("An Author"), "openlibrary", "work-123", isbn13 = "9781234567890")
     private val both = setOf(NativeRequestMedium.EBOOK, NativeRequestMedium.AUDIOBOOK)
 
+    @Test fun chapterAssistUsesCurrentRevisionAndMilliseconds() = runTest {
+        val api = NativeServerApi { path, method, body ->
+            if (method == "GET") {
+                assertEquals("/api/v1/books/7/chapters", path)
+                """{"revision":"revision-1"}"""
+            } else {
+                assertEquals("/api/v1/books/7/chapters/assist", path)
+                val data = JSONObject(body!!)
+                assertEquals("revision-1", data.getString("baseRevision"))
+                assertEquals(12500L, data.getJSONArray("points").getLong(0))
+                """{"candidates":[]}"""
+            }
+        }
+        assertEquals(listOf(12500L, 0L), nativeChapterPoints("12.5,0,12.5"))
+        assertNull(nativeChapterPoints("1,"))
+        assertEquals(0, api.chapterAssist(7, nativeChapterPoints("12.5")!!, true).getJSONArray("candidates").length())
+    }
+
+    @Test fun metadataHealthUsesScopedEndpoint() = runTest {
+        val api = NativeServerApi { path, method, _ ->
+            assertEquals("/api/v1/maintenance/metadata-health?page=2&pageSize=20&issue=identityConflict", path)
+            assertEquals("GET", method)
+            """{"items":[],"total":0}"""
+        }
+        assertEquals(0, api.metadataHealth(2, "identityConflict").getInt("total"))
+    }
+
     @Test fun searchEncodesInputAndRequestsBothMedia() {
         val path = nativeMetadataSearchPath("A & B", "C/D", "", both)
         assertTrue(path.contains("title=A+%26+B"))

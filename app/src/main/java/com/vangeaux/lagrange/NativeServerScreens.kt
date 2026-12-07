@@ -359,6 +359,16 @@ private fun NativeToolStatus(tool: NativeTool, state: JSONObject) {
 @Composable
 internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabilities: NativeServerCapabilities? = null) {
     val tools = capabilities?.tools ?: NativeTool.entries.toList()
+    var showMetadataHealth by remember { mutableStateOf(false) }
+    var showChapterAssist by remember { mutableStateOf(false) }
+    if (showMetadataHealth) {
+        NativeMetadataHealthDialog(api, onClose = { showMetadataHealth = false })
+        return
+    }
+    if (showChapterAssist) {
+        NativeChapterAssistDialog(api, onClose = { showChapterAssist = false })
+        return
+    }
     var showReview by remember { mutableStateOf(false) }
     var showChapterReview by remember { mutableStateOf(false) }
     if (showChapterReview) {
@@ -398,6 +408,22 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
     }
     NativeServerDialog(stringResource(R.string.native_tools_title), onClose) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (capabilities?.metadataHealth == true) item {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(stringResource(R.string.native_metadata_health), style = MaterialTheme.typography.titleMedium)
+                        TextButton(onClick = { showMetadataHealth = true }) { Text(stringResource(R.string.native_metadata_open)) }
+                    }
+                }
+            }
+            if (capabilities?.chapterAssist == true) item {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(stringResource(R.string.native_chapter_assist), style = MaterialTheme.typography.titleMedium)
+                        TextButton(onClick = { showChapterAssist = true }) { Text(stringResource(R.string.native_metadata_open)) }
+                    }
+                }
+            }
             items(tools) { tool ->
                 val state = states[tool]
                 Card(Modifier.fillMaxWidth()) {
@@ -707,6 +733,190 @@ private fun NativeChapterReviewDialog(api: NativeServerApi, onClose: () -> Unit)
                     }
                 }) { Text(stringResource(R.string.native_review_confirm)) } },
                 dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.common_cancel)) } })
+        }
+    }
+}
+
+
+private fun nativeMetadataIssueRes(issue: String): Int = when (issue) {
+    "missingTitle" -> R.string.native_metadata_missing_title
+    "missingAuthor" -> R.string.native_metadata_missing_author
+    "missingDescription" -> R.string.native_metadata_missing_description
+    "missingSeriesPosition" -> R.string.native_metadata_missing_series_position
+    "identityConflict" -> R.string.native_metadata_identity_conflict
+    "staleVerification" -> R.string.native_metadata_stale
+    else -> R.string.native_metadata_all
+}
+
+@Composable
+private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var issue by remember { mutableStateOf("all") }
+    var page by remember { mutableIntStateOf(1) }
+    var refresh by remember { mutableIntStateOf(0) }
+    var data by remember { mutableStateOf<JSONObject?>(null) }
+    var selected by remember { mutableStateOf<Int?>(null) }
+    var evidence by remember { mutableStateOf<org.json.JSONArray?>(null) }
+    var suggestions by remember { mutableStateOf<JSONObject?>(null) }
+    var busy by remember { mutableStateOf(true) }
+    var detailBusy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(api, page, issue, refresh) {
+        busy = true
+        data = null
+        selected = null
+        evidence = null
+        suggestions = null
+        error = false
+        try { data = api.metadataHealth(page, issue) }
+        catch (failure: Exception) { failure.rethrowCancellation(); error = true }
+        finally { busy = false }
+    }
+    NativeServerDialog(stringResource(R.string.native_metadata_health), onClose) {
+        Box {
+            OutlinedButton(enabled = !busy && !detailBusy, onClick = { expanded = true }) {
+                Text(stringResource(nativeMetadataIssueRes(issue)))
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                nativeMetadataIssues.forEach { value ->
+                    DropdownMenuItem(text = { Text(stringResource(nativeMetadataIssueRes(value))) }, onClick = {
+                        issue = value
+                        page = 1
+                        expanded = false
+                    })
+                }
+            }
+        }
+        if (busy || detailBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (error) Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
+        TextButton(enabled = !busy && !detailBusy, onClick = { refresh++ }) { Text(stringResource(R.string.native_tool_refresh)) }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val rows = data?.optJSONArray("items")?.objects().orEmpty()
+            if (rows.isEmpty() && !busy && !error) item { Text(stringResource(R.string.native_metadata_empty)) }
+            items(rows) { row ->
+                val bookId = row.optInt("bookId")
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(if (row.isNull("title")) stringResource(R.string.native_review_unknown) else row.optString("title"),
+                            style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.native_metadata_book_id_value, bookId))
+                        nativeMetadataIssues.filter { it != "all" && row.optBoolean(it) }.forEach {
+                            Text(stringResource(nativeMetadataIssueRes(it)), style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (bookId > 0) TextButton(enabled = !busy && !detailBusy, onClick = {
+                            selected = bookId
+                            evidence = null
+                            suggestions = null
+                            detailBusy = true
+                            error = false
+                            scope.launch {
+                                try { evidence = api.metadataEvidence(bookId) }
+                                catch (failure: Exception) { failure.rethrowCancellation(); error = true }
+                                finally { detailBusy = false }
+                            }
+                        }) { Text(stringResource(R.string.native_metadata_evidence)) }
+                        if (selected == bookId) {
+                            if (evidence?.length() == 0) Text(stringResource(R.string.native_metadata_empty))
+                            evidence?.objects()?.forEach { entry ->
+                                Text(listOf(entry.optString("format"), entry.optString("status")).joinToString(" · "))
+                                if (entry.optBoolean("stale")) Text(stringResource(R.string.native_metadata_stale))
+                                if (!entry.isNull("detectedTitle")) Text(entry.optString("detectedTitle"))
+                                if (!entry.isNull("detectedAuthor")) Text(entry.optString("detectedAuthor"))
+                                val fileId = entry.optInt("fileId")
+                                if (fileId > 0 && nativeCanSuggest(entry)) TextButton(enabled = !detailBusy, onClick = {
+                                    detailBusy = true
+                                    suggestions = null
+                                    error = false
+                                    scope.launch {
+                                        try { suggestions = api.metadataSuggestions(bookId, fileId) }
+                                        catch (failure: Exception) { failure.rethrowCancellation(); error = true }
+                                        finally { detailBusy = false }
+                                    }
+                                }) { Text(stringResource(R.string.native_metadata_suggestions)) }
+                            }
+                            suggestions?.let { result ->
+                                Text(stringResource(R.string.native_metadata_review_only))
+                                listOf("localMatches" to R.string.native_metadata_matches, "providerCandidates" to R.string.native_metadata_providers,
+                                    "seriesSuggestions" to R.string.native_metadata_series).forEach { (key, label) ->
+                                    Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
+                                    val entries = result.optJSONArray(key)?.objects().orEmpty()
+                                    if (entries.isEmpty()) Text(stringResource(R.string.native_metadata_empty))
+                                    entries.forEach { candidate ->
+                                        Text(listOf("title", "name", "provider", "position").mapNotNull { field ->
+                                            if (candidate.isNull(field)) null else candidate.optString(field).takeIf { it.isNotBlank() }
+                                        }.joinToString(" · "))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            TextButton(enabled = page > 1 && !busy && !detailBusy, onClick = { page-- }) { Text(stringResource(R.string.native_review_previous)) }
+            Text(stringResource(R.string.native_review_page, page))
+            TextButton(enabled = !busy && !detailBusy && page * 20 < (data?.optInt("total") ?: 0), onClick = { page++ }) {
+                Text(stringResource(R.string.native_review_next))
+            }
+        }
+    }
+}
+
+@Composable
+private fun NativeChapterAssistDialog(api: NativeServerApi, onClose: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var bookId by remember { mutableStateOf("") }
+    var points by remember { mutableStateOf("0") }
+    var discover by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf(false) }
+    var results by remember { mutableStateOf<JSONObject?>(null) }
+    var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    NativeServerDialog(stringResource(R.string.native_chapter_assist), onClose) {
+        Text(stringResource(R.string.native_metadata_review_only))
+        OutlinedTextField(value = bookId, onValueChange = { bookId = it; results = null }, enabled = !busy,
+            label = { Text(stringResource(R.string.native_metadata_book_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = points, onValueChange = { points = it; results = null }, enabled = !busy,
+            label = { Text(stringResource(R.string.native_chapter_points)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = discover, enabled = !busy, onCheckedChange = { discover = it; results = null })
+            Text(stringResource(R.string.native_chapter_discover))
+        }
+        val id = bookId.toIntOrNull()
+        val offsets = nativeChapterPoints(points)
+        Button(enabled = !busy && id != null && id > 0 && offsets != null, onClick = {
+            if (id != null && offsets != null) {
+                busy = true
+                error = false
+                results = null
+                job = scope.launch {
+                    try { results = api.chapterAssist(id, offsets, discover) }
+                    catch (failure: Exception) { failure.rethrowCancellation(); error = true }
+                    finally { busy = false }
+                }
+            }
+        }) { Text(stringResource(R.string.native_chapter_preview)) }
+        if (busy) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            TextButton(onClick = { job?.cancel() }) { Text(stringResource(R.string.common_cancel)) }
+        }
+        if (error) Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val candidates = results?.optJSONArray("candidates")?.objects().orEmpty()
+            if (results != null && candidates.isEmpty()) item { Text(stringResource(R.string.native_metadata_empty)) }
+            items(candidates) { candidate ->
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(if (candidate.isNull("title")) stringResource(R.string.native_chapter_no_heading) else candidate.optString("title"))
+                        Text(stringResource(R.string.native_chapter_sample, candidate.optLong("sampleStartMs") / 1000.0,
+                            candidate.optLong("sampleEndMs") / 1000.0))
+                        if (!candidate.isNull("evidence")) Text(candidate.optString("evidence"))
+                    }
+                }
+            }
         }
     }
 }

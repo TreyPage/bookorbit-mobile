@@ -150,6 +150,26 @@ internal fun nativeToolIsRunning(tool: NativeTool, status: JSONObject): Boolean 
         else -> status.optString("status") in setOf("running", "waiting_for_provider")
     }
 
+internal val nativeMetadataIssues = listOf("all", "missingTitle", "missingAuthor", "missingDescription", "missingSeriesPosition", "identityConflict", "staleVerification")
+
+internal fun nativeChapterPoints(input: String): List<Long>? {
+    val parts = input.split(",").map { it.trim() }
+    if (parts.size !in 1..4 || parts.any { !Regex("[0-9]+(?:\\.[0-9]{1,3})?").matches(it) }) return null
+    return parts.map { part ->
+        val seconds = part.toDoubleOrNull() ?: return null
+        if (!seconds.isFinite() || seconds > 9007199254740.0) return null
+        kotlin.math.round(seconds * 1000).toLong()
+    }.distinct()
+}
+
+internal fun nativeCanSuggest(entry: JSONObject): Boolean =
+    !entry.optBoolean("stale", true) &&
+        entry.optString("status") in setOf("match", "mismatch") &&
+        entry.optString("reviewStatus") !in setOf("false_positive", "needs_recheck") &&
+        entry.optDouble("confidence", 0.0) >= 0.85 &&
+        !entry.stringOrNull("detectedTitle").isNullOrBlank() &&
+        !entry.stringOrNull("detectedAuthor").isNullOrBlank()
+
 internal class NativeServerApi(private val request: NativeServerRequest) {
     suspend fun search(title: String, author: String, isbn: String, media: Set<NativeRequestMedium>, boundedSearch: Boolean = true): List<NativeRequestCandidate> =
         parseNativeMetadataCandidates(request(nativeMetadataSearchPath(title, author, isbn, media, boundedSearch), "GET", null))
@@ -212,6 +232,29 @@ internal class NativeServerApi(private val request: NativeServerRequest) {
     suspend fun start(tool: NativeTool) {
         val payload = if (tool == NativeTool.CHAPTERS) JSONObject().put("allEligible", true) else JSONObject()
         request(tool.startPath, "POST", payload.toString())
+    }
+
+    suspend fun metadataHealth(page: Int, issue: String): JSONObject {
+        require(page > 0 && issue in nativeMetadataIssues)
+        return JSONObject(request("/api/v1/maintenance/metadata-health?page=$page&pageSize=20&issue=$issue", "GET", null))
+    }
+
+    suspend fun metadataEvidence(bookId: Int): JSONArray {
+        require(bookId > 0)
+        return JSONArray(request("/api/v1/maintenance/metadata-health/$bookId/evidence", "GET", null))
+    }
+
+    suspend fun metadataSuggestions(bookId: Int, fileId: Int): JSONObject {
+        require(bookId > 0 && fileId > 0)
+        return JSONObject(request("/api/v1/maintenance/metadata-health/$bookId/suggestions?fileId=$fileId", "GET", null))
+    }
+
+    suspend fun chapterAssist(bookId: Int, points: List<Long>, discover: Boolean): JSONObject {
+        require(bookId > 0 && points.size in 1..4 && points.all { it >= 0 })
+        val base = "/api/v1/books/$bookId/chapters"
+        val revision = JSONObject(request(base, "GET", null)).getString("revision")
+        val body = JSONObject().put("baseRevision", revision).put("points", JSONArray(points)).put("discover", discover)
+        return JSONObject(request("$base/assist", "POST", body.toString()))
     }
 
     suspend fun reviewPage(page: Int, allFiles: Boolean = false): JSONObject =
