@@ -202,4 +202,6 @@
     <string name="native_chapter_dismiss">Dismiss chapter review</string>
     <string name="native_capabilities_loading">Checking server features and permissions…</string>
     <string name="native_capabilities_failed">Could not check server permissions. Close and reopen this menu to retry.</string>
+    <string name="native_low_resource_title">Low-resource mode</string>
+    <string name="native_low_resource_summary">Reduce animations, cover memory and Home previews. Pause automatic metadata and cover warming; manual downloads and reading sync remain available.</string>
 </resources>

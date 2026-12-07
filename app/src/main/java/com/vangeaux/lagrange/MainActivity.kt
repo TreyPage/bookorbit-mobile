@@ -207,8 +207,12 @@ class MainActivity : ComponentActivity() {
                     lockedOrientation = appPreferences.lockedOrientation
                 )
             }
+            LaunchedEffect(appPreferences.lowResourceMode) {
+                configureDecodedCoverCache(appPreferences.lowResourceMode)
+            }
             CompositionLocalProvider(
-                LocalReduceMotion provides appPreferences.reduceMotion
+                LocalReduceMotion provides (appPreferences.reduceMotion || appPreferences.lowResourceMode),
+                LocalLowResourceMode provides appPreferences.lowResourceMode
             ) {
                 BookOrbitTheme(themeMode = appPreferences.themeMode) {
                     BookOrbitApp(
@@ -224,7 +228,8 @@ class MainActivity : ComponentActivity() {
                                     resources.configuration.orientation
                             )
                             val refreshPolicyChanged =
-                                persisted.backgroundRefreshNetworkPolicy !=
+                                persisted.lowResourceMode != appPreferences.lowResourceMode ||
+                                    persisted.backgroundRefreshNetworkPolicy !=
                                     appPreferences.backgroundRefreshNetworkPolicy ||
                                     persisted.offlineCacheLibraryIds != appPreferences.offlineCacheLibraryIds ||
                                     persisted.offlineCacheDetailsEnabled != appPreferences.offlineCacheDetailsEnabled ||

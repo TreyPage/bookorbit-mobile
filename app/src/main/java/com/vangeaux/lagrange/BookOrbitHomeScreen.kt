@@ -1132,6 +1132,14 @@ private val coverBitmapCache = object : LruCache<String, Bitmap>(32 * 1024 * 102
 }
 private val coverLoadLocks = Array(32) { Mutex() }
 
+internal fun configureDecodedCoverCache(lowResourceMode: Boolean) {
+    coverBitmapCache.resize(if (lowResourceMode) 8 * 1024 * 1024 else 32 * 1024 * 1024)
+}
+
+internal fun trimDecodedCoverCache() {
+    coverBitmapCache.evictAll()
+}
+
 private suspend fun loadCatalogImageWithRetry(
     url: String,
     loader: suspend (String) -> ByteArray?
@@ -4412,6 +4420,15 @@ internal fun OptionsScreen(
                 onCheckedChange = {
                     onPreferencesChange(preferences.copy(readingFocusMode = it))
                 }
+            )
+        }
+        if (selectedCategory == OptionsCategory.GENERAL) item(key = "low-resource") {
+            AppPreferenceSwitchRow(
+                title = stringResource(R.string.native_low_resource_title),
+                summary = stringResource(R.string.native_low_resource_summary),
+                checked = preferences.lowResourceMode,
+                testTag = "options-low-resource",
+                onCheckedChange = { onPreferencesChange(preferences.copy(lowResourceMode = it)) }
             )
         }
         if (selectedCategory == OptionsCategory.GENERAL) item(key = "opening-screen") {
@@ -7888,9 +7905,10 @@ private fun CatalogImage(
     loader: suspend (String) -> ByteArray?,
     modifier: Modifier
 ) {
-    val cacheKey = url?.let(::catalogImageCacheKey)
-    val bitmap by produceState<Bitmap?>(initialValue = cacheKey?.let(coverBitmapCache::get), url) {
-        value = url?.let { imageUrl -> loadCatalogBitmap(imageUrl, loader) }
+    val lowResource = LocalLowResourceMode.current
+    val cacheKey = url?.let { resourceCoverCacheKey(catalogImageCacheKey(it), lowResource) }
+    val bitmap by produceState<Bitmap?>(initialValue = cacheKey?.let(coverBitmapCache::get), url, lowResource) {
+        value = url?.let { imageUrl -> loadCatalogBitmap(imageUrl, loader, lowResource) }
     }
     Box(
         modifier = modifier
@@ -7936,9 +7954,10 @@ internal fun catalogImageCacheKey(url: String): String = url
 
 private suspend fun loadCatalogBitmap(
     url: String,
-    loader: suspend (String) -> ByteArray?
+    loader: suspend (String) -> ByteArray?,
+    lowResource: Boolean
 ): Bitmap? {
-    val key = catalogImageCacheKey(url)
+    val key = resourceCoverCacheKey(catalogImageCacheKey(url), lowResource)
     coverBitmapCache.get(key)?.let { return it }
     val lock = coverLoadLocks[(key.hashCode() and Int.MAX_VALUE) % coverLoadLocks.size]
     return lock.withLock {
@@ -7946,7 +7965,7 @@ private suspend fun loadCatalogBitmap(
         val bytes = loadCatalogImageWithRetry(url, loader) ?: return@withLock null
         val bitmap = try {
             withContext(Dispatchers.Default) {
-                decodeCoverBitmap(bytes, targetWidth = 256, targetHeight = 384)
+                decodeCoverBitmap(bytes, targetWidth = resourceCoverWidth(lowResource), targetHeight = resourceCoverHeight(lowResource))
             }
         } catch (error: CancellationException) {
             throw error
@@ -8042,6 +8061,7 @@ private fun HomeFeed(
     localBooksLibraryId: String? = null,
     showHeader: Boolean = false
 ) {
+    val previewLimit = homePreviewLimit(LocalLowResourceMode.current)
     val libraryScopedBooks = remember(books, localBooksLibraryId) {
         homeFeedBooks(books, localBooksLibraryId)
     }
@@ -8083,8 +8103,8 @@ private fun HomeFeed(
         if (serverShelves.isServerProvided) serverShelves.booksBySection[HomeSection.WANT_TO_READ].orEmpty()
         else wantToReadBooks(libraryScopedBooks, limit = null)
     }
-    val currentlyReading = currentlyReadingAll.take(HOME_PREVIEW_LIMIT)
-    val onDeck = onDeckAll.take(HOME_PREVIEW_LIMIT)
+    val currentlyReading = currentlyReadingAll.take(previewLimit)
+    val onDeck = onDeckAll.take(previewLimit)
     val onDeckSeriesAll = if (serverShelves.isServerProvided) {
         val seriesBooks = visibleProviderOnDeckBooks(
             providerBooks = serverShelves.seriesBySection[HomeSection.ON_DECK].orEmpty(),
@@ -8092,12 +8112,12 @@ private fun HomeFeed(
         )
         seriesBooks.map { book -> (book.seriesName ?: book.title) to book }
     } else emptyList()
-    val wantToRead = wantToReadAll.take(HOME_PREVIEW_LIMIT)
+    val wantToRead = wantToReadAll.take(previewLimit)
     val localRecency = if (serverShelves.isServerProvided || libraryScopedBooks.isEmpty()) {
         null
     } else key(state.serverUrl, state.profileId, localBooksLibraryId) {
-        val preview by produceState<HomeRecencyPreview?>(null, libraryScopedBooks) {
-            value = projectHomeRecencyPreview(libraryScopedBooks, HOME_PREVIEW_LIMIT)
+        val preview by produceState<HomeRecencyPreview?>(null, libraryScopedBooks, previewLimit) {
+            value = projectHomeRecencyPreview(libraryScopedBooks, previewLimit)
         }
         preview
     }
@@ -8114,13 +8134,13 @@ private fun HomeFeed(
         serverShelves.booksBySection[HomeSection.RECENTLY_READ].orEmpty()
     } else recentlyReadBooks(libraryScopedBooks, limit = null)
     val recentlyAddedBooks = if (serverShelves.isServerProvided) {
-        serverShelves.booksBySection[HomeSection.RECENTLY_ADDED_BOOKS].orEmpty().take(HOME_PREVIEW_LIMIT)
+        serverShelves.booksBySection[HomeSection.RECENTLY_ADDED_BOOKS].orEmpty().take(previewLimit)
     } else localRecency?.addedBooks.orEmpty()
-    val recentlyReleasedBooks = recentlyReleasedBooksAll.take(HOME_PREVIEW_LIMIT)
+    val recentlyReleasedBooks = recentlyReleasedBooksAll.take(previewLimit)
     val updatedSeries = if (serverShelves.isServerProvided) {
-        providerSeriesShelf(HomeSection.RECENTLY_UPDATED_SERIES).take(HOME_PREVIEW_LIMIT)
+        providerSeriesShelf(HomeSection.RECENTLY_UPDATED_SERIES).take(previewLimit)
     } else localRecency?.updatedSeries.orEmpty()
-    val recentlyRead = recentlyReadAll.take(HOME_PREVIEW_LIMIT)
+    val recentlyRead = recentlyReadAll.take(previewLimit)
     val localBooks = remember(libraryScopedBooks, downloadedLocalBooks, localBooksLibraryId) {
         homeLocalBooksPreview(
             catalogHomeBooks = libraryScopedBooks,
@@ -8178,7 +8198,7 @@ private fun HomeFeed(
             }
         }
         if (onDeckSeriesAll.isNotEmpty()) item {
-            SeriesShelf(stringResource(R.string.browse_on_deck), onDeckSeriesAll.take(HOME_PREVIEW_LIMIT), coverLoader, onSeriesSelected, onSeeAll = { onHomeSectionSelected?.invoke(HomeSection.ON_DECK) })
+            SeriesShelf(stringResource(R.string.browse_on_deck), onDeckSeriesAll.take(previewLimit), coverLoader, onSeriesSelected, onSeeAll = { onHomeSectionSelected?.invoke(HomeSection.ON_DECK) })
         } else if (onDeck.isNotEmpty()) item {
             BookShelf(stringResource(R.string.browse_on_deck), onDeck, coverLoader, onBookSelected, state = state, onDownload = onDownload, onCancelDownload = onCancelDownload, onClearFailedDownload = onClearFailedDownload, onDeleteLocalCopy = onDeleteLocalCopy, onMarkAsRead = availableMarkAsRead, onMarkAsUnread = availableMarkAsUnread, onMarkAsStatus = onMarkAsStatus, onSeeAll = { onHomeSectionSelected?.invoke(HomeSection.ON_DECK) })
         }
@@ -8537,8 +8557,9 @@ internal fun BookCardCoverSlot(
 
 @Composable
 private fun BookCover(book: BookSummary, coverLoader: suspend (BookSummary) -> ByteArray?) {
-    val bitmap by produceState<Bitmap?>(initialValue = null, book.id, book.coverUrl, book.updatedAtMillis) {
-        value = loadScaledCover(book, coverLoader)
+    val lowResource = LocalLowResourceMode.current
+    val bitmap by produceState<Bitmap?>(initialValue = null, book.id, book.coverUrl, book.updatedAtMillis, lowResource) {
+        value = loadScaledCover(book, coverLoader, lowResource)
     }
     val colors = listOf(
         MaterialTheme.colorScheme.primaryContainer,
@@ -8603,9 +8624,10 @@ private fun BookCover(book: BookSummary, coverLoader: suspend (BookSummary) -> B
 
 private suspend fun loadScaledCover(
     book: BookSummary,
-    coverLoader: suspend (BookSummary) -> ByteArray?
+    coverLoader: suspend (BookSummary) -> ByteArray?,
+    lowResource: Boolean
 ): Bitmap? {
-    val key = coverBitmapCacheKey(book)
+    val key = resourceCoverCacheKey(coverBitmapCacheKey(book), lowResource)
     coverBitmapCache.get(key)?.let { return it }
     val lock = coverLoadLocks[(key.hashCode() and Int.MAX_VALUE) % coverLoadLocks.size]
     return lock.withLock {
@@ -8621,7 +8643,7 @@ private suspend fun loadScaledCover(
             val bitmap = if (bytes != null && bytes.isNotEmpty()) {
                 try {
                     withContext(Dispatchers.Default) {
-                        decodeCoverBitmap(bytes, targetWidth = 256, targetHeight = 384)
+                        decodeCoverBitmap(bytes, targetWidth = resourceCoverWidth(lowResource), targetHeight = resourceCoverHeight(lowResource))
                     }
                 } catch (error: CancellationException) {
                     throw error

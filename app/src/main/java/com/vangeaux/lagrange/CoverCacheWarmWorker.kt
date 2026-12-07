@@ -22,7 +22,7 @@ class CoverCacheWarmWorker(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         if (
-            AppPreferencesStore(applicationContext).read().backgroundRefreshNetworkPolicy ==
+            AppPreferencesStore(applicationContext).read().effectiveBackgroundRefreshPolicy() ==
             BackgroundRefreshNetworkPolicy.DISABLED
         ) {
             return Result.success()
@@ -108,7 +108,7 @@ class CoverCacheWarmWorker(
             startIndex: Int,
             initial: Boolean
         ) = backgroundRefreshNetworkType(
-            AppPreferencesStore(context).read().backgroundRefreshNetworkPolicy
+            AppPreferencesStore(context).read().effectiveBackgroundRefreshPolicy()
         )?.let { networkType ->
             OneTimeWorkRequestBuilder<CoverCacheWarmWorker>()
                 .setConstraints(

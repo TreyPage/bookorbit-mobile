@@ -400,7 +400,7 @@ class OfflineCacheAutoRefreshWorker(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val preferences = AppPreferencesStore(applicationContext).read()
-        if (!preferences.offlineCacheAutoRefreshEnabled) return Result.success()
+        if (preferences.lowResourceMode || !preferences.offlineCacheAutoRefreshEnabled) return Result.success()
         val serverUrl = ServerProfileStore(applicationContext).active()?.serverUrl.orEmpty()
         OfflineCacheSyncWorker.enqueueAutomatic(applicationContext, serverUrl, preferences)
         return Result.success()
@@ -414,7 +414,7 @@ object OfflineCacheScheduler {
         val workManager = WorkManager.getInstance(context)
         val preferences = AppPreferencesStore(context).read()
         if (
-            !preferences.offlineCacheAutoRefreshEnabled ||
+            preferences.lowResourceMode || !preferences.offlineCacheAutoRefreshEnabled ||
             preferences.offlineCacheLibraryIds.isEmpty() ||
             (!preferences.offlineCacheDetailsEnabled && !preferences.offlineCacheCoversEnabled)
         ) {
