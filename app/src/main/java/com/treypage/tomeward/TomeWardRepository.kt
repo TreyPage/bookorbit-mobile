@@ -291,6 +291,8 @@ internal fun parseGitHubReleaseUpdate(
             .mapNotNull(assets::optJSONObject)
             .firstOrNull { asset ->
                 asset.optString("name") == expectedName &&
+                    asset.optString("state", "uploaded") == "uploaded" &&
+                    (!asset.has("size") || asset.optLong("size") > 0L) &&
                     asset.optString("browser_download_url").let { url ->
                         runCatching { url.toHttpUrlOrNull() }.getOrNull()?.let { parsed ->
                             parsed.isHttps && parsed.host == "github.com" &&
@@ -301,14 +303,15 @@ internal fun parseGitHubReleaseUpdate(
                     }
             }
     }
+    if (apkAsset == null) return null
     return ReleaseUpdate(
         versionName = remoteVersion.toDisplayString(),
         tagName = tagName,
         title = release.optString("name").trim().ifBlank { "Tomeward Mobile " + remoteVersion.toDisplayString() },
         notes = release.optString("body").trim().take(8_000),
         htmlUrl = htmlUrl,
-        apkDownloadUrl = apkAsset?.optString("browser_download_url"),
-        apkFileName = apkAsset?.optString("name")
+        apkDownloadUrl = apkAsset.optString("browser_download_url"),
+        apkFileName = apkAsset.optString("name")
     )
 }
 
