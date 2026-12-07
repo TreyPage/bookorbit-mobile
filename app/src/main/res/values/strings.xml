@@ -228,4 +228,5 @@
     <string name="native_chapter_preview">Preview suggestions</string>
     <string name="native_chapter_no_heading">No heading detected</string>
     <string name="native_chapter_sample">Approximate sample: %1$.2f–%2$.2f seconds</string>
+    <string name="browse_both_formats">BOTH</string>
 </resources>
