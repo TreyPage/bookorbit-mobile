@@ -71,17 +71,13 @@ internal fun ServerSetupScreen(
 ) {
     var server by remember(initialServerUrl) { mutableStateOf(initialServerUrl) }
     var serverName by remember(initialServerUrl, initialServerName) { mutableStateOf(initialServerName) }
-    var providerId by remember(initialServerUrl, initialProviderId) { mutableStateOf(initialProviderId) }
+    val providerId = PROVIDER_TOMEWARD
     var errorRes by remember { mutableStateOf<Int?>(null) }
-    var providerMenuExpanded by remember { mutableStateOf(false) }
     val serverDescription = if (providerId.isNotBlank()) {
         stringResource(R.string.setup_your_provider_server, serverProviderDisplayName(providerId))
     } else {
         stringResource(R.string.setup_your_server)
     }
-    val providerButtonLabel = providerId.takeIf { it.isNotBlank() }
-        ?.let(::serverProviderDisplayName)
-        ?: stringResource(R.string.setup_select_server_type)
     val serverUrlDescription = stringResource(
         R.string.setup_server_url_description,
         serverProviderDisplayName(providerId)
@@ -154,34 +150,6 @@ internal fun ServerSetupScreen(
                     placeholder = { Text(stringResource(R.string.setup_server_url_placeholder)) },
                     singleLine = true
                 )
-                Text(stringResource(R.string.setup_server_type_title), style = MaterialTheme.typography.titleMedium)
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
-                        onClick = { providerMenuExpanded = true },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            providerButtonLabel,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = providerMenuExpanded,
-                        onDismissRequest = { providerMenuExpanded = false },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        listOf(PROVIDER_TOMEWARD, PROVIDER_BOOKORBIT, PROVIDER_KOMGA, PROVIDER_KAVITA, PROVIDER_GRIMMORY).forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(serverProviderDisplayName(option)) },
-                                onClick = {
-                                    providerId = option
-                                    providerMenuExpanded = false
-                                    errorRes = null
-                                }
-                            )
-                        }
-                    }
-                }
                 errorRes?.let { res ->
                     if (providerId.isBlank() && res == R.string.setup_select_server_type_error) {
                         Text(
@@ -211,9 +179,9 @@ internal fun ServerSetupScreen(
                         Text(stringResource(R.string.common_retry))
                     }
                 }
-                if (configuredServerProfiles.isNotEmpty()) {
+                if (configuredServerProfiles.any { it.providerId == PROVIDER_TOMEWARD || it.providerId == "bookorbit" }) {
                     Text(stringResource(R.string.setup_configured_servers), style = MaterialTheme.typography.titleMedium)
-                    configuredServerProfiles.forEach { profile ->
+                    configuredServerProfiles.filter { it.providerId == PROVIDER_TOMEWARD || it.providerId == "bookorbit" }.forEach { profile ->
                         ConfiguredServerCard(
                             profile = profile,
                             isCurrent = serverUrlsMatch(profile.serverUrl, initialServerUrl),
@@ -576,7 +544,7 @@ internal fun LoginScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.login_choose_server))
-                    configuredServerProfiles.forEach { profile ->
+                    configuredServerProfiles.filter { it.providerId == PROVIDER_TOMEWARD || it.providerId == "bookorbit" }.forEach { profile ->
                         val isCurrent = serverUrlsMatch(profile.serverUrl, serverUrl)
                         ConfiguredServerCard(
                             profile = profile,
