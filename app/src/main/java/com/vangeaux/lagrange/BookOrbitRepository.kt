@@ -715,8 +715,8 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         }
         CatalogImageCoordinator.memoryCacheBytes += bytes.size.toLong()
         while (
-            CatalogImageCoordinator.memoryCache.size > 32 ||
-            CatalogImageCoordinator.memoryCacheBytes > MAX_IN_MEMORY_COVER_CACHE_BYTES
+            CatalogImageCoordinator.memoryCache.size > (if (AppPreferencesStore(context).read().lowResourceMode) 8 else 32) ||
+            CatalogImageCoordinator.memoryCacheBytes > (if (AppPreferencesStore(context).read().lowResourceMode) 8L * 1024L * 1024L else MAX_IN_MEMORY_COVER_CACHE_BYTES)
         ) {
             val oldest = CatalogImageCoordinator.memoryCache.entries.firstOrNull() ?: break
             CatalogImageCoordinator.memoryCacheBytes -= oldest.value.size.toLong()
@@ -3453,6 +3453,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
 
     override suspend fun reconfigureBackgroundRefresh() {
         CoverCacheWarmWorker.cancelAll(context)
+        if (AppPreferencesStore(context).read().lowResourceMode) clearMemoryCoverCache()
         OfflineCacheScheduler.reconfigure(context)
     }
 
