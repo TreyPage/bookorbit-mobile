@@ -173,4 +173,7 @@
     <string name="native_review_confirm">Confirm</string>
     <string name="native_request_back_results">Back to results</string>
     <string name="native_request_edit_search">Back to search</string>
+    <string name="native_request_editions">Select an edition</string>
+    <string name="native_request_language">Requested language code (optional)</string>
+    <string name="native_request_destination">%1$s destination: %2$s</string>
 </resources>

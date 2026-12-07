@@ -1,5 +1,11 @@
 package com.vangeaux.lagrange
 
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -56,7 +62,7 @@ private fun Throwable.rethrowCancellation() {
 }
 
 @Composable
-internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
+internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, imageLoader: (suspend (String) -> ByteArray?)? = null) {
     val scope = rememberCoroutineScope()
     val resultsListState = rememberLazyListState()
     var title by remember { mutableStateOf("") }
@@ -64,6 +70,23 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
     var isbn by remember { mutableStateOf("") }
     var media by remember { mutableStateOf(setOf(NativeRequestMedium.EBOOK, NativeRequestMedium.AUDIOBOOK)) }
     var candidates by remember { mutableStateOf<List<NativeRequestCandidate>>(emptyList()) }
+    val groups = remember(candidates) { groupNativeRequests(candidates) }
+    var groupAvailability by remember { mutableStateOf<Map<String, Map<NativeRequestMedium, NativeRequestAvailability>>>(emptyMap()) }
+    var destinations by remember { mutableStateOf<JSONObject?>(null) }
+    var language by remember { mutableStateOf("") }
+    var selectedGroup by remember { mutableStateOf<NativeRequestGroup?>(null) }
+    LaunchedEffect(api, groups, media) {
+        groupAvailability = emptyMap()
+        if (groups.isNotEmpty() && media.isNotEmpty()) {
+            try {
+                groupAvailability = api.groupAvailability(groups, NativeRequestMedium.entries.filter { it in media })
+            } catch (failure: Exception) { failure.rethrowCancellation() }
+        }
+    }
+    LaunchedEffect(api) {
+        try { destinations = api.defaultDestinations() }
+        catch (failure: Exception) { failure.rethrowCancellation() }
+    }
     var selected by remember { mutableStateOf<NativeRequestCandidate?>(null) }
     var availability by remember { mutableStateOf<Map<NativeRequestMedium, NativeRequestAvailability>>(emptyMap()) }
     var busy by remember { mutableStateOf(false) }
@@ -72,6 +95,7 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
     var submitted by remember { mutableStateOf<Set<NativeRequestMedium>>(emptySet()) }
     fun clearSelection() {
         selected = null
+        selectedGroup = null
         availability = emptyMap()
         submitted = emptySet()
         error = false
@@ -160,14 +184,26 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
                     }
                     if (searched && candidates.isEmpty()) Text(stringResource(R.string.native_request_no_results))
                 }
-                items(candidates, key = { "result-${it.provider}-${it.providerId}" }) { candidate ->
+                items(groups, key = { it.key }) { group ->
+                    val candidate = group.candidate
                     Card(Modifier.fillMaxWidth().testTag("native-request-result-${candidate.provider}-${candidate.providerId}")
-                        .clickable(enabled = !busy) { choose(candidate) }) {
-                        Column(Modifier.padding(12.dp)) {
-                            Text(candidate.title, style = MaterialTheme.typography.titleMedium)
-                            if (candidate.authors.isNotEmpty()) Text(candidate.authors.joinToString())
-                            Text(listOfNotNull(candidate.provider, candidate.isbn13 ?: candidate.isbn10).joinToString(" · "),
-                                style = MaterialTheme.typography.bodySmall)
+                        .clickable(enabled = !busy) { selectedGroup = group; choose(candidate) }) {
+                        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            NativeRequestCover(candidate.coverUrl, imageLoader)
+                            Column(Modifier.weight(1f)) {
+                                Text(candidate.title, style = MaterialTheme.typography.titleMedium)
+                                if (candidate.authors.isNotEmpty()) Text(candidate.authors.joinToString())
+                                candidate.seriesName?.let { Text(listOfNotNull(it, candidate.seriesIndex?.toString()).joinToString(" · ")) }
+                                Text(group.editions.mapNotNull { it.provider }.distinct().joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall)
+                                media.forEach { medium ->
+                                    groupAvailability[group.key]?.get(medium)?.let { result ->
+                                        val status = if (result.owned) R.string.native_request_owned else if (result.alreadySubscribed) R.string.native_request_existing else R.string.native_request_available
+                                        Text(stringResource(R.string.native_request_availability, stringResource(medium.labelRes()), stringResource(status)),
+                                            style = MaterialTheme.typography.bodySmall)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -193,7 +229,27 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(candidate.title, style = MaterialTheme.typography.titleMedium)
                             if (candidate.authors.isNotEmpty()) Text(candidate.authors.joinToString())
+                            NativeRequestCover(candidate.coverUrl, imageLoader)
+                            selectedGroup?.takeIf { it.editions.size > 1 }?.let { group ->
+                                Text(stringResource(R.string.native_request_editions), style = MaterialTheme.typography.titleSmall)
+                                group.editions.forEach { edition ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        RadioButton(selected = edition == candidate, enabled = !busy && submitted.isEmpty(),
+                                            onClick = { choose(edition) })
+                                        Text(listOfNotNull(edition.provider, edition.isbn13 ?: edition.isbn10,
+                                            edition.language, edition.publishedYear?.toString()).joinToString(" · "))
+                                    }
+                                }
+                            }
+                            OutlinedTextField(language, { language = it.take(20) }, Modifier.fillMaxWidth(),
+                                enabled = !busy && submitted.isEmpty(), singleLine = true,
+                                label = { Text(stringResource(R.string.native_request_language)) })
                             media.forEach { medium ->
+                                destinations?.optJSONObject(medium.wire)?.let { destination ->
+                                    if (!destination.isNull("libraryName")) {
+                                        Text(stringResource(R.string.native_request_destination, stringResource(medium.labelRes()), destination.optString("libraryName")))
+                                    }
+                                }
                                 val result = availability[medium]
                                 val stateRes = when {
                                     medium in submitted -> R.string.native_request_sent
@@ -216,7 +272,7 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
                                         availability = availability + latest
                                         val remaining = allowed.filter { latest[it]?.canRequest == true }.toSet()
                                         if (remaining.isNotEmpty()) {
-                                            api.submit(candidate, remaining)
+                                            api.submit(candidate, remaining, language)
                                             submitted = remaining
                                         }
                                     } catch (failure: Exception) {
@@ -230,6 +286,23 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun NativeRequestCover(url: String?, loader: (suspend (String) -> ByteArray?)?) {
+    val bitmap by produceState<Bitmap?>(null, url, loader) {
+        if (url != null && loader != null && url.startsWith("https://", ignoreCase = true)) {
+            try {
+                val bytes = loader(url)
+                value = withContext(Dispatchers.Default) { bytes?.let { decodeCoverBitmap(it, 112, 168) } }
+            } catch (failure: Exception) { failure.rethrowCancellation() }
+        }
+    }
+    Box(Modifier.size(56.dp, 84.dp), contentAlignment = Alignment.Center) {
+        bitmap?.let {
+            Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
         }
     }
 }
