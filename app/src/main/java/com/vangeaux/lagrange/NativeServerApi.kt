@@ -1,10 +1,15 @@
 package com.vangeaux.lagrange
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.take
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
 
 internal typealias NativeServerRequest = suspend (String, String, String?) -> String
+internal typealias NativeServerStream = (String) -> Flow<String>
 
 internal enum class NativeRequestMedium(val wire: String) {
     EBOOK("ebook"), AUDIOBOOK("audiobook")
@@ -22,8 +27,22 @@ internal data class NativeRequestCandidate(
     val seriesIndex: Int? = null,
     val publishedYear: Int? = null,
     val coverUrl: String? = null,
-    val language: String? = null
+    val language: String? = null,
+    val targetBookId: Int? = null
 )
+
+internal fun nativeCandidateFromBook(detail: BookDetailInfo, supportsTargetBook: Boolean): NativeRequestCandidate =
+    NativeRequestCandidate(
+        title = detail.book.title,
+        authors = listOfNotNull(detail.book.author),
+        isbn10 = detail.isbn10,
+        isbn13 = detail.isbn13,
+        subtitle = detail.subtitle,
+        seriesName = detail.book.seriesName,
+        seriesIndex = detail.book.seriesIndex?.toInt()?.takeIf { it >= 0 },
+        coverUrl = detail.book.coverUrl,
+        targetBookId = detail.book.id.toIntOrNull()?.takeIf { supportsTargetBook && it > 0 }
+    )
 
 internal data class NativeRequestAvailability(
     val owned: Boolean,
@@ -127,8 +146,10 @@ internal fun nativeRequestPayload(candidate: NativeRequestCandidate, media: Set<
         candidate.publishedYear?.let { put("publishedYear", it) }
         language?.trim()?.takeIf { it.isNotEmpty() }?.let { put("language", it) }
         candidate.coverUrl?.takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { put("coverUrl", it) }
-        if (media.size == 1) put("mediaKind", media.first().wire)
-        else {
+        if (media.size == 1) {
+            put("mediaKind", media.first().wire)
+            candidate.targetBookId?.let { put("targetBookId", it) }
+        } else {
             put("ebook", JSONObject())
             put("audiobook", JSONObject())
         }
@@ -150,9 +171,22 @@ internal fun nativeToolIsRunning(tool: NativeTool, status: JSONObject): Boolean 
         else -> status.optString("status") in setOf("running", "waiting_for_provider")
     }
 
-internal class NativeServerApi(private val request: NativeServerRequest) {
+internal class NativeServerApi(private val stream: NativeServerStream? = null, private val request: NativeServerRequest) {
     suspend fun search(title: String, author: String, isbn: String, media: Set<NativeRequestMedium>, boundedSearch: Boolean = true): List<NativeRequestCandidate> =
         parseNativeMetadataCandidates(request(nativeMetadataSearchPath(title, author, isbn, media, boundedSearch), "GET", null))
+
+    fun searchProgress(title: String, author: String, isbn: String, media: Set<NativeRequestMedium>, boundedSearch: Boolean): Flow<NativeRequestCandidate> = flow {
+        val source = stream
+        if (source == null) {
+            search(title, author, isbn, media, boundedSearch).forEach { emit(it) }
+        } else {
+            val seen = mutableSetOf<Pair<String?, String?>>()
+            source(nativeMetadataSearchPath(title, author, isbn, media, boundedSearch)).collect { line ->
+                val candidate = parseNativeMetadataCandidates(line).firstOrNull()
+                if (candidate != null && seen.add(candidate.provider to candidate.providerId)) emit(candidate)
+            }
+        }
+    }.take(100)
 
     suspend fun capabilities(): NativeServerCapabilities {
         val account = JSONObject(request("/api/v1/auth/me", "GET", null))

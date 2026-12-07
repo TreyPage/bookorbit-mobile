@@ -26,6 +26,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
@@ -62,22 +63,25 @@ private fun Throwable.rethrowCancellation() {
 }
 
 @Composable
-internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, imageLoader: (suspend (String) -> ByteArray?)? = null, capabilities: NativeServerCapabilities? = null) {
+internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, imageLoader: (suspend (String) -> ByteArray?)? = null, capabilities: NativeServerCapabilities? = null, initialRequest: Pair<NativeRequestCandidate, NativeRequestMedium>? = null) {
     val scope = rememberCoroutineScope()
     val resultsListState = rememberLazyListState()
-    var title by remember { mutableStateOf("") }
-    var author by remember { mutableStateOf("") }
-    var isbn by remember { mutableStateOf("") }
-    var media by remember { mutableStateOf(if (capabilities?.pairRequests == false) setOf(NativeRequestMedium.EBOOK) else setOf(NativeRequestMedium.EBOOK, NativeRequestMedium.AUDIOBOOK)) }
+    var title by remember { mutableStateOf(initialRequest?.first?.title.orEmpty()) }
+    var author by remember { mutableStateOf(initialRequest?.first?.authors?.firstOrNull().orEmpty()) }
+    var isbn by remember { mutableStateOf(initialRequest?.first?.isbn13.orEmpty()) }
+    var media by remember { mutableStateOf(initialRequest?.let { setOf(it.second) } ?: if (capabilities?.pairRequests == false) setOf(NativeRequestMedium.EBOOK) else setOf(NativeRequestMedium.EBOOK, NativeRequestMedium.AUDIOBOOK)) }
     var candidates by remember { mutableStateOf<List<NativeRequestCandidate>>(emptyList()) }
     val groups = remember(candidates) { groupNativeRequests(candidates) }
     var groupAvailability by remember { mutableStateOf<Map<String, Map<NativeRequestMedium, NativeRequestAvailability>>>(emptyMap()) }
     var destinations by remember { mutableStateOf<JSONObject?>(null) }
     var language by remember { mutableStateOf("") }
     var selectedGroup by remember { mutableStateOf<NativeRequestGroup?>(null) }
-    LaunchedEffect(api, groups, media) {
+    var searchComplete by remember { mutableStateOf(false) }
+    var availabilityRevision by remember { mutableIntStateOf(0) }
+    var searchJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    LaunchedEffect(api, groups, media, searchComplete, availabilityRevision) {
         groupAvailability = emptyMap()
-        if (groups.isNotEmpty() && media.isNotEmpty()) {
+        if (searchComplete && groups.isNotEmpty() && media.isNotEmpty()) {
             try {
                 groupAvailability = api.groupAvailability(groups, NativeRequestMedium.entries.filter { it in media })
             } catch (failure: Exception) { failure.rethrowCancellation() }
@@ -117,9 +121,16 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, ima
             }
         }
     }
+    LaunchedEffect(initialRequest) {
+        initialRequest?.let { choose(it.first) }
+    }
     NativeServerDialog(stringResource(R.string.native_requests_title), onClose,
         onBack = { if (selected != null) { if (!busy) clearSelection() } else onClose() }) {
         if (selected == null) {
+            if (busy) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                TextButton(onClick = { searchJob?.cancel() }) { Text(stringResource(R.string.common_cancel)) }
+            }
             if (candidates.isNotEmpty()) {
                 TextButton(onClick = { scope.launch { resultsListState.scrollToItem(0) } }) {
                     Text(stringResource(R.string.native_request_edit_search))
@@ -159,16 +170,22 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, ima
                             clearSelection()
                             busy = true
                             searched = false
+                            searchComplete = false
                             candidates = emptyList()
-                            scope.launch {
+                            searchJob = scope.launch {
                                 try {
-                                    candidates = api.search(title, author, isbn, media, capabilities?.boundedSearch != false)
+                                    api.searchProgress(title, author, isbn, media, capabilities?.boundedSearch != false).collect { result ->
+                                        val first = candidates.isEmpty()
+                                        candidates = candidates + result
+                                        if (first) resultsListState.scrollToItem(1)
+                                    }
                                     searched = true
-                                    if (candidates.isNotEmpty()) resultsListState.scrollToItem(1)
+                                } catch (failure: CancellationException) {
+                                    throw failure
                                 } catch (failure: Exception) {
                                     failure.rethrowCancellation()
                                     error = true
-                                } finally { busy = false }
+                                } finally { searchComplete = true; busy = false }
                             }
                         }
                     ) { Text(stringResource(R.string.native_request_search)) }
@@ -274,6 +291,7 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, ima
                                         if (remaining.isNotEmpty()) {
                                             api.submit(candidate, remaining, language)
                                             submitted = remaining
+                                            availabilityRevision++
                                         }
                                     } catch (failure: Exception) {
                                         failure.rethrowCancellation()

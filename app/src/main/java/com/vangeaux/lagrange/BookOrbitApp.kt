@@ -428,6 +428,7 @@ private fun BookOrbitDestination(
             onLibrarySelected = coordinator::selectLibrary,
             searchBooks = coordinator::searchBooks,
             nativeServerRequest = coordinator::executeNativeServerRequest.takeIf { coordinator.nativeServerFeaturesAvailable() },
+            nativeServerStream = coordinator::streamNativeMetadata.takeIf { coordinator.nativeServerFeaturesAvailable() },
             localBooksLoader = coordinator::loadLocalBooks,
             libraryBooksPageLoader = coordinator::loadLibraryBooksPage,
             recentBooksPageLoader = coordinator::loadRecentBooksPage,
