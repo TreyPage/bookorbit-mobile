@@ -17,6 +17,14 @@ internal data class NativeServerCapabilities(
     val verificationReview: Boolean get() = permits("library_download") || permits("library_edit_metadata")
     val verificationEdit: Boolean get() = permits("library_edit_metadata")
     val tools: List<NativeTool> get() = NativeTool.entries.filter {
+        val feature = when (it) {
+            NativeTool.VERIFICATION -> "tomeward-content-verification"
+            NativeTool.CHAPTERS -> "tomeward-chapter-health"
+            NativeTool.INTEGRITY -> "tomeward-library-integrity"
+        }
+        if (productName == "TomeWard" && features.any { it.startsWith("tomeward-") } && feature !in features) {
+            return@filter false
+        }
         when (it) {
             NativeTool.VERIFICATION -> verificationStatus || verificationReview
             NativeTool.CHAPTERS -> permits("library_edit_metadata")

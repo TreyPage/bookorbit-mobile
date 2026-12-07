@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -349,7 +350,7 @@ private fun NativeToolStatus(tool: NativeTool, state: JSONObject) {
         NativeTool.INTEGRITY -> {
             state.optJSONObject("summary")?.let { summary ->
                 Text(stringResource(R.string.native_integrity_counts, summary.optInt("duplicateFormatGroups"),
-                    summary.optInt("orphanedFiles"), summary.optInt("emptyBookFolders"), summary.optInt("sidecarEntries")))
+                    summary.optInt("orphanedMetadataFiles", summary.optInt("orphanedFiles")), summary.optInt("emptyBookFolders"), summary.optInt("sidecarEntries")))
             }
             if (!state.isNull("errorMessage")) Text(state.optString("errorMessage"), color = MaterialTheme.colorScheme.error)
         }
@@ -359,6 +360,10 @@ private fun NativeToolStatus(tool: NativeTool, state: JSONObject) {
 @Composable
 internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabilities: NativeServerCapabilities? = null) {
     val tools = capabilities?.tools ?: NativeTool.entries.toList()
+    val context = LocalContext.current
+    var notifyCompletion by remember { mutableStateOf(false) }
+    val unsupported = remember(api) { mutableStateMapOf<NativeTool, Boolean>() }
+    val completionKeys = remember(api) { mutableStateMapOf<NativeTool, String>() }
     var showReview by remember { mutableStateOf(false) }
     var showChapterReview by remember { mutableStateOf(false) }
     if (showChapterReview) {
@@ -381,35 +386,52 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
 
     suspend fun refresh(tool: NativeTool) {
         try {
-            states[tool] = api.status(tool)
+            val previous = states[tool]
+            val next = api.status(tool)
+            states[tool] = next
             failures[tool] = false
+            val completion = nativeToolCompletion(tool, previous, next)
+            if (notifyCompletion && completion != null && completionKeys[tool] != completion.key) {
+                completionKeys[tool] = completion.key
+                postNativeToolNotification(context, tool.labelRes(), completion.failed)
+            }
         } catch (failure: Exception) {
             failure.rethrowCancellation()
-            failures[tool] = true
+            if (failure is HttpRequestException && (failure.code == 404 || failure.code == 405)) unsupported[tool] = true
+            else failures[tool] = true
         }
     }
     LaunchedEffect(api, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                lock.withLock { tools.filter { it != NativeTool.VERIFICATION || capabilities?.verificationStatus != false }.forEach { refresh(it) } }
+                lock.withLock { tools.filter { unsupported[it] != true && (it != NativeTool.VERIFICATION || capabilities?.verificationStatus != false) }.forEach { refresh(it) } }
                 delay(if (states.any { (tool, state) -> nativeToolIsRunning(tool, state) }) 5000 else 20000)
             }
         }
     }
     NativeServerDialog(stringResource(R.string.native_tools_title), onClose) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = notifyCompletion, onCheckedChange = { notifyCompletion = it })
+            Text(stringResource(R.string.native_tool_notify_visible), modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall)
+        }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(tools) { tool ->
                 val state = states[tool]
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(tool.labelRes()), style = MaterialTheme.typography.titleMedium)
+                        if (unsupported[tool] == true) {
+                            Text(stringResource(R.string.native_tool_unsupported), style = MaterialTheme.typography.bodySmall)
+                            return@Column
+                        }
                         if (state != null) NativeToolStatus(tool, state)
                         if (failures[tool] == true) Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
                         val canReadStatus = tool != NativeTool.VERIFICATION || capabilities?.verificationStatus != false
                         val canStart = tool != NativeTool.VERIFICATION || capabilities?.verificationControls != false
                         if (canReadStatus && state == null && failures[tool] != true) LinearProgressIndicator(Modifier.fillMaxWidth())
                         if (canStart) Button(enabled = busy == null && state != null && failures[tool] != true &&
-                            !nativeToolIsRunning(tool, state) && !state.optBoolean("paused"), onClick = {
+                            nativeToolCanStart(tool, state), onClick = {
                             busy = tool
                             scope.launch {
                                 try {
@@ -478,8 +500,16 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
                                 else Text(stringResource(R.string.native_tool_schedule_disabled))
                             }
                         }
-                        if (tool == NativeTool.CHAPTERS) TextButton(enabled = busy == null && state != null,
-                            onClick = { showChapterReview = true }) { Text(stringResource(R.string.native_chapter_review)) }
+                        if (tool == NativeTool.CHAPTERS) {
+                            TextButton(enabled = busy == null && state != null,
+                                onClick = { showChapterReview = true }) { Text(stringResource(R.string.native_chapter_review)) }
+                            if ((state?.optInt("queued") ?: 0) > 0) TextButton(enabled = busy == null,
+                                onClick = { confirmControl = "chapter_cancel" }) { Text(stringResource(R.string.native_chapter_cancel_queued)) }
+                            if (nativeFinishedChapterCount(state) > 0 && state?.let { !nativeToolIsRunning(tool, it) } == true)
+                                TextButton(enabled = busy == null, onClick = { confirmControl = "chapter_clear" }) {
+                                    Text(stringResource(R.string.native_chapter_clear_finished))
+                                }
+                        }
                     }
                 }
             }
@@ -491,17 +521,27 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
                     "pause" -> R.string.native_tool_pause
                     "resume" -> R.string.native_tool_resume
                     "retry" -> R.string.native_tool_retry
+                    "chapter_cancel" -> R.string.native_chapter_cancel_queued
+                    "chapter_clear" -> R.string.native_chapter_clear_finished
                     else -> R.string.native_tool_cancel
                 })) },
                 confirmButton = { TextButton(onClick = {
                     confirmControl = null
-                    busy = NativeTool.VERIFICATION
+                    val tool = if (action.startsWith("chapter_")) NativeTool.CHAPTERS else NativeTool.VERIFICATION
+                    busy = tool
                     scope.launch {
                         try {
-                            lock.withLock { api.verificationControl(action); refresh(NativeTool.VERIFICATION) }
+                            lock.withLock {
+                                when (action) {
+                                    "chapter_cancel" -> api.cancelQueuedChapters()
+                                    "chapter_clear" -> api.clearFinishedChapters()
+                                    else -> api.verificationControl(action)
+                                }
+                                refresh(tool)
+                            }
                         } catch (failure: Exception) {
                             failure.rethrowCancellation()
-                            failures[NativeTool.VERIFICATION] = true
+                            failures[tool] = true
                         } finally { busy = null }
                     }
                 }) { Text(stringResource(R.string.native_review_confirm)) } },
@@ -553,6 +593,9 @@ private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> 
                         Text(if (entry.isNull("title")) stringResource(R.string.native_review_unknown) else entry.optString("title"),
                             style = MaterialTheme.typography.titleMedium)
                         if (!entry.isNull("format")) Text(entry.optString("format"))
+                        if (!entry.isNull("status")) Text(entry.optString("status").replace('_', ' '))
+                        if (entry.optBoolean("stale")) Text(stringResource(R.string.native_review_stale), color = MaterialTheme.colorScheme.error)
+                        if (!entry.isNull("verifiedAt")) Text(stringResource(R.string.native_tool_last_run, entry.optString("verifiedAt")))
                         if (!entry.isNull("detectedTitle")) Text(stringResource(R.string.native_review_detected, entry.optString("detectedTitle")))
                         if (!entry.isNull("detectedAuthor")) Text(entry.optString("detectedAuthor"))
                         if (!entry.isNull("explanation")) Text(entry.optString("explanation"))
@@ -573,13 +616,13 @@ private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> 
                                     finally { busy = false }
                                 }
                             }) { Text(stringResource(R.string.native_review_history)) }
-                            if (canEdit) TextButton(enabled = !busy && !error, onClick = { pending = fileId to "false_positive" }) {
+                            if (canEdit && nativeCanConfirmReview(entry)) TextButton(enabled = !busy && !error, onClick = { pending = fileId to "false_positive" }) {
                                 Text(stringResource(R.string.native_review_false_positive))
                             }
-                            if (canEdit) TextButton(enabled = !busy && !error, onClick = { pending = fileId to "confirmed_mismatch" }) {
+                            if (canEdit && nativeCanConfirmReview(entry)) TextButton(enabled = !busy && !error, onClick = { pending = fileId to "confirmed_mismatch" }) {
                                 Text(stringResource(R.string.native_review_confirm_mismatch))
                             }
-                            if (canEdit) TextButton(enabled = !busy && !error, onClick = { pending = fileId to "needs_recheck" }) {
+                            if (canEdit && !entry.isNull("status")) TextButton(enabled = !busy && !error, onClick = { pending = fileId to "needs_recheck" }) {
                                 Text(stringResource(R.string.native_review_recheck))
                             }
                         }
