@@ -11859,7 +11859,15 @@ private fun BookDetails(
             }
         }
         if (onRequestMissing != null && isInitialDetailLoadComplete && detail.availableFiles.isNotEmpty()) {
-            val ownedKinds = detail.availableFiles.map { it.mediaKind }.toSet()
+            val ownedKinds = detail.availableFiles.map { it.mediaKind }.toSet() +
+                otherVersions.mapNotNull { version ->
+                    when (formatFamilyKey(version)) {
+                        0 -> MediaKind.EPUB
+                        1 -> MediaKind.PDF
+                        3 -> MediaKind.AUDIO
+                        else -> null
+                    }
+                }
             val missing = buildList {
                 if (MediaKind.AUDIO !in ownedKinds) add(NativeRequestMedium.AUDIOBOOK)
                 if (MediaKind.EPUB !in ownedKinds && MediaKind.PDF !in ownedKinds) add(NativeRequestMedium.EBOOK)
