@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_request_missing_audio">Request missing audiobook</string>
+    <string name="native_request_missing_ebook">Request missing ebook</string>
+    <string name="native_series_request_title">Request series matches</string>
+    <string name="native_series_request_hint">Choose books from the matching search results. This is not a complete series catalog. Each book is checked again before submitting.</string>
+    <string name="native_series_request_select_all">Select up to 25 books</string>
+    <string name="native_series_request_clear">Clear selection</string>
+    <string name="native_series_request_submit">Review %1$d selected books</string>
+    <string name="native_series_request_confirm">Submit requests for %1$d selected books in the displayed formats? Owned and already-requested formats will be skipped.</string>
+    <string name="native_series_request_formats">Formats: %1$s</string>
+    <string name="native_series_request_count">Sent: %1$d · Skipped: %2$d · Failed: %3$d</string>
+    <string name="native_series_request_result_sent">Request submitted</string>
+    <string name="native_series_request_result_skipped">No requestable formats remain</string>
+    <string name="native_series_request_result_failed">Could not confirm submission. Recheck availability before trying again.</string>
+    <string name="native_series_request_limit">Maximum 25 books per batch.</string>
+</resources>

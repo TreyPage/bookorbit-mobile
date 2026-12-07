@@ -1248,7 +1248,8 @@ internal fun NativeLibraryBrowserScreen(
     bookDetailRequest: AudioBookDetailRequest? = null,
     onBookDetailRequestConsumed: (Long) -> Unit = {},
     bottomOverlay: (@Composable () -> Unit)? = null,
-    nativeServerRequest: NativeServerRequest? = null
+    nativeServerRequest: NativeServerRequest? = null,
+    nativeServerStream: NativeServerStream? = null
 ) {
     val context = LocalContext.current
     val hostView = LocalView.current
@@ -1293,8 +1294,9 @@ internal fun NativeLibraryBrowserScreen(
     var showMoreMenu by rememberSaveable { mutableStateOf(false) }
     var showNativeRequests by remember(state.serverUrl, state.profileId) { mutableStateOf(false) }
     var showNativeTools by remember(state.serverUrl, state.profileId) { mutableStateOf(false) }
+    var nativeInitialRequest by remember(state.serverUrl, state.profileId) { mutableStateOf<Pair<NativeRequestCandidate, NativeRequestMedium>?>(null) }
     val nativeServerApi = remember(state.serverUrl, state.profileId, nativeServerRequest != null) {
-        nativeServerRequest?.let(::NativeServerApi)
+        nativeServerRequest?.let { NativeServerApi(nativeServerStream, it) }
     }
     var nativeCapabilities by remember(state.serverUrl, state.profileId) { mutableStateOf<NativeServerCapabilities?>(null) }
     var nativeCapabilitiesFailed by remember(state.serverUrl, state.profileId) { mutableStateOf(false) }
@@ -1335,6 +1337,15 @@ internal fun NativeLibraryBrowserScreen(
         }
     }
     var selectedBook by selectedBookProperty
+    LaunchedEffect(nativeServerApi, selectedBook?.id, state.isOfflineSnapshot, appPreferences.readingFocusMode) {
+        if (nativeServerApi != null && selectedBook != null && nativeCapabilities == null &&
+            !state.isOfflineSnapshot && !appPreferences.readingFocusMode) {
+            try { nativeCapabilities = nativeServerApi.capabilities() }
+            catch (failure: Exception) {
+                if (failure is kotlinx.coroutines.CancellationException) throw failure
+            }
+        }
+    }
     val selectedSeriesKeyProperty = browserRouteProperty(
         value = { browserRoute.selectedSeriesKey },
         update = { browserRoute = browserRoute.copy(selectedSeriesKey = it) }
@@ -1591,7 +1602,8 @@ internal fun NativeLibraryBrowserScreen(
     }
 
     if (nativeServerApi != null && !state.isOfflineSnapshot && !appPreferences.readingFocusMode) {
-        if (showNativeRequests) NativeRequestsDialog(nativeServerApi, onClose = { showNativeRequests = false }, imageLoader = catalogImageLoader, capabilities = nativeCapabilities)
+        if (showNativeRequests) NativeRequestsDialog(nativeServerApi, onClose = { showNativeRequests = false; nativeInitialRequest = null },
+            imageLoader = catalogImageLoader, capabilities = nativeCapabilities, initialRequest = nativeInitialRequest)
         if (showNativeTools) NativeToolsDialog(nativeServerApi, onClose = { showNativeTools = false }, capabilities = nativeCapabilities)
     }
 
@@ -1615,6 +1627,7 @@ internal fun NativeLibraryBrowserScreen(
                 nativeFeatureCheckFailed = nativeServerApi != null && nativeCapabilitiesFailed && !state.isOfflineSnapshot && !appPreferences.readingFocusMode,
                 onNativeRequests = if (nativeServerApi == null || nativeCapabilities?.requestAccess != true || state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
                     showMoreMenu = false
+                    nativeInitialRequest = null
                     showNativeRequests = true
                 }),
                 onNativeTools = if (nativeServerApi == null || nativeCapabilities?.tools.isNullOrEmpty() || state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
@@ -2173,6 +2186,10 @@ internal fun NativeLibraryBrowserScreen(
                 selectedBook != null -> BookDetails(
                     book = selectedBook!!,
                     openSessionHistory = openSessionHistoryRequest,
+                    onRequestMissing = if (nativeCapabilities?.requestAccess == true && !state.isOfflineSnapshot && !appPreferences.readingFocusMode) { detail, medium ->
+                        nativeInitialRequest = nativeCandidateFromBook(detail, nativeCapabilities?.pairRequests == true) to medium
+                        showNativeRequests = true
+                    } else null,
                     state = state,
                     modifier = Modifier.padding(padding),
                     coverLoader = coverLoader,
@@ -11061,7 +11078,8 @@ private fun BookDetails(
     onSeriesSelected: (String) -> Unit,
     onAuthorSelected: (String) -> Unit,
     onBookSelected: (BookSummary) -> Unit,
-    onGenreSelected: (String) -> Unit
+    onGenreSelected: (String) -> Unit,
+    onRequestMissing: ((BookDetailInfo, NativeRequestMedium) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val canonicalStateBook = state.books.firstOrNull {
@@ -11838,6 +11856,20 @@ private fun BookDetails(
                         null
                     }
                 )
+            }
+        }
+        if (onRequestMissing != null && isInitialDetailLoadComplete && detail.availableFiles.isNotEmpty()) {
+            val ownedKinds = detail.availableFiles.map { it.mediaKind }.toSet()
+            val missing = buildList {
+                if (MediaKind.AUDIO !in ownedKinds) add(NativeRequestMedium.AUDIOBOOK)
+                if (MediaKind.EPUB !in ownedKinds && MediaKind.PDF !in ownedKinds) add(NativeRequestMedium.EBOOK)
+            }
+            if (ownedKinds.any { it == MediaKind.AUDIO || it == MediaKind.EPUB || it == MediaKind.PDF }) {
+                items(missing) { medium ->
+                    TextButton(onClick = { onRequestMissing(detail, medium) }) {
+                        Text(stringResource(if (medium == NativeRequestMedium.AUDIOBOOK) R.string.native_request_missing_audio else R.string.native_request_missing_ebook))
+                    }
+                }
             }
         }
         detail.synopsis?.takeIf { it.isNotBlank() }?.let { synopsis ->
