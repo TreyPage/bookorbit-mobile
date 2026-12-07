@@ -62,13 +62,13 @@ private fun Throwable.rethrowCancellation() {
 }
 
 @Composable
-internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, imageLoader: (suspend (String) -> ByteArray?)? = null) {
+internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, imageLoader: (suspend (String) -> ByteArray?)? = null, capabilities: NativeServerCapabilities? = null) {
     val scope = rememberCoroutineScope()
     val resultsListState = rememberLazyListState()
     var title by remember { mutableStateOf("") }
     var author by remember { mutableStateOf("") }
     var isbn by remember { mutableStateOf("") }
-    var media by remember { mutableStateOf(setOf(NativeRequestMedium.EBOOK, NativeRequestMedium.AUDIOBOOK)) }
+    var media by remember { mutableStateOf(if (capabilities?.pairRequests == false) setOf(NativeRequestMedium.EBOOK) else setOf(NativeRequestMedium.EBOOK, NativeRequestMedium.AUDIOBOOK)) }
     var candidates by remember { mutableStateOf<List<NativeRequestCandidate>>(emptyList()) }
     val groups = remember(candidates) { groupNativeRequests(candidates) }
     var groupAvailability by remember { mutableStateOf<Map<String, Map<NativeRequestMedium, NativeRequestAvailability>>>(emptyMap()) }
@@ -144,7 +144,7 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, ima
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         NativeRequestMedium.entries.forEach { medium ->
                             Checkbox(checked = medium in media, enabled = !busy, onCheckedChange = { checked ->
-                                media = if (checked) media + medium else media - medium
+                                media = if (checked && capabilities?.pairRequests == false) setOf(medium) else if (checked) media + medium else media - medium
                                 clearSelection()
                                 candidates = emptyList()
                                 searched = false
@@ -162,7 +162,7 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, ima
                             candidates = emptyList()
                             scope.launch {
                                 try {
-                                    candidates = api.search(title, author, isbn, media)
+                                    candidates = api.search(title, author, isbn, media, capabilities?.boundedSearch != false)
                                     searched = true
                                     if (candidates.isNotEmpty()) resultsListState.scrollToItem(1)
                                 } catch (failure: Exception) {
@@ -357,7 +357,8 @@ private fun NativeToolStatus(tool: NativeTool, state: JSONObject) {
 }
 
 @Composable
-internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit) {
+internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabilities: NativeServerCapabilities? = null) {
+    val tools = capabilities?.tools ?: NativeTool.entries.toList()
     var showReview by remember { mutableStateOf(false) }
     var showChapterReview by remember { mutableStateOf(false) }
     if (showChapterReview) {
@@ -365,7 +366,7 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit) {
         return
     }
     if (showReview) {
-        NativeVerificationReviewDialog(api, onClose = { showReview = false })
+        NativeVerificationReviewDialog(api, onClose = { showReview = false }, canEdit = capabilities?.verificationEdit != false)
         return
     }
     val scope = rememberCoroutineScope()
@@ -390,22 +391,25 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit) {
     LaunchedEffect(api, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                lock.withLock { NativeTool.entries.forEach { refresh(it) } }
+                lock.withLock { tools.filter { it != NativeTool.VERIFICATION || capabilities?.verificationStatus != false }.forEach { refresh(it) } }
                 delay(if (states.any { (tool, state) -> nativeToolIsRunning(tool, state) }) 5000 else 20000)
             }
         }
     }
     NativeServerDialog(stringResource(R.string.native_tools_title), onClose) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(NativeTool.entries) { tool ->
+            items(tools) { tool ->
                 val state = states[tool]
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(tool.labelRes()), style = MaterialTheme.typography.titleMedium)
                         if (state != null) NativeToolStatus(tool, state)
                         if (failures[tool] == true) Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
-                        if (state == null && failures[tool] != true) LinearProgressIndicator(Modifier.fillMaxWidth())
-                        Button(enabled = busy == null && state != null && failures[tool] != true && !nativeToolIsRunning(tool, state), onClick = {
+                        val canReadStatus = tool != NativeTool.VERIFICATION || capabilities?.verificationStatus != false
+                        val canStart = tool != NativeTool.VERIFICATION || capabilities?.verificationControls != false
+                        if (canReadStatus && state == null && failures[tool] != true) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (canStart) Button(enabled = busy == null && state != null && failures[tool] != true &&
+                            !nativeToolIsRunning(tool, state) && !state.optBoolean("paused"), onClick = {
                             busy = tool
                             scope.launch {
                                 try {
@@ -419,7 +423,7 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit) {
                                 } finally { busy = null }
                             }
                         }) { Text(stringResource(R.string.native_tool_run)) }
-                        TextButton(enabled = busy == null, onClick = {
+                        if (canReadStatus) TextButton(enabled = busy == null, onClick = {
                             busy = tool
                             scope.launch {
                                 try { lock.withLock { refresh(tool) } }
@@ -427,9 +431,9 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit) {
                             }
                         }) { Text(stringResource(R.string.native_tool_refresh)) }
                         if (tool == NativeTool.VERIFICATION) {
-                            TextButton(enabled = busy == null && state != null && failures[tool] != true,
+                            if (capabilities?.verificationReview != false) TextButton(enabled = busy == null,
                                 onClick = { showReview = true }) { Text(stringResource(R.string.native_review_title)) }
-                            if (state?.has("paused") == true) {
+                            if (canStart && state?.has("paused") == true) {
                                 val action = if (state.optBoolean("paused")) "resume" else "pause"
                                 TextButton(enabled = busy == null, onClick = { confirmControl = action }) {
                                     Text(stringResource(if (action == "pause") R.string.native_tool_pause else R.string.native_tool_resume))
@@ -443,7 +447,7 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit) {
                                     }
                                 }
                             }
-                            TextButton(enabled = busy == null, onClick = {
+                            if (canReadStatus) TextButton(enabled = busy == null, onClick = {
                                 busy = tool
                                 scope.launch {
                                     try {
@@ -507,7 +511,7 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit) {
 }
 
 @Composable
-private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> Unit) {
+private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> Unit, canEdit: Boolean = true) {
     val scope = rememberCoroutineScope()
     var page by remember { mutableIntStateOf(1) }
     var revision by remember { mutableIntStateOf(0) }
@@ -560,7 +564,7 @@ private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> 
                         }
                         val fileId = entry.optInt("fileId")
                         if (fileId > 0) {
-                            TextButton(enabled = !busy, onClick = { verifyPending = fileId }) { Text(stringResource(R.string.native_review_verify_file)) }
+                            if (canEdit) TextButton(enabled = !busy, onClick = { verifyPending = fileId }) { Text(stringResource(R.string.native_review_verify_file)) }
                             TextButton(enabled = !busy, onClick = {
                                 busy = true
                                 scope.launch {
@@ -569,13 +573,13 @@ private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> 
                                     finally { busy = false }
                                 }
                             }) { Text(stringResource(R.string.native_review_history)) }
-                            TextButton(enabled = !busy && !error, onClick = { pending = fileId to "false_positive" }) {
+                            if (canEdit) TextButton(enabled = !busy && !error, onClick = { pending = fileId to "false_positive" }) {
                                 Text(stringResource(R.string.native_review_false_positive))
                             }
-                            TextButton(enabled = !busy && !error, onClick = { pending = fileId to "confirmed_mismatch" }) {
+                            if (canEdit) TextButton(enabled = !busy && !error, onClick = { pending = fileId to "confirmed_mismatch" }) {
                                 Text(stringResource(R.string.native_review_confirm_mismatch))
                             }
-                            TextButton(enabled = !busy && !error, onClick = { pending = fileId to "needs_recheck" }) {
+                            if (canEdit) TextButton(enabled = !busy && !error, onClick = { pending = fileId to "needs_recheck" }) {
                                 Text(stringResource(R.string.native_review_recheck))
                             }
                         }
