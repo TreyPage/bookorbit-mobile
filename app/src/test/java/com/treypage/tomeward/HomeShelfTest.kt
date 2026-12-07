@@ -1,24 +1,5 @@
 package com.treypage.tomeward
 
-import com.treypage.tomeward.provider.komga.komgaReadState
-import com.treypage.tomeward.provider.komga.komgaReadActivityMillis
-import com.treypage.tomeward.provider.komga.komgaReaderProgressBook
-import com.treypage.tomeward.provider.komga.komgaReaderPageIndex
-import com.treypage.tomeward.provider.komga.komgaProgressionLocatorJson
-import com.treypage.tomeward.provider.komga.komgaProgressEndpoint
-import com.treypage.tomeward.provider.komga.komgaDownloadedEpubFile
-import com.treypage.tomeward.provider.komga.komgaLocalReaderBook
-import com.treypage.tomeward.provider.komga.komgaOfflineBrowserState
-import com.treypage.tomeward.provider.komga.komgaMergeDownloadedBooks
-import com.treypage.tomeward.provider.komga.komgaCachedSeriesCatalogFromBooks
-import com.treypage.tomeward.provider.komga.komgaCachedSeriesDetailFromBooks
-import com.treypage.tomeward.provider.komga.komgaBookProjection
-import com.treypage.tomeward.provider.komga.komgaBookSearchPayload
-import com.treypage.tomeward.provider.komga.komgaBookSearchPath
-import com.treypage.tomeward.provider.komga.komgaSeriesSearchPayload
-import com.treypage.tomeward.provider.komga.komgaSeriesSearchPath
-import com.treypage.tomeward.provider.komga.komgaHttpClientFollowsRedirects
-import com.treypage.tomeward.provider.komga.komgaHomeSeriesPath
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -122,45 +103,9 @@ class HomeShelfTest {
         )
     }
 
-    @Test
-    fun `komga book search uses the native list endpoint and payload`() {
-        assertEquals(
-            "/api/v1/books/list?page=0&size=100&sort=metadata.title,asc",
-            komgaBookSearchPath()
-        )
-        assertEquals(
-            "The Expanse",
-            JSONObject(komgaBookSearchPayload("  The Expanse  ")).getString("fullTextSearch")
-        )
-    }
 
-    @Test
-    fun `komga series catalog uses the native series list endpoint`() {
-        val payload = JSONObject(
-            komgaSeriesSearchPayload(
-                SeriesCatalogFilter(query = "Batman", genre = "Action"),
-                libraryId = "library-1"
-            )
-        )
-        assertEquals("/api/v1/series/list?unpaged=true&sort=metadata.title,asc", komgaSeriesSearchPath())
-        assertEquals("Batman", payload.getString("fullTextSearch"))
-        assertEquals(
-            "library-1",
-            payload.getJSONObject("condition").getJSONArray("allOf")
-                .getJSONObject(0).getJSONObject("libraryId").getString("value")
-        )
-    }
 
-    @Test
-    fun `komga server probing does not follow redirects`() {
-        assertFalse(komgaHttpClientFollowsRedirects())
-    }
 
-    @Test
-    fun `komga Home uses bounded added and updated series endpoints`() {
-        assertEquals("/api/v1/series/new?page=0&size=8", komgaHomeSeriesPath(updated = false))
-        assertEquals("/api/v1/series/updated?page=0&size=8", komgaHomeSeriesPath(updated = true))
-    }
 
     @Test
     fun `generated On deck requires the synced provider setting`() {
@@ -200,21 +145,6 @@ class HomeShelfTest {
         )
     }
 
-    @Test
-    fun `komga reading activity prefers progress modification time and falls back to read date`() {
-        assertEquals(
-            1_791_201_600_000L,
-            komgaReadActivityMillis(
-                JSONObject(
-                    """{"lastModified":"2026-10-05T12:00:00Z","readDate":"2026-10-04T12:00:00Z"}"""
-                )
-            )
-        )
-        assertEquals(
-            1_791_115_200_000L,
-            komgaReadActivityMillis(JSONObject("""{"readDate":"2026-10-04T12:00:00Z"}"""))
-        )
-    }
 
     @Test
     fun `currently reading sorts newest reading activity first`() {
@@ -494,27 +424,6 @@ class HomeShelfTest {
         )
     }
 
-    @Test
-    fun `komga home payload exposes format and page progress when media files are omitted`() {
-        val projection = komgaBookProjection(
-            JSONObject(
-                """
-                {
-                  "id": "book-1",
-                  "libraryId": "library-1",
-                  "metadata": {"title": "Book"},
-                  "media": {"mediaType": "application/pdf", "pagesCount": 40},
-                  "readProgress": {"page": 10, "completed": false}
-                }
-                """.trimIndent()
-            )
-        )
-
-        assertEquals("pdf", projection.format)
-        assertEquals(MediaKind.PDF, projection.mediaKind)
-        assertEquals(listOf("PDF"), projection.availableFormats)
-        assertEquals(25f, projection.readState.progressPercent)
-    }
 
     @Test
     fun `recently read see all keeps every page in the complete projection`() = runBlocking {
@@ -533,157 +442,14 @@ class HomeShelfTest {
         assertEquals(books, loaded)
     }
 
-    @Test
-    fun `komga image library resolves an existing downloaded file before book fallback`() {
-        val downloaded = File.createTempFile("komga-image-library", ".epub")
-        try {
-            val record = DownloadRecord(
-                serverUrl = "https://komga.test",
-                fileId = "file-1",
-                bookId = "book-1",
-                title = "Book",
-                localPath = downloaded.absolutePath,
-                mediaKind = MediaKind.EPUB
-            )
 
-            assertEquals(downloaded.absolutePath, komgaDownloadedEpubFile(record, null)?.absolutePath)
-        } finally {
-            downloaded.delete()
-        }
-    }
 
-    @Test
-    fun `komga local reader book uses the verified local file before remote detail`() {
-        val downloaded = File.createTempFile("komga-reader", ".epub")
-        try {
-            val book = BookSummary(
-                libraryId = "library-1",
-                id = "book-1",
-                fileId = "file-1",
-                title = "Book",
-                filename = "book.epub",
-                format = "application/epub+zip",
-                mediaKind = MediaKind.EPUB
-            )
-            val record = DownloadRecord(
-                serverUrl = "https://komga.test",
-                fileId = "file-1",
-                bookId = "book-1",
-                title = "Book",
-                localPath = downloaded.absolutePath,
-                mediaKind = MediaKind.EPUB,
-                status = DownloadRecordStatus.COMPLETE
-            )
 
-            assertEquals(downloaded.absolutePath, komgaLocalReaderBook(book, record)?.localPath)
-        } finally {
-            downloaded.delete()
-        }
-    }
 
-    @Test
-    fun `komga offline browser exposes downloaded books without a library snapshot`() {
-        val book = BookSummary(
-            libraryId = "",
-            id = "book-1",
-            fileId = "file-1",
-            title = "Downloaded Book",
-            localPath = "/downloads/book.epub",
-            mediaKind = MediaKind.EPUB
-        )
 
-        val state = komgaOfflineBrowserState("https://komga.test", listOf(book))
 
-        assertEquals(listOf(book), state?.books)
-        assertTrue(state?.libraries?.isEmpty() == true)
-        assertTrue(state?.isCatalogComplete == true)
-    }
 
-    @Test
-    fun `komga cached catalog keeps server books and downloaded local overlays`() {
-        val cached = BookSummary("library-1", "book-1", "file-1", "Cached book", seriesId = "series-1", seriesName = "Saga")
-        val local = cached.copy(libraryId = "", localPath = "/downloads/book.epub")
 
-        val merged = komgaMergeDownloadedBooks(listOf(cached), listOf(local))
-
-        assertEquals(1, merged.size)
-        assertEquals("/downloads/book.epub", merged.single().localPath)
-        assertEquals("library-1", merged.single().libraryId)
-    }
-
-    @Test
-    fun `komga cached catalog derives series and series detail from cached books`() {
-        val books = listOf(
-            BookSummary("library-1", "book-1", "file-1", "One", seriesId = "series-1", seriesName = "Saga", seriesIndex = 1.0),
-            BookSummary("library-1", "book-2", "file-2", "Two", seriesId = "series-1", seriesName = "Saga", seriesIndex = 2.0)
-        )
-
-        val catalog = komgaCachedSeriesCatalogFromBooks(books, SeriesCatalogFilter(), page = 0)
-        val detail = komgaCachedSeriesDetailFromBooks(books, "series-1")
-
-        assertEquals(1, catalog.total)
-        assertEquals("series-1", catalog.items.single().id)
-        assertEquals(listOf("book-1", "book-2"), detail?.books?.map { it.id })
-    }
-
-    @Test
-    fun `komga epub progress uses progression only when a locator is available`() {
-        assertEquals(
-            "https://komga.test/api/v1/books/book-1/progression",
-            komgaProgressEndpoint("https://komga.test", "book-1", hasLocator = true)
-        )
-        assertEquals(
-            "https://komga.test/api/v1/books/book-1/read-progress",
-            komgaProgressEndpoint("https://komga.test", "book-1", hasLocator = false)
-        )
-    }
-
-    @Test
-    fun `komga catalog read progress preserves completed series books`() {
-        val completed = komgaReadState(JSONObject("{\"completed\":true,\"page\":12}"))
-        val inProgress = komgaReadState(JSONObject("{\"completed\":false,\"page\":3}"))
-        val unread = komgaReadState(null)
-
-        assertEquals(BookReadStatus.READ, completed.status)
-        assertTrue(completed.isRead)
-        assertEquals(BookReadStatus.READING, inProgress.status)
-        assertFalse(inProgress.isRead)
-        assertEquals(BookReadStatus.UNREAD, unread.status)
-        assertFalse(unread.isRead)
-    }
-
-    @Test
-    fun `komga reader progress hydrates server page over stale cached progress`() {
-        val cached = BookSummary(
-            "library-1", "book-1", "file-1", "Book",
-            mediaKind = MediaKind.PDF,
-            progressPageIndex = 0,
-            progressLabel = "Page 1"
-        )
-
-        val hydrated = komgaReaderProgressBook(
-            cached,
-            "{\"page\":9,\"completed\":false,\"readDate\":\"2026-10-04T12:00:00Z\"}"
-        )
-
-        assertEquals(8, hydrated.progressPageIndex)
-        assertEquals("Page 9", hydrated.progressLabel)
-        assertEquals(BookReadStatus.READING, hydrated.readStatus)
-        assertFalse(hydrated.isRead)
-        assertEquals(1_791_115_200_000L, hydrated.lastReadAtMillis)
-        assertEquals(8, komgaReaderPageIndex(hydrated))
-    }
-
-    @Test
-    fun `komga epub progression keeps the server Readium locator`() {
-        val locator = komgaProgressionLocatorJson(
-            "{\"locator\":{\"href\":\"chapter.xhtml\",\"type\":\"application/xhtml+xml\",\"locations\":{\"progression\":0.6}}}"
-        )
-
-        val parsed = JSONObject(requireNotNull(locator))
-        assertEquals("chapter.xhtml", parsed.getString("href"))
-        assertEquals(0.6, parsed.getJSONObject("locations").getDouble("progression"), 0.001)
-    }
 
     @Test
     fun `recent home sections use server sort filters`() {

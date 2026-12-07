@@ -25,18 +25,4 @@ class AuthenticatedAccountScopeTest {
         assertNull(bookOrbitAuthenticatedPrincipal("""{"email":"reader@example.test"}"""))
     }
 
-    @Test
-    fun `Komga identity requires a stable user id`() {
-        assertEquals(
-            "id:stable",
-            com.treypage.tomeward.provider.komga.komgaAuthenticatedPrincipal(
-                """{"id":"stable","email":"reader@example.test"}"""
-            )?.canonical
-        )
-        assertNull(
-            com.treypage.tomeward.provider.komga.komgaAuthenticatedPrincipal(
-                """{"email":"reader@example.test"}"""
-            )
-        )
-    }
 }

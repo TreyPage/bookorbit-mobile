@@ -5,9 +5,6 @@ import com.treypage.tomeward.core.BookCatalogModule
 import com.treypage.tomeward.core.ProviderSessionModule
 import com.treypage.tomeward.core.ReaderLifecycleModule
 import com.treypage.tomeward.provider.resolveProviderHomeShelfModule
-import com.treypage.tomeward.provider.grimmory.GrimmoryRepository
-import com.treypage.tomeward.provider.kavita.KavitaRepository
-import com.treypage.tomeward.provider.komga.KomgaRepository
 
 import java.io.File
 import java.io.IOException
@@ -214,46 +211,6 @@ class AppCoordinatorTest {
         assertEquals(801_000L, openedState?.audioTotalDurationMs)
     }
 
-    @Test
-    fun `Grimmory audiobook open is routed to its selected file opener`() = runTest {
-        val streamUrl = "$serverUrl/api/v1/audiobooks/book-audio/stream?bookType=AUDIOBOOK"
-        val selectedBook = book.copy(
-            id = "book-audio",
-            fileId = "m4b-file",
-            title = "Sample Audio",
-            format = "M4B",
-            mediaKind = MediaKind.AUDIO,
-            streamUrl = streamUrl
-        )
-        val selectedFile = BookFileOption(
-            book = selectedBook,
-            filename = "Sample Audio.m4b",
-            durationMs = 120_000L,
-            role = "content"
-        )
-        val repository = FakeTomeWardDataSource(
-            bookDetailResult = BookDetailInfo(book = selectedBook, availableFiles = listOf(selectedFile)),
-            buildReaderResult = ReaderState(book = selectedBook, streamUrl = streamUrl)
-        )
-        val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
-        var openedState: ReaderState? = null
-        val opener = audioPlaybackOpenerForRepositoryType(GrimmoryRepository::class.java) { state, _ ->
-            openedState = state
-            true
-        }
-
-        coordinator.setAudioPlaybackOpener(requireNotNull(opener))
-        coordinator.openBook(selectedBook)
-        advanceUntilIdle()
-
-        assertEquals("m4b-file", openedState?.book?.fileId)
-        assertEquals("M4B", openedState?.book?.format)
-        assertEquals(streamUrl, openedState?.streamUrl)
-        assertNotNull(audioPlaybackOpenerForRepositoryType(TomeWardRepository::class.java) { _, _ -> true })
-        assertNull(audioPlaybackOpenerForRepositoryType(KomgaRepository::class.java) { _, _ -> true })
-        assertNull(audioPlaybackOpenerForRepositoryType(KavitaRepository::class.java) { _, _ -> true })
-
-    }
 
     @Test
     fun `cached grouped audiobook passes complete local-capable playlist to playback`() = runTest {
@@ -2340,63 +2297,7 @@ class AppCoordinatorTest {
         assertEquals(replacement, replacementRepository.serverUrl)
     }
 
-    @Test
-    fun `change server restores a reachable Komga replacement without reopening login`() = runTest {
-        val komgaUrl = "https://komga.example.test"
-        val bookOrbitRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
-        val komgaRepository = FakeTomeWardDataSource(
-            serverUrl = null,
-            sessionState = SessionState.Authenticated,
-            loadLibrariesResult = listOf(library),
-            loadBooksResult = listOf(book)
-        )
-        val coordinator = AppCoordinator(
-            repository = bookOrbitRepository,
-            dispatcher = StandardTestDispatcher(testScheduler),
-            repositoryResolver = { _, _, _ -> komgaRepository },
-            providerSessionModuleResolver = {
-                object : ProviderSessionModule {
-                    override suspend fun saveCurrentProfileSession(): Boolean = true
-                    override suspend fun restoreCurrentProfileSession(): Boolean = true
-                }
-            }
-        )
 
-        coordinator.changeServer(komgaUrl, providerId = PROVIDER_KOMGA)
-        advanceUntilIdle()
-
-        assertEquals(komgaUrl, komgaRepository.serverUrl)
-        assertFalse(coordinator.screen.value is AppScreen.Login)
-    }
-
-    @Test
-    fun `change server restores a reachable TomeWard replacement without reopening login`() = runTest {
-        val bookOrbitUrl = "https://tomeward.example.test"
-        val komgaRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
-        val bookOrbitRepository = FakeTomeWardDataSource(
-            serverUrl = null,
-            sessionState = SessionState.Authenticated,
-            loadLibrariesResult = listOf(library),
-            loadBooksResult = listOf(book)
-        )
-        val coordinator = AppCoordinator(
-            repository = komgaRepository,
-            dispatcher = StandardTestDispatcher(testScheduler),
-            repositoryResolver = { _, _, _ -> bookOrbitRepository },
-            providerSessionModuleResolver = {
-                object : ProviderSessionModule {
-                    override suspend fun saveCurrentProfileSession(): Boolean = true
-                    override suspend fun restoreCurrentProfileSession(): Boolean = true
-                }
-            }
-        )
-
-        coordinator.changeServer(bookOrbitUrl, providerId = PROVIDER_BOOKORBIT)
-        advanceUntilIdle()
-
-        assertEquals(bookOrbitUrl, bookOrbitRepository.serverUrl)
-        assertFalse(coordinator.screen.value is AppScreen.Login)
-    }
 
     @Test
     fun `change server keeps an expired saved session on login`() = runTest {
