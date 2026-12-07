@@ -203,8 +203,37 @@ internal class NativeServerApi(private val request: NativeServerRequest) {
         request(tool.startPath, "POST", payload.toString())
     }
 
-    suspend fun reviewPage(page: Int): JSONObject =
-        JSONObject(request("/api/v1/maintenance/content-verification?page=$page&pageSize=20&filter=needs_review", "GET", null))
+    suspend fun reviewPage(page: Int, allFiles: Boolean = false): JSONObject =
+        JSONObject(request("/api/v1/maintenance/content-verification?page=$page&pageSize=20&filter=${if (allFiles) "all" else "needs_review"}", "GET", null))
+
+    suspend fun verificationProviders(): JSONObject =
+        JSONObject(request("/api/v1/maintenance/content-verification/background/providers", "GET", null))
+
+    suspend fun verificationSchedule(): JSONObject =
+        JSONObject(request("/api/v1/maintenance/content-verification/background/settings", "GET", null))
+
+    suspend fun verificationControl(action: String) {
+        require(action in setOf("pause", "resume", "cancel", "retry"))
+        request("/api/v1/maintenance/content-verification/background/$action", "POST", "{}")
+    }
+
+    suspend fun verifyFile(fileId: Int) {
+        require(fileId > 0)
+        request("/api/v1/maintenance/content-verification/$fileId/verify", "POST", "{}")
+    }
+
+    suspend fun verificationHistory(fileId: Int): JSONArray {
+        require(fileId > 0)
+        return JSONArray(request("/api/v1/maintenance/content-verification/$fileId/history", "GET", null))
+    }
+
+    suspend fun chapterReviewPage(page: Int): JSONObject =
+        JSONObject(request("/api/v1/chapter-health/books?category=needs_review&page=$page&pageSize=20", "GET", null))
+
+    suspend fun dismissChapterReview(bookId: Int) {
+        require(bookId > 0)
+        request("/api/v1/chapter-health/lookups/$bookId", "DELETE", null)
+    }
 
     suspend fun review(fileId: Int, status: String) {
         require(fileId > 0)
