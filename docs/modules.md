@@ -1,6 +1,6 @@
 # Provider module separation
 
-This document defines the provider-neutral module boundary in Lagrange. Each provider supplies implementations for the capabilities it supports. The coordinator and Compose UI consume these capability contracts instead of calling provider-specific endpoints directly.
+This document defines the provider-neutral module boundary in Tomeward. Each provider supplies implementations for the capabilities it supports. The coordinator and Compose UI consume these capability contracts instead of calling provider-specific endpoints directly.
 
 ## Why the boundary exists
 

@@ -215,10 +215,10 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 - [ ] Read/listen progress behavior matches the provider capability contract.
 - [ ] Provider-specific unsupported progress/session behavior is not represented as a false success.
 
-### Lagrange ↔ target-server book progress synchronization
+### Tomeward ↔ target-server book progress synchronization
 
-- [ ] Opening a book with existing server progress restores the expected Lagrange reader/player position.
-- [ ] Opening a book with existing Lagrange-local progress does not silently overwrite newer target-server progress.
+- [ ] Opening a book with existing server progress restores the expected Tomeward reader/player position.
+- [ ] Opening a book with existing Tomeward-local progress does not silently overwrite newer target-server progress.
 - [ ] EPUB progress synchronization is verified, including chapter/resource and percentage behavior where supported.
 - [ ] PDF progress synchronization is verified, including page/index behavior where supported.
 - [ ] Comic progress synchronization is verified for each supported comic format.
@@ -235,8 +235,8 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 - [ ] Changing server/profile does not upload progress to the wrong server or expose it in another profile.
 - [ ] Sign-out, server removal, and app restart preserve or clear local progress according to the documented retention contract.
 - [ ] Unsupported progress synchronization is clearly marked unavailable and does not appear as a successful update.
-- [ ] The target server's web UI/API reflects the validated Lagrange progress after synchronization.
-- [ ] Lagrange reflects a progress change made directly on the target server after refresh/reopen.
+- [ ] The target server's web UI/API reflects the validated Tomeward progress after synchronization.
+- [ ] Tomeward reflects a progress change made directly on the target server after refresh/reopen.
 
 ## 8. Downloads and Local books
 

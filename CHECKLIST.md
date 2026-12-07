@@ -1,12 +1,12 @@
-# Lagrange Reader Checklist
+# Tomeward Reader Checklist
 
 This is the active completion and validation checklist. Historical work orders and dated verification logs are preserved in [`docs/checklist-archive.md`](docs/checklist-archive.md).
 
 ## Current release
 
-- [x] Lagrange 2.2.0 is published as [`v2.2.0`](https://github.com/van-geaux/lagrange-reader/releases/tag/v2.2.0), with combined and ABI-specific APK assets.
+- [x] Tomeward 2.2.0 is published as [`v2.2.0`](https://github.com/treypage/tomeward-reader/releases/tag/v2.2.0), with combined and ABI-specific APK assets.
 - [x] `app/build.gradle.kts` records `versionName 2.2.0` and `versionCode 32`.
-- [x] Release workflow [run 45755847866](https://github.com/van-geaux/lagrange-reader/actions/runs/45755847866) succeeded and published the signed combined and ABI-specific APK assets.
+- [x] Release workflow [run 45755847866](https://github.com/treypage/tomeward-reader/actions/runs/45755847866) succeeded and published the signed combined and ABI-specific APK assets.
 
 ## Current implementation status
 
@@ -18,26 +18,26 @@ This is the active completion and validation checklist. Historical work orders a
 - [x] Komga catalog filtering, format sorting, scoped Recommended results, local-reader fallback, download lifecycle projection, and supported format coverage are documented in [`docs/provider-checklists/komga.md`](docs/provider-checklists/komga.md).
 - [x] EPUB 3 read-along narration, BookOrbit OIDC WebView sign-in, navigation-bar controls, audiobook speed/progress controls, and grouped physical-file handling are included in 1.5.4.
 - [x] CBR/CB7 offline opening uses client-side RAR4/RAR5/7z extraction into a cached CBZ; MOBI, AZW, AZW3, and FB2 remain unsupported.
-- [x] Multiple named profiles may use the same provider and normalized server URL; profile-scoped browser state, downloads, and Local books prevent local content from bleeding between accounts ([#305](https://github.com/van-geaux/lagrange-reader/issues/305)).
-- [x] Audiobook playback prefers the `medium=audio` cover endpoint, falls back to the generic book cover, and renders the selected audiobook cover with its square aspect ratio ([#311](https://github.com/van-geaux/lagrange-reader/issues/311)).
-- [x] Issue [#375](https://github.com/van-geaux/lagrange-reader/issues/375) adds reachable Series/library bulk-download selection actions, context-specific `Download series`/`Download library` labels, `Continue` confirmation actions, and expected aggregate download-size feedback. The user confirmed the final behavior on the Android device with `Lagrange-debug-202610312225.apk`.
-- [x] Download location accepts writable internal shared-storage folders as well as mounted SD-card folders through the Android system picker. The selected folder and managed download location remain visible, persisted access is reused for new downloads, and existing downloads remain in place ([#308](https://github.com/van-geaux/lagrange-reader/issues/308)). User-confirmed manual validation covers the selected-folder flow; API 26–28 broad-permission behavior remains documented separately from the SAF grant.
-- [x] Issue [#411](https://github.com/van-geaux/lagrange-reader/issues/411) audiobook notification refresh no longer starts foreground service state during custom updates: Media3's update runs first, then the notification is sent through `NotificationManager.notify` with Media3's default notification ID. The focused instrumentation dispatch assertion passed, and the user confirmed the fixed APK worked on Samsung SM-S931B in the reported backgrounded outgoing-WhatsApp-call scenario; broader call/audio-focus states were not revalidated here.
+- [x] Multiple named profiles may use the same provider and normalized server URL; profile-scoped browser state, downloads, and Local books prevent local content from bleeding between accounts ([#305](https://github.com/treypage/tomeward-reader/issues/305)).
+- [x] Audiobook playback prefers the `medium=audio` cover endpoint, falls back to the generic book cover, and renders the selected audiobook cover with its square aspect ratio ([#311](https://github.com/treypage/tomeward-reader/issues/311)).
+- [x] Issue [#375](https://github.com/treypage/tomeward-reader/issues/375) adds reachable Series/library bulk-download selection actions, context-specific `Download series`/`Download library` labels, `Continue` confirmation actions, and expected aggregate download-size feedback. The user confirmed the final behavior on the Android device with `Tomeward-debug-202610312225.apk`.
+- [x] Download location accepts writable internal shared-storage folders as well as mounted SD-card folders through the Android system picker. The selected folder and managed download location remain visible, persisted access is reused for new downloads, and existing downloads remain in place ([#308](https://github.com/treypage/tomeward-reader/issues/308)). User-confirmed manual validation covers the selected-folder flow; API 26–28 broad-permission behavior remains documented separately from the SAF grant.
+- [x] Issue [#411](https://github.com/treypage/tomeward-reader/issues/411) audiobook notification refresh no longer starts foreground service state during custom updates: Media3's update runs first, then the notification is sent through `NotificationManager.notify` with Media3's default notification ID. The focused instrumentation dispatch assertion passed, and the user confirmed the fixed APK worked on Samsung SM-S931B in the reported backgrounded outgoing-WhatsApp-call scenario; broader call/audio-focus states were not revalidated here.
 
 ## Active validation
 
 - [ ] Validate native AppAuth/Custom Tabs only after deployed BookOrbit mobile-redirect support and provider registration are available. Do not describe the existing WebView flow as native AppAuth.
-- [ ] Validate issue [#118](https://github.com/van-geaux/lagrange-reader/issues/118) PDF internal navigation, HTTP/HTTPS and `mailto:` external-handler opening, and unsupported-scheme fallback on a connected device or emulator. Automated verification is complete; device execution remains unverified.
+- [ ] Validate issue [#118](https://github.com/treypage/tomeward-reader/issues/118) PDF internal navigation, HTTP/HTTPS and `mailto:` external-handler opening, and unsupported-scheme fallback on a connected device or emulator. Automated verification is complete; device execution remains unverified.
 - [ ] Re-run the applicable provider checklist when a provider-specific implementation or server contract changes. Keep automated evidence separate from user/device confirmation.
-- [x] Issue [#465](https://github.com/van-geaux/lagrange-reader/issues/465), paginated comic adjacent-volume navigation, user-confirmed working on Samsung SM-S931B (Android 17/API 37) with `Lagrange-debug-202612052337.apk` (SHA-256 `e1713b3419b5a951c7aec832fbeaa890da19c3b1b5abf0e410326191161ebd15`). Server/provider and sample-series details were not supplied.
+- [x] Issue [#465](https://github.com/treypage/tomeward-reader/issues/465), paginated comic adjacent-volume navigation, user-confirmed working on Samsung SM-S931B (Android 17/API 37) with `Tomeward-debug-202612052337.apk` (SHA-256 `e1713b3419b5a951c7aec832fbeaa890da19c3b1b5abf0e410326191161ebd15`). Server/provider and sample-series details were not supplied.
 
 ## Active product follow-up
 
-- [ ] Continue investigating issue [#378](https://github.com/van-geaux/lagrange-reader/issues/378), BookOrbit PDF progress from the web reader not always appearing on reopen; it remains unresolved in 2.2.0.
-- [ ] Investigate issue [#211](https://github.com/van-geaux/lagrange-reader/issues/211), an intermittent crash reported when starting a single-file BookOrbit download; collect a reproducible case or logcat before fixing.
+- [ ] Continue investigating issue [#378](https://github.com/treypage/tomeward-reader/issues/378), BookOrbit PDF progress from the web reader not always appearing on reopen; it remains unresolved in 2.2.0.
+- [ ] Investigate issue [#211](https://github.com/treypage/tomeward-reader/issues/211), an intermittent crash reported when starting a single-file BookOrbit download; collect a reproducible case or logcat before fixing.
 - [ ] Select the next user-directed roadmap or issue item before implementation; no new implementation scope is approved by this checklist.
 - [ ] Keep MOBI, AZW, AZW3, and FB2 unsupported unless a conversion/support plan is explicitly approved.
-- [ ] Treat broader offline RAR/7z coverage, additional device matrices, and Android e-ink validation for [#25](https://github.com/van-geaux/lagrange-reader/issues/25) as separately scoped follow-up.
+- [ ] Treat broader offline RAR/7z coverage, additional device matrices, and Android e-ink validation for [#25](https://github.com/treypage/tomeward-reader/issues/25) as separately scoped follow-up.
 - [ ] Keep provider-exclusive UI unavailable when the selected provider does not supply the required capability.
 
 ## Verification handoff

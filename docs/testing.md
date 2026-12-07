@@ -7,7 +7,7 @@ This document contains current verification gates and reusable procedures. Histo
 - Report source/compile checks, JVM tests, lint, APK assembly, and connected-device execution as separate evidence.
 - Compiled Android instrumentation is not executed instrumentation. If `adb devices -l` has no usable target, report device tests as unexecuted.
 - Record exact test counts, lint findings, APK paths, freshness, device status, and remaining manual validation from the command output. Do not infer them from older reports.
-- Use a timestamped debug APK for manual handoff: `app/build/outputs/apk/debug/Lagrange-debug-yyyymmddhhmm.apk`. The standard `app-debug.apk` is the Gradle source artifact.
+- Use a timestamped debug APK for manual handoff: `app/build/outputs/apk/debug/Tomeward-debug-yyyymmddhhmm.apk`. The standard `app-debug.apk` is the Gradle source artifact.
 
 ## Automated verification
 
@@ -21,7 +21,7 @@ Run the narrowest relevant checks first, then the complete gate for the approved
 Provider collection contract tests use MockWebServer fixtures rather than live provider accounts. They verify Komga collection/Read List discovery and book routes, and Kavita collection/Want To Read resolution into series books. Run them with:
 
 ```text
-./gradlew :app:testDebugUnitTest --tests com.vangeaux.lagrange.ProviderCollectionModuleTest
+./gradlew :app:testDebugUnitTest --tests com.treypage.tomeward.ProviderCollectionModuleTest
 ```
 
 These tests verify the client-side endpoint and projection contract; they do not establish that a live provider server currently returns the fixture shapes.
@@ -32,13 +32,13 @@ For the in-app release updater, verify both the normal release path and signer-m
 
 1. With an older official release signed by the pinned release certificate, trigger the update prompt or use About -> `Check for updates`. Tap `Download APK`; verify the signer check passes before download/cache activity, progress appears without opening a browser, and successful download opens Android's package installer.
 2. With a debug-signed build, tap `Download APK`. Verify the signer mismatch warning appears at the top of the dialog, above the release notes and visible without scrolling, before any request or cache write; verify no new APK or `.part` file is created. The action should open the official GitHub release page instead of starting an in-app download.
-3. Download the combined APK in the browser before switching. Back up important local data first. If Android rejects installation because the signing keys differ, manually uninstall the current copy and install the downloaded release APK; uninstalling deletes Lagrange's local data. The app must never uninstall itself.
+3. Download the combined APK in the browser before switching. Back up important local data first. If Android rejects installation because the signing keys differ, manually uninstall the current copy and install the downloaded release APK; uninstalling deletes Tomeward's local data. The app must never uninstall itself.
 4. Exercise the fail-closed `UNKNOWN` case through `ReleaseSignerCompatibilityTest` and the dialog instrumentation test: it must show the unknown-signer warning at the top of the dialog, above release notes and visible without scrolling, plus the manual release-page action; it must never start a download. `ReleaseSignerCompatibilityInstrumentedTest` verifies the installed debug package is detected as a signer mismatch through Android's PackageManager; compiled instrumentation alone does not prove device execution.
-5. After a successful update, reopen Lagrange and verify cached APK/partial files for the installed or older versions are removed; canceling the installer should leave the newer APK available for retry.
-6. On a fresh install where Lagrange is not allowed to install unknown apps, verify Android opens the per-app permission screen. Enable the permission, return to Lagrange, tap `Download APK` again, and verify Android's package installer opens.
+5. After a successful update, reopen Tomeward and verify cached APK/partial files for the installed or older versions are removed; canceling the installer should leave the newer APK available for retry.
+6. On a fresh install where Tomeward is not allowed to install unknown apps, verify Android opens the per-app permission screen. Enable the permission, return to Tomeward, tap `Download APK` again, and verify Android's package installer opens.
 7. Verify network/download failures show an actionable retry state, releases without the combined APK do not offer a broken download, and `Ignore` still suppresses the release.
 8. Run `ReleaseApkInstallerCancellationInstrumentedTest#cancellingDuringDownloadAbortsRequestAndDoesNotHandoffInstaller` with its slow MockWebServer response. While the `.part` file exists, select `Ignore`; verify the dialog dismisses, the HTTP read stops promptly, the partial and staged APK files are absent, and no installer intent is sent. Back and outside-tap dismissal use the same cancellation callback.
-9. Before staging or installer handoff, verify the downloaded APK package ID is `com.vangeaux.lagrange`, its `versionName` matches the selected GitHub release, and its single signer matches the pinned release fingerprint. Invalid, missing, multiple-signer, or mismatched metadata must discard only the new partial file, preserve any prior cached APK, and offer the official release page instead of installation. `ReleaseApkVerifierTest` covers the metadata decision; `ReleaseApkVerifierInstrumentedTest` exercises Android PackageManager parsing of an APK archive; `ReleaseApkInstallerVerificationInstrumentedTest` verifies rejection, cache preservation, and zero installer handoffs.
+9. Before staging or installer handoff, verify the downloaded APK package ID is `com.treypage.tomeward`, its `versionName` matches the selected GitHub release, and its single signer matches the pinned release fingerprint. Invalid, missing, multiple-signer, or mismatched metadata must discard only the new partial file, preserve any prior cached APK, and offer the official release page instead of installation. `ReleaseApkVerifierTest` covers the metadata decision; `ReleaseApkVerifierInstrumentedTest` exercises Android PackageManager parsing of an APK archive; `ReleaseApkInstallerVerificationInstrumentedTest` verifies rejection, cache preservation, and zero installer handoffs.
 
 The release workflow compares the built combined APK's certificate fingerprint with `app/src/main/assets/release-signer-sha256.txt`. The release signer is expected to remain stable; a signing-key rotation needs a separately designed migration for already-installed clients, changing the pin and passing CI alone is not sufficient. Android's package installer remains the final authority on whether a downloaded APK can replace the installed app.
 
@@ -49,12 +49,12 @@ For release work, also verify the approved release assembly/workflow and the rel
 ## Issue #411 manual regression procedure
 
 1. Build and install the timestamped debug APK from the final worktree.
-2. Start audiobook playback and leave Lagrange backgrounded.
+2. Start audiobook playback and leave Tomeward backgrounded.
 3. Place an outgoing WhatsApp call while playback/notification updates are active.
 4. Confirm the audiobook notification update does not trigger a foreground-service-start exception and that the reported playback/notification behavior remains usable.
 5. Record the device model, Android version, APK filename, and SHA-256. Treat this as physical validation of the exercised scenario only; do not infer that every WhatsApp call, audio-focus, or process-lifecycle state was revalidated.
 
-The verified issue #411 handoff used `app/build/outputs/apk/debug/Lagrange-debug-202611111842.apk` with SHA-256 `9d41c90b6517d945eee66ec14e0dc7854fe78d4bf71ac7dc921f5af5f4475120`; the user confirmed it worked on Samsung SM-S931B.
+The verified issue #411 handoff used `app/build/outputs/apk/debug/Tomeward-debug-202611111842.apk` with SHA-256 `9d41c90b6517d945eee66ec14e0dc7854fe78d4bf71ac7dc921f5af5f4475120`; the user confirmed it worked on Samsung SM-S931B.
 
 ## Debug APK handoff
 
@@ -79,7 +79,7 @@ Open reader options for EPUB, PDF, and comics. EPUB exposes typography, margins,
 
 Verify `Immersive reading: hide navigation bar` persists and applies to EPUB, PDF, and comics. When disabled, content, progress, and reader menus remain above the visible Android navigation-bar inset. Audiobook behavior is unchanged.
 
-For Downloads & Offline → Download location, first verify the default app-private location is shown. Choose a writable subfolder under internal shared storage, accept Android's folder-access prompt, and confirm the selected folder name and available space remain visible after leaving and reopening Settings. Download a book and verify the completed file appears below the managed `Lagrange Reader` folder for the active account. Repeat with a mounted SD-card subfolder when available. Confirm existing downloads remain in their previous locations, and that Android 8–9 uses the persisted folder grant for this flow rather than requiring a separate broad storage-permission prompt. On Android 11 and newer, choose a permitted subfolder instead of the storage-volume root or `Download` root.
+For Downloads & Offline → Download location, first verify the default app-private location is shown. Choose a writable subfolder under internal shared storage, accept Android's folder-access prompt, and confirm the selected folder name and available space remain visible after leaving and reopening Settings. Download a book and verify the completed file appears below the managed `Tomeward Reader` folder for the active account. Repeat with a mounted SD-card subfolder when available. Confirm existing downloads remain in their previous locations, and that Android 8–9 uses the persisted folder grant for this flow rather than requiring a separate broad storage-permission prompt. On Android 11 and newer, choose a permitted subfolder instead of the storage-volume root or `Download` root.
 
 ### Download and offline lifecycle
 
@@ -183,7 +183,7 @@ For cached catalogs, confirm complete cached content appears before network refr
 
 Verify password login, `/api/v1/auth/me` bootstrap where applicable, and for Grimmory verify `GET /api/v1/users/me` returns a stable account ID before downloads are enabled. Verify sign-out/session reset, session-expiry recovery, and pending-destination recovery. For BookOrbit and Kavita OIDC, verify provider discovery, callback/state protections, callback exchange, session verification, and recovery in the server-hosted WebView. This is not native AppAuth; native redirect validation remains pending.
 
-With profiles for the supported providers configured, sign in to each provider and switch between BookOrbit, Komga, Kavita, and Grimmory in both directions. Confirm each switch opens the saved provider without showing login when its saved session is still valid, including after waiting at least five minutes. Confirm an actually expired or rejected session still requires login, and that the target provider's libraries and selected library are not replaced by the previous provider's state. Issue [#268](https://github.com/van-geaux/lagrange-reader/issues/268) was user-confirmed for the BookOrbit/Komga path on Samsung SM-S931B / Android 16 over ADB with `Lagrange-debug-202610092219.apk`; Grimmory device validation remains pending.
+With profiles for the supported providers configured, sign in to each provider and switch between BookOrbit, Komga, Kavita, and Grimmory in both directions. Confirm each switch opens the saved provider without showing login when its saved session is still valid, including after waiting at least five minutes. Confirm an actually expired or rejected session still requires login, and that the target provider's libraries and selected library are not replaced by the previous provider's state. Issue [#268](https://github.com/treypage/tomeward-reader/issues/268) was user-confirmed for the BookOrbit/Komga path on Samsung SM-S931B / Android 16 over ADB with `Tomeward-debug-202610092219.apk`; Grimmory device validation remains pending.
 
 After logout or account switch, confirm account-owned progress, sessions, annotations, catalogs, detail state, and queued progress are not reused by the next account. Confirm completed downloaded media remains available to its owning profile's Local books. Repeat with compact/full audiobook playback and a preparing session.
 

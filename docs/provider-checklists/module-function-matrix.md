@@ -6,21 +6,21 @@ This matrix is separate from the per-provider manual checklist. The matrix answe
 
 ## Latest manual validation
 
-On 2026-10-04, the user confirmed the shared filter-surface behavior for BookOrbit and Komga on a Samsung SM-S931B running Android 16 with `Lagrange-debug-202610041340.apk`. Library, Series, Author, and Local Books filter-surface behavior was validated under issue [#206](https://github.com/van-geaux/lagrange-reader/issues/206). Provider capabilities that remain unsupported or partial are still represented as `U` or `P`; this confirmation records correct handling of exposed controls and unavailable provider-specific controls, not new provider capabilities.
+On 2026-10-04, the user confirmed the shared filter-surface behavior for BookOrbit and Komga on a Samsung SM-S931B running Android 16 with `Tomeward-debug-202610041340.apk`. Library, Series, Author, and Local Books filter-surface behavior was validated under issue [#206](https://github.com/treypage/tomeward-reader/issues/206). Provider capabilities that remain unsupported or partial are still represented as `U` or `P`; this confirmation records correct handling of exposed controls and unavailable provider-specific controls, not new provider capabilities.
 
-On 2026-10-06, the user confirmed Komga server web OIDC sign-in on Samsung SM-S931B / Android 16 with `Lagrange-debug-202610061026.apk` against `https://komga.alredho.com` under issue [#225](https://github.com/van-geaux/lagrange-reader/issues/225). The confirmation covers the Komga login WebView, identity-provider handoff, callback, and authenticated server-session return; it does not cover native AppAuth/Custom Tabs or independent validation of server-side protocol protections.
+On 2026-10-06, the user confirmed Komga server web OIDC sign-in on Samsung SM-S931B / Android 16 with `Tomeward-debug-202610061026.apk` against `https://komga.alredho.com` under issue [#225](https://github.com/treypage/tomeward-reader/issues/225). The confirmation covers the Komga login WebView, identity-provider handoff, callback, and authenticated server-session return; it does not cover native AppAuth/Custom Tabs or independent validation of server-side protocol protections.
 
-On 2026-10-09, the user confirmed the saved-session provider-switch path on Samsung SM-S931B / Android 16 with `Lagrange-debug-202610092219.apk` against the configured BookOrbit and Komga profiles under issue [#268](https://github.com/van-geaux/lagrange-reader/issues/268). Switching to Komga, waiting five minutes, and returning to BookOrbit restored BookOrbit Home without login. This confirms the implemented server-selection/session-restoration function for both provider directions; it does not independently validate general provider token-expiry behavior.
+On 2026-10-09, the user confirmed the saved-session provider-switch path on Samsung SM-S931B / Android 16 with `Tomeward-debug-202610092219.apk` against the configured BookOrbit and Komga profiles under issue [#268](https://github.com/treypage/tomeward-reader/issues/268). Switching to Komga, waiting five minutes, and returning to BookOrbit restored BookOrbit Home without login. This confirms the implemented server-selection/session-restoration function for both provider directions; it does not independently validate general provider token-expiry behavior.
 
-On 2026-10-29, the user reported that the latest Kavita audit APK works. The APK was `/projects/bookorbit-android-issue-343-home-rewrite/app/build/outputs/apk/debug/Lagrange-debug-202610291842.apk` with SHA-256 `646f283e8a883587aec58f67d80a04ae3e20cdf69184aab0ea8b2d23edbb53f3`. Device, Kavita server/library, exact manually exercised screens, and external evidence were not supplied, so no additional Kavita matrix cells are changed to `S` or treated as manually validated by this confirmation.
+On 2026-10-29, the user reported that the latest Kavita audit APK works. The APK was `/projects/bookorbit-android-issue-343-home-rewrite/app/build/outputs/apk/debug/Tomeward-debug-202610291842.apk` with SHA-256 `646f283e8a883587aec58f67d80a04ae3e20cdf69184aab0ea8b2d23edbb53f3`. Device, Kavita server/library, exact manually exercised screens, and external evidence were not supplied, so no additional Kavita matrix cells are changed to `S` or treated as manually validated by this confirmation.
 
-On 2026-10-29, the user confirmed Komga Libraries → Browse displays books rather than Series cards on Samsung SM-S931B / Android 17 over ADB (`192.168.1.170:43851`) with `Lagrange-debug-202610292305.apk` (SHA-256 `9d542c319f742dbe4dc36cf223d183c01a01a8e55c072013cef319afbacf44f9`). This validates the Komga paginated library-book catalog surface under issue [#357](https://github.com/van-geaux/lagrange-reader/issues/357).
+On 2026-10-29, the user confirmed Komga Libraries → Browse displays books rather than Series cards on Samsung SM-S931B / Android 17 over ADB (`192.168.1.170:43851`) with `Tomeward-debug-202610292305.apk` (SHA-256 `9d542c319f742dbe4dc36cf223d183c01a01a8e55c072013cef319afbacf44f9`). This validates the Komga paginated library-book catalog surface under issue [#357](https://github.com/treypage/tomeward-reader/issues/357).
 
-On 2026-10-30, the maintainer verified the Kavita selected-folder EPUB integrity path on Samsung SM-S931B / Android 17 over ADB (`100.90.237.107:45013`) with `Lagrange-debug-202610301648.apk` (SHA-256 `7fecacc03425c1ef6fb82bf0c715b6e9d4f542f630bb91fa1263c7b95adc4b29`) by downloading `Secrets of the Silent Witch, Vol. 4` into a user-selected SAF folder. The user confirmed that the fix works. This is narrower than full Kavita download validation and does not change the broader pending status.
+On 2026-10-30, the maintainer verified the Kavita selected-folder EPUB integrity path on Samsung SM-S931B / Android 17 over ADB (`100.90.237.107:45013`) with `Tomeward-debug-202610301648.apk` (SHA-256 `7fecacc03425c1ef6fb82bf0c715b6e9d4f542f630bb91fa1263c7b95adc4b29`) by downloading `Secrets of the Silent Witch, Vol. 4` into a user-selected SAF folder. The user confirmed that the fix works. This is narrower than full Kavita download validation and does not change the broader pending status.
 
 On 2026-11-03, the user confirmed the complete BookOrbit EPUB bookmark flow (list/create/open/edit/delete), including correct mid-chapter return with normal top/bottom spacing, and the complete Kavita PToC flow (list/add/open/delete) with page-number and `BookScrollId` mapping. Exact build, server labels, device, and evidence location were not supplied. Preview/Komga UI gating and Kavita's unmappable-location rejection were not checked on-device.
 
-On 2026-11-09, the user confirmed the affected online Komga CBZ page-list path works with `Lagrange-debug-202611091440.apk` under issue [#398](https://github.com/van-geaux/lagrange-reader/issues/398). Server instance label, device model/OS, and screenshot/log evidence were not supplied. This confirmation is limited to the online CBZ path and does not claim CBR/CB7, page-counter progression, download retention, or broader functionality.
+On 2026-11-09, the user confirmed the affected online Komga CBZ page-list path works with `Tomeward-debug-202611091440.apk` under issue [#398](https://github.com/treypage/tomeward-reader/issues/398). Server instance label, device model/OS, and screenshot/log evidence were not supplied. This confirmation is limited to the online CBZ path and does not claim CBR/CB7, page-counter progression, download retention, or broader functionality.
 
 On 2026-11-10, at Van Geaux's request, the maintainer tested the Kavita 2.1.2 debug APK on an Android 15/API 35 `sdk_gphone64_x86_64` emulator using a separate private Kavita profile. Username/password sign-in succeeded; Home showed Continue reading/On deck data; Libraries → Browse loaded and paged the Light Novel and Manga libraries. Evidence and exact counts are in `kavita.md`; per-shelf failure isolation, remaining shelves, and physical-device behavior were not validated. The library book catalog row is now manually verified for this scoped browse/paging path; no other provider-function status is promoted based on this test.
 
@@ -28,18 +28,18 @@ On 2026-11-10, the JVM `KavitaHomeShelfTest.homeShelfFailureDoesNotDiscardSucces
 
 On 2026-11-23, Van Geaux reported that online Grimmory comic reading works on their device. The exact build/device, server instance, and separate first/subsequent-page, page-mapping/progress, download-retention, and local-only results were not supplied. The assistant-run emulator separately showed an invalid comic page URL before the templated-page fix. The fix now passes a focused MockWebServer instrumentation test for the Grimmory `{page1}` URL and one-based page fetch, but the final APK has not been retested against a live server/device. Keep Grimmory online-content status `V` pending that retest and the remaining checklist scope; see `grimmory.md`.
 
-On 2026-11-24, Van Geaux reported that the previously reproduced EPUB progress mismatch was resolved after the latest provided APK, `Lagrange-debug-202611241232.apk`. This confirms only that reported EPUB scenario; the exact device/server, server-returned percentage, and CFI/`href` read-back were not supplied. Keep broad online progress synchronization `V` until endpoint-level read-back and PDF/CBX/audiobook behavior are verified; see `grimmory.md`.
+On 2026-11-24, Van Geaux reported that the previously reproduced EPUB progress mismatch was resolved after the latest provided APK, `Tomeward-debug-202611241232.apk`. This confirms only that reported EPUB scenario; the exact device/server, server-returned percentage, and CFI/`href` read-back were not supplied. Keep broad online progress synchronization `V` until endpoint-level read-back and PDF/CBX/audiobook behavior are verified; see `grimmory.md`.
 
 ## Status legend
 
 - `S` Supported and implemented for the target provider.
 - `P` Partially supported, or supported only for some formats/workflows.
 - `U` Explicitly unsupported by the target provider or current adapter.
-- `N` Not implemented in Lagrange yet, although the server may support it.
+- `N` Not implemented in Tomeward yet, although the server may support it.
 - `V` Not yet verified against the target server.
 - `X` Not applicable, because the function is provider-neutral or local-only.
 
-Do not use `S` without recording the endpoint/source evidence and manual validation reference. Use `U` when the provider contract does not offer the capability. Use `N` when the provider may offer it but the Lagrange module is not implemented. Use `V` when evidence or maintainer/user validation is still missing.
+Do not use `S` without recording the endpoint/source evidence and manual validation reference. Use `U` when the provider contract does not offer the capability. Use `N` when the provider may offer it but the Tomeward module is not implemented. Use `V` when evidence or maintainer/user validation is still missing.
 
 ## Provider-exclusive functions and UI gating
 
@@ -79,7 +79,7 @@ For every provider-exclusive row, manually verify all of the following:
 | Authentication | Session expiry recovery | Login/retry | S | V | Komga live expiry behavior still requires validation. |
 | Libraries | Library discovery | Library dropdown | S | S | Komga `/api/v1/libraries`. |
 | Libraries | Selected-library persistence | Library screen/profile | S | V | Verify per-provider persistence manually. |
-| Book catalog | Paginated library books | Library book list | S | S | Komga paginated `/api/v1/books`; user-confirmed in Libraries → Browse under issue [#357](https://github.com/van-geaux/lagrange-reader/issues/357) with `Lagrange-debug-202610292305.apk`. |
+| Book catalog | Paginated library books | Library book list | S | S | Komga paginated `/api/v1/books`; user-confirmed in Libraries → Browse under issue [#357](https://github.com/treypage/tomeward-reader/issues/357) with `Tomeward-debug-202610292305.apk`. |
 | Book catalog | Search | Search screen | S | V | Komga native `POST /api/v1/books/list` search is implemented; live-server/device validation remains pending. |
 | Book catalog | Book filters and sorting | Library/Search/More screens | S | S | User-confirmed on the issue-202 APK; genre, read state, progress, last-read, date, and existing format projections are applied locally after complete Komga paging. |
 | Home shelves | Currently reading | Home | S | S | Komga provider shelf request is implemented and previously checklist-validated. |
@@ -111,8 +111,8 @@ For every provider-exclusive row, manually verify all of the following:
 | Reader | EPUB reading | Read/Preview | S | S | Verify authenticated file preparation and local reopen. |
 | Reader | EPUB bookmark operations | EPUB reader bookmark list/actions | S | U | User confirmed BookOrbit list/create/open/edit/delete and Kavita PToC list/add/open/delete with location mapping on-device. Build/server/device/evidence details were not supplied. Preview/Komga gating and Kavita unmappable-location rejection remain unconfirmed on-device; source and automated capability-gate evidence exist. |
 | Reader | PDF reading | Read/Preview | S | S | Verify provider file mapping. |
-| Reader | Comic reading | Read/Preview | S | S | Verify supported comic formats. Issue [#398](https://github.com/van-geaux/lagrange-reader/issues/398) online CBZ page-list path confirmed; see Latest manual validation. |
-| Reader | Audiobook streaming/listening | Listen/player | S | P | BookOrbit runtime playback rebinding after provider/server switch was user-confirmed under issue [#216](https://github.com/van-geaux/lagrange-reader/issues/216); Komga audio file access exists, while progress/session behavior is unsupported. |
+| Reader | Comic reading | Read/Preview | S | S | Verify supported comic formats. Issue [#398](https://github.com/treypage/tomeward-reader/issues/398) online CBZ page-list path confirmed; see Latest manual validation. |
+| Reader | Audiobook streaming/listening | Listen/player | S | P | BookOrbit runtime playback rebinding after provider/server switch was user-confirmed under issue [#216](https://github.com/treypage/tomeward-reader/issues/216); Komga audio file access exists, while progress/session behavior is unsupported. |
 | Reader | EPUB image library | Book Detail/reader | S | P | Verify durable local preparation and authenticated source access. |
 | Reader | Preview isolation | Preview/Go to read | S | S | User-confirmed Komga Preview isolation and Preview → Read progress reconciliation; ordinary Preview remains non-persistent. |
 | Reader | Previous/Next navigation | Reader | S | P | Verify library and format scoping for each provider. |
@@ -167,7 +167,7 @@ This provider is implemented but has not received complete authenticated device/
 
 ## Grimmory implementation checkpoint
 
-Grimmory is wired as a distinct native `/api/v1` provider. `V` means implemented/source-backed with authenticated manual/device validation still pending. `N` means unavailable in the current Lagrange adapter; it does not assert that Grimmory's server lacks the endpoint. The live identity probe returned only status and field-presence metadata, not account values.
+Grimmory is wired as a distinct native `/api/v1` provider. `V` means implemented/source-backed with authenticated manual/device validation still pending. `N` means unavailable in the current Tomeward adapter; it does not assert that Grimmory's server lacks the endpoint. The live identity probe returned only status and field-presence metadata, not account values.
 
 | Function | Grimmory status | Endpoint/source evidence | UI/capability note |
 |---|---:|---|---|

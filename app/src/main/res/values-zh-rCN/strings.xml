@@ -107,7 +107,7 @@
     <string name="language_chinese">简体中文</string>
 
     <!-- 无障碍描述 -->
-    <string name="cd_lagrange_logo">TomeWard Mobile 标志</string>
+    <string name="cd_tomeward_logo">TomeWard Mobile 标志</string>
     <string name="cd_open_library_selector">打开书库选择器</string>
 
     <string name="settings_category_appearance">外观</string>

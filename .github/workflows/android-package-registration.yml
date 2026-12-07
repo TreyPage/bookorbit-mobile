@@ -74,7 +74,7 @@ jobs:
       - name: Upload registration APK
         uses: actions/upload-artifact@v4
         with:
-          name: Lagrange-package-registration-${{ github.run_number }}
+          name: Tomeward-package-registration-${{ github.run_number }}
           path: |
             app/build/outputs/apk/release/app-release.apk
             app/build/outputs/apk/release/app-release.apk.sha256

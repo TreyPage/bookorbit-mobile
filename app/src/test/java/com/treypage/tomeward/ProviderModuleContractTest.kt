@@ -1,0 +1,37 @@
+package com.treypage.tomeward
+
+import com.treypage.tomeward.core.ProviderModules
+import com.treypage.tomeward.core.ProviderFeatureAvailability
+import com.treypage.tomeward.provider.kavita.kavitaFeatureAvailability
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ProviderModuleContractTest {
+    @Test
+    fun providerCompositionHasIndependentFeatureSlots() {
+        val fields = ProviderModules::class.java.declaredFields.map { it.name }.toSet()
+        assertTrue(fields.containsAll(setOf("login", "libraries", "bookCatalog", "reader", "downloads", "epubBookmarks")))
+        assertTrue(fields.size >= 20)
+    }
+
+    @Test
+    fun seriesCatalogAvailabilityIsIndependentFromHomeCatalogLoading() {
+        assertTrue(ProviderFeatureAvailability().seriesCatalog)
+        assertFalse(ProviderFeatureAvailability(seriesCatalog = false).seriesCatalog)
+    }
+
+    @Test
+    fun libraryBookCatalogAvailabilityIsIndependentFromHomeCatalogLoading() {
+        assertTrue(ProviderFeatureAvailability().libraryBookCatalog)
+        assertFalse(ProviderFeatureAvailability(libraryBookCatalog = false).libraryBookCatalog)
+    }
+
+    @Test
+    fun kavitaAdvertisesImplementedCatalogCapabilities() {
+        val availability = kavitaFeatureAvailability()
+
+        assertTrue(availability.libraryBookCatalog)
+        assertTrue(availability.seriesCatalog)
+    }
+}

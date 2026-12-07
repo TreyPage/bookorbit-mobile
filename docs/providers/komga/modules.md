@@ -13,7 +13,7 @@ The Komga adapter is implemented as provider-specific feature modules in `komga/
   - loads and parses Komga libraries.
 - `KomgaBookCatalogModule`
   - loads paginated books for a library;
-  - maps Komga metadata into Lagrange book summaries;
+  - maps Komga metadata into Tomeward book summaries;
   - preserves series identity, title, number, format, size, and authenticated thumbnail URL.
 - `CollectionCatalogModule`
   - lists Komga Collections and Read Lists as collection entries;

@@ -40,6 +40,6 @@
     <string name="extras_page_number">第 %1$d 页</string>
     <string name="extras_close_image_viewer">关闭图片查看器</string>
     <string name="extras_download_page">下载页面</string>
-    <string name="extras_export_saved">图片已保存到 Downloads/Lagrange Reader</string>
+    <string name="extras_export_saved">图片已保存到 Downloads/Tomeward Reader</string>
     <string name="extras_export_failed">无法保存图片</string>
 </resources>

@@ -19,7 +19,7 @@ val releaseKeystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.vangeaux.lagrange"
+    namespace = "com.treypage.tomeward"
     compileSdk = 36
 
     defaultConfig {

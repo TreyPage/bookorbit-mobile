@@ -1,6 +1,6 @@
 # Security Policy
 
-Lagrange Reader is the Android client for the `van-geaux/lagrange-reader` repository. This policy explains how to report a security concern responsibly.
+Tomeward Reader is the Android client for the `treypage/tomeward-reader` repository. This policy explains how to report a security concern responsibly.
 
 ## Supported versions
 
@@ -8,7 +8,7 @@ Please report issues against the latest publicly available version. Older versio
 
 ## Reporting a vulnerability
 
-No security contact is currently published for this repository. Please use GitHub's private vulnerability reporting or security-advisory channel for `van-geaux/lagrange-reader` if it is available. If it is not available, contact the maintainer privately through GitHub before making any public disclosure. Do not open a public issue for an unpatched vulnerability.
+No security contact is currently published for this repository. Please use GitHub's private vulnerability reporting or security-advisory channel for `treypage/tomeward-reader` if it is available. If it is not available, contact the maintainer privately through GitHub before making any public disclosure. Do not open a public issue for an unpatched vulnerability.
 
 Include, where safe to share:
 

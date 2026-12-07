@@ -1,4 +1,4 @@
-# Lagrange Reader 1.2.0 — Release Notes
+# Tomeward Reader 1.2.0 — Release Notes
 
 ## Highlights
 

@@ -2,12 +2,12 @@
 
 **Your library. Under your control.**
 
-An offline-first native Android reader and audiobook player, forked from [Lagrange Reader](https://github.com/van-geaux/lagrange-reader) and developed as the mobile companion to the TomeWard server. Existing BookOrbit, Komga, Kavita and Grimmory provider support is retained. Native request submission and AI/library tools are available on compatible TomeWard servers.
+An offline-first native Android reader and audiobook player, forked from [Tomeward Reader](https://github.com/treypage/tomeward-reader) and developed as the mobile companion to the TomeWard server. Existing BookOrbit, Komga, Kavita and Grimmory provider support is retained. Native request submission and AI/library tools are available on compatible TomeWard servers.
 
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
 [![Build](https://img.shields.io/github/actions/workflow/status/TreyPage/tomeward-mobile/android-debug.yml?branch=main&label=build)](https://github.com/TreyPage/tomeward-mobile/actions/workflows/android-debug.yml)
 
-This is an unofficial modified version of Lagrange Reader, not an official Lagrange or BookOrbit release. Original copyright and license notices are retained. Screenshots and detailed provider documentation below originate from the upstream project and may show its branding. Report fork-specific issues in the [TomeWard Mobile issue tracker](https://github.com/TreyPage/tomeward-mobile/issues).
+This is an unofficial modified version of Tomeward Reader, not an official Tomeward or BookOrbit release. Original copyright and license notices are retained. Screenshots and detailed provider documentation below originate from the upstream project and may show its branding. Report fork-specific issues in the [TomeWard Mobile issue tracker](https://github.com/TreyPage/tomeward-mobile/issues).
 
 ## Screenshots
 

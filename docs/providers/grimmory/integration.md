@@ -14,7 +14,7 @@ The adapter uses Grimmory's primary-account JSON login, not the Komga-compatible
 - The response `expires` field is a duration in seconds; refresh responses rotate the token pair.
 - After login and when an account scope must be restored, `GET /api/v1/users/me` supplies the stable root `id` used for profile-scoped local data. The upstream `UserController` route and `BookLoreUser.id` DTO were source-checked.
 
-Access/refresh tokens are encrypted with an Android Keystore AES-GCM key before storage. Lagrange stores a derived account scope rather than the raw user ID. Logout deactivates that scope without deleting completed downloaded media.
+Access/refresh tokens are encrypted with an Android Keystore AES-GCM key before storage. Tomeward stores a derived account scope rather than the raw user ID. Logout deactivates that scope without deleting completed downloaded media.
 
 Live sanitized evidence: login returned HTTP 200; `/api/v1/users/me` returned HTTP 200 and included an `id` field. A live refresh attempt returned HTTP 401, so successful refresh-token rotation remains unverified and must be checked on-device/server-side before claiming full expiry recovery.
 

@@ -90,7 +90,7 @@
     <string name="perror_audiobook_asset_identity_missing">BookOrbit 未返回有声书资源标识。</string>
     <string name="perror_catalog_image_too_large">图片响应过大。</string>
     <!-- comic archive extraction -->
-    <string name="perror_comic_encrypted">此漫画压缩包有密码保护，Lagrange 暂不支持加密压缩包。</string>
+    <string name="perror_comic_encrypted">此漫画压缩包有密码保护，Tomeward 暂不支持加密压缩包。</string>
     <string name="perror_comic_unsupported_format">此漫画压缩包使用了暂不支持的压缩格式。</string>
     <string name="perror_comic_invalid_archive">无法读取此漫画压缩包，文件可能已损坏。</string>
     <string name="perror_comic_no_supported_images">此漫画压缩包中没有受支持的页面图片。</string>
