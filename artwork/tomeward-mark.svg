@@ -1,8 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" fill="none">
-  <title>Tomeward Bold Tomeward mark</title>
-  <path d="M18 61C18 40 34 25 54 23C72 22 87 31 91 46C95 62 85 78 67 85C47 92 27 84 19 69C17 66 17 63 18 61" stroke="#F0B429" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M25 39C36 37 46 39 53 45V78C45 73 36 71 25 73V39Z" fill="#F8FBFF"/>
-  <path d="M55 45C62 39 72 37 83 39V73C72 71 63 73 55 78V45Z" fill="#F8FBFF"/>
-  <circle cx="82" cy="54" r="6.5" fill="#F0B429"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  
+  <path d="M54 24 L79 34 L79 57 Q79 72 54 84 Q29 72 29 57 L29 34 Z" fill="none" stroke="#D8B66D" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M36 43 Q45 41 52 47 L52 68 Q45 62 36 64 Z M56 47 Q63 41 72 43 L72 64 Q63 62 56 68 Z" fill="#F7F3E9"/>
 </svg>
