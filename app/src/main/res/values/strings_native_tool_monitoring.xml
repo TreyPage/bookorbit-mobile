@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="native_tool_notify_visible">Notify when a job finishes while Tools is open</string>
+    <string name="native_tool_notification_channel">AI and library tools</string>
+    <string name="native_tool_notification_done">Server job finished</string>
+    <string name="native_tool_notification_failed">Server job failed</string>
+    <string name="native_tool_unsupported">This server does not support this tool.</string>
+    <string name="native_chapter_cancel_queued">Cancel queued chapter lookups</string>
+    <string name="native_chapter_clear_finished">Clear finished chapter lookup history</string>
+    <string name="native_review_stale">Verification is stale. Verify the current file before confirming.</string>
+</resources>

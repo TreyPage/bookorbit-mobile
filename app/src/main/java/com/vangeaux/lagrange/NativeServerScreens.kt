@@ -360,10 +360,6 @@ private fun NativeToolStatus(tool: NativeTool, state: JSONObject) {
 @Composable
 internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabilities: NativeServerCapabilities? = null) {
     val tools = capabilities?.tools ?: NativeTool.entries.toList()
-    val context = LocalContext.current
-    var notifyCompletion by remember { mutableStateOf(false) }
-    val unsupported = remember(api) { mutableStateMapOf<NativeTool, Boolean>() }
-    val completionKeys = remember(api) { mutableStateMapOf<NativeTool, String>() }
     var showReview by remember { mutableStateOf(false) }
     var showChapterReview by remember { mutableStateOf(false) }
     if (showChapterReview) {
@@ -376,6 +372,10 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
     }
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val context = LocalContext.current
+    var notifyCompletion by remember { mutableStateOf(false) }
+    val unsupported = remember(api) { mutableStateMapOf<NativeTool, Boolean>() }
+    val completionKeys = remember(api) { mutableStateMapOf<NativeTool, String>() }
     val states = remember { mutableStateMapOf<NativeTool, JSONObject>() }
     val failures = remember { mutableStateMapOf<NativeTool, Boolean>() }
     val lock = remember { Mutex() }
