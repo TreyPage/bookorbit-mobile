@@ -1361,11 +1361,37 @@ class DownloadStore private constructor(
         }
     }
 
+    private fun recoverLegacyBrandRecords(
+        records: List<DownloadRecord>, serverUrl: String, scope: String
+    ): List<DownloadRecord> {
+        val context = appContext ?: return records
+        val profile = ServerProfileStore(context).active() ?: return records
+        if (profile.providerId != PROVIDER_TOMEWARD || !serverUrlsMatch(profile.serverUrl, serverUrl) ||
+            downloadStorageScopeId(context, serverUrl) != scope) return records
+        val normalized = normalizeServerUrl(serverUrl) ?: serverUrl.trim().trimEnd('/')
+        val legacyScopes = AuthenticatedAccountScopeStore(context).legacyBrandAccountScopes(profile.id)
+            .map { account -> sha256Hex("bookorbit\u0000$normalized\u0000${profile.id}\u0000$account").take(32) }
+            .toSet()
+        val occupied = records.filter { it.inScope(serverUrl, scope) }.map { it.fileId }.toMutableSet()
+        return records.map { record ->
+            if (record.profileId == profile.id && record.serverUrl == serverUrl &&
+                record.storageScopeId in legacyScopes && record.status == DownloadRecordStatus.COMPLETE &&
+                !record.localPath.isContentLocator() && File(record.localPath).isFile &&
+                File(record.localPath).length() == record.sizeBytes && occupied.add(record.fileId)) {
+                // Keep the existing bytes in place. Never remove a competing record or file.
+                record.copy(storageScopeId = scope)
+            } else record
+        }
+    }
+
     private fun readSanitizedUnlocked(
         serverUrl: String? = null,
         storageScopeId: String? = null
     ): List<DownloadRecord> {
-        val records = readUnlocked()
+        val originalRecords = readUnlocked()
+        val records = if (serverUrl != null && storageScopeId != null) {
+            recoverLegacyBrandRecords(originalRecords, serverUrl, storageScopeId)
+        } else originalRecords
         val validRecords = records.filter { record ->
             val selected = (serverUrl == null || record.serverUrl == serverUrl) &&
                 (storageScopeId == null || record.storageScopeId == storageScopeId)
@@ -1377,7 +1403,7 @@ class DownloadStore private constructor(
                     File(record.localPath).exists()
                 }
         }
-        if (validRecords.size != records.size) {
+        if (validRecords != originalRecords) {
             writeUnlocked(validRecords)
         }
         return validRecords
