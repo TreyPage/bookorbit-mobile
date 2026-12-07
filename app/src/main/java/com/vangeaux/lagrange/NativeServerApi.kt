@@ -318,6 +318,14 @@ internal class NativeServerApi(private val stream: NativeServerStream? = null, p
     suspend fun chapterReviewPage(page: Int): JSONObject =
         JSONObject(request("/api/v1/chapter-health/books?category=needs_review&page=$page&pageSize=20", "GET", null))
 
+    suspend fun cancelQueuedChapters() {
+        request("/api/v1/chapter-health/lookups/queued", "DELETE", null)
+    }
+
+    suspend fun clearFinishedChapters() {
+        request("/api/v1/chapter-health/lookups/finished", "DELETE", null)
+    }
+
     suspend fun dismissChapterReview(bookId: Int) {
         require(bookId > 0)
         request("/api/v1/chapter-health/lookups/$bookId", "DELETE", null)

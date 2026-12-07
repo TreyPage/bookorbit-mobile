@@ -19,6 +19,14 @@ internal data class NativeServerCapabilities(
     val metadataHealth: Boolean get() = permits("library_edit_metadata") && "tomeward-metadata-health" in features
     val chapterAssist: Boolean get() = permits("library_edit_metadata") && "tomeward-chapter-assist" in features
     val tools: List<NativeTool> get() = NativeTool.entries.filter {
+        val feature = when (it) {
+            NativeTool.VERIFICATION -> "tomeward-content-verification"
+            NativeTool.CHAPTERS -> "tomeward-chapter-health"
+            NativeTool.INTEGRITY -> "tomeward-library-integrity"
+        }
+        if (productName == "TomeWard" && features.any { it.startsWith("tomeward-") } && feature !in features) {
+            return@filter false
+        }
         when (it) {
             NativeTool.VERIFICATION -> verificationStatus || verificationReview
             NativeTool.CHAPTERS -> permits("library_edit_metadata")
