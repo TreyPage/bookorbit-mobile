@@ -16,5 +16,5 @@
     <string name="settings_download_location_new_downloads">新下载将保存到 %1$s。</string>
     <string name="settings_download_location_new_downloads_internal">新下载将保存到应用内部存储。</string>
     <string name="settings_download_location_select_failed">无法使用所选文件夹。</string>
-    <string name="settings_download_location_managed_subfolder">新下载将保存在此位置内的 Lagrange Reader 文件夹中。选择文件夹时，Android 会请求访问权限。</string>
+    <string name="settings_download_location_managed_subfolder">新下载将保存在此位置内的 应用管理的文件夹中。选择文件夹时，Android 会请求访问权限。</string>
 </resources>

@@ -34,7 +34,7 @@
 
     <!-- Cover export messages -->
     <string name="notif_cover_unavailable">Cover image is not available</string>
-    <string name="notif_cover_saved">Cover saved to Downloads/Lagrange Reader</string>
+    <string name="notif_cover_saved">Cover saved to Downloads</string>
     <string name="notif_cover_save_failed">Could not save cover image</string>
 
     <!-- App shell startup default (wired by the owning batch) -->
