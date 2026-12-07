@@ -3,7 +3,6 @@ package com.treypage.tomeward.provider
 import com.treypage.tomeward.*
 
 import android.content.Context
-import com.treypage.tomeward.PROVIDER_KAVITA
 
 
 class ProviderRepositoryResolver(private val context: Context) {
@@ -17,7 +16,7 @@ class ProviderRepositoryResolver(private val context: Context) {
 
 
 
-            PROVIDER_TOMEWARD, PROVIDER_BOOKORBIT -> TomeWardRepository(context)
+            PROVIDER_TOMEWARD, "bookorbit" -> TomeWardRepository(context)
             else -> fallback
         }
     }
