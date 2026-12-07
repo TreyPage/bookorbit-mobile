@@ -1570,7 +1570,7 @@ internal fun NativeLibraryBrowserScreen(
     }
 
     if (nativeServerApi != null && !state.isOfflineSnapshot && !appPreferences.readingFocusMode) {
-        if (showNativeRequests) NativeRequestsDialog(nativeServerApi, onClose = { showNativeRequests = false })
+        if (showNativeRequests) NativeRequestsDialog(nativeServerApi, onClose = { showNativeRequests = false }, imageLoader = catalogImageLoader)
         if (showNativeTools) NativeToolsDialog(nativeServerApi, onClose = { showNativeTools = false })
     }
 

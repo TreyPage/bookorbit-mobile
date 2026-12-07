@@ -29,7 +29,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Release marker: update versionCode and versionName together for every distributed build.
         versionCode = 37
-        versionName = "1.1.1"
+        versionName = "1.2.0"
     }
 
     signingConfigs {

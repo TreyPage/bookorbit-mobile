@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tomeward Mobile</string>
+    <string name="app_name">TomeWard Mobile</string>
     <string name="settings_category_permissions">Permissions</string>
-    <string name="settings_category_permissions_summary">Android permissions used by Tomeward Mobile</string>
-    <string name="settings_permissions_summary">Android permissions used by Tomeward Mobile</string>
+    <string name="settings_category_permissions_summary">Android permissions used by TomeWard Mobile</string>
+    <string name="settings_permissions_summary">Android permissions used by TomeWard Mobile</string>
     <string name="settings_permissions_enabled">Enabled</string>
     <string name="settings_permissions_not_enabled">Not enabled</string>
     <string name="settings_permissions_open_system">Open Android settings</string>
@@ -57,7 +57,7 @@
 
     <!-- Login -->
     <string name="login_title">Sign in</string>
-    <string name="login_tagline">a BookOrbit reader</string>
+    <string name="login_tagline">Your personal library</string>
     <string name="login_username_label">Username</string>
     <string name="login_password_label">Password</string>
     <string name="login_username_description">%1$s username</string>
@@ -77,7 +77,7 @@
 
     <!-- Server-hosted sign-in dialog -->
     <string name="signin_server_title">Server sign-in</string>
-    <string name="signin_wait_notice">After successful sign-in, wait for Tomeward Mobile to verify your session. This sign-in window will close automatically when verification is complete.</string>
+    <string name="signin_wait_notice">After successful sign-in, wait for TomeWard Mobile to verify your session. This sign-in window will close automatically when verification is complete.</string>
     <string name="signin_server_address_invalid">The server address is not configured correctly.</string>
     <string name="signin_page_load_failed">The sign-in page could not be loaded. Check your connection and try again.</string>
     <string name="signin_http_error">The sign-in page returned HTTP %1$d.</string>
@@ -108,7 +108,7 @@
     <string name="language_russian" translatable="false">Русский</string>
 
     <!-- Content descriptions -->
-    <string name="cd_lagrange_logo">Tomeward Mobile logo</string>
+    <string name="cd_lagrange_logo">TomeWard Mobile logo</string>
     <string name="cd_open_library_selector">Open library selector</string>
     <string name="settings_category_playback">Playback</string>
     <string name="settings_category_playback_summary">Speed tracking, progress scaling, and Android Auto options</string>
@@ -173,4 +173,31 @@
     <string name="native_review_confirm">Confirm</string>
     <string name="native_request_back_results">Back to results</string>
     <string name="native_request_edit_search">Back to search</string>
+    <string name="native_request_editions">Select an edition</string>
+    <string name="native_request_language">Requested language code (optional)</string>
+    <string name="native_request_destination">%1$s destination: %2$s</string>
+    <string name="native_status_paused">Paused</string>
+    <string name="native_verify_progress">%1$d of %2$d files processed</string>
+    <string name="native_verify_queue">Queued: %1$d · Processing: %2$d · Pending: %3$d</string>
+    <string name="native_tool_last_run">Last run: %1$s</string>
+    <string name="native_tool_pause">Pause verification</string>
+    <string name="native_tool_resume">Resume verification</string>
+    <string name="native_tool_retry">Retry failed verification jobs</string>
+    <string name="native_tool_cancel">Cancel queued verification</string>
+    <string name="native_tool_confirm">Confirm server job action</string>
+    <string name="native_tool_diagnostics">Check provider health and schedule</string>
+    <string name="native_tool_ai_provider">AI provider</string>
+    <string name="native_tool_transcription">Transcription provider</string>
+    <string name="native_tool_not_configured">Not configured</string>
+    <string name="native_tool_unknown">Unknown</string>
+    <string name="native_tool_healthy">Healthy</string>
+    <string name="native_tool_schedule">Scheduled: %1$s–%2$s · Batch size %3$d</string>
+    <string name="native_tool_schedule_disabled">Schedule disabled</string>
+    <string name="native_review_all_files">Show all files</string>
+    <string name="native_review_confidence">Confidence: %1$d%%</string>
+    <string name="native_review_verify_file">Verify this file</string>
+    <string name="native_review_history">Verification history</string>
+    <string name="native_chapter_review">Chapter lookup review</string>
+    <string name="native_chapter_review_count">Proposed chapters: %1$d</string>
+    <string name="native_chapter_dismiss">Dismiss chapter review</string>
 </resources>

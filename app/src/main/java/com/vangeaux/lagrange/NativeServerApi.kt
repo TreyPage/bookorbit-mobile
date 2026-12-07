@@ -20,7 +20,9 @@ internal data class NativeRequestCandidate(
     val subtitle: String? = null,
     val seriesName: String? = null,
     val seriesIndex: Int? = null,
-    val publishedYear: Int? = null
+    val publishedYear: Int? = null,
+    val coverUrl: String? = null,
+    val language: String? = null
 )
 
 internal data class NativeRequestAvailability(
@@ -57,9 +59,29 @@ internal fun parseNativeMetadataCandidates(stream: String): List<NativeRequestCa
                 obj.stringOrNull("isbn13"), obj.stringOrNull("subtitle"),
                 obj.stringOrNull("seriesName"),
                 obj.stringOrNull("seriesIndex")?.toDoubleOrNull()?.toInt()?.takeIf { it >= 0 },
-                obj.intOrNull("publishedYear")
+                obj.intOrNull("publishedYear"), obj.stringOrNull("coverUrl"), obj.stringOrNull("language")
             )
         }.distinctBy { it.provider to it.providerId }.take(100).toList()
+
+internal data class NativeRequestGroup(val key: String, val editions: List<NativeRequestCandidate>) {
+    val candidate: NativeRequestCandidate get() = editions.first()
+}
+
+private fun nativeWorkToken(value: String): String = java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFKC)
+    .lowercase(java.util.Locale.ROOT).trim().replace(Regex("\\s+"), " ")
+
+internal fun groupNativeRequests(candidates: List<NativeRequestCandidate>): List<NativeRequestGroup> =
+    candidates.groupBy { candidate ->
+        // Retain edition qualifiers in titles (including dramatized adaptations and numbered parts).
+        // Unknown authors cannot safely establish work identity.
+        val author = candidate.authors.firstOrNull()?.let(::nativeWorkToken)
+        if (author.isNullOrEmpty()) "record:${candidate.provider}:${candidate.providerId}:${candidate.title}"
+        else "${nativeWorkToken(candidate.title)}|$author"
+    }.map { (key, editions) ->
+        NativeRequestGroup(key, editions.sortedByDescending {
+            (if (it.coverUrl != null) 4 else 0) + (if (it.isbn13 != null) 2 else 0) + (if (it.publishedYear != null) 1 else 0)
+        })
+    }
 
 internal fun nativeMetadataSearchPath(title: String, author: String, isbn: String, media: Set<NativeRequestMedium>): String {
     require(media.isNotEmpty())
@@ -89,7 +111,7 @@ internal fun nativeAvailabilityPayload(candidate: NativeRequestCandidate, media:
         }
     })
 
-internal fun nativeRequestPayload(candidate: NativeRequestCandidate, media: Set<NativeRequestMedium>): JSONObject {
+internal fun nativeRequestPayload(candidate: NativeRequestCandidate, media: Set<NativeRequestMedium>, language: String? = null): JSONObject {
     require(media.isNotEmpty())
     require(candidate.title.isNotBlank())
     return JSONObject().apply {
@@ -103,6 +125,8 @@ internal fun nativeRequestPayload(candidate: NativeRequestCandidate, media: Set<
         candidate.seriesName?.let { put("seriesName", it) }
         candidate.seriesIndex?.let { put("seriesIndex", it) }
         candidate.publishedYear?.let { put("publishedYear", it) }
+        language?.trim()?.takeIf { it.isNotEmpty() }?.let { put("language", it) }
+        candidate.coverUrl?.takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { put("coverUrl", it) }
         if (media.size == 1) put("mediaKind", media.first().wire)
         else {
             put("ebook", JSONObject())
@@ -139,10 +163,35 @@ internal class NativeServerApi(private val request: NativeServerRequest) {
         }.toMap()
     }
 
-    suspend fun submit(candidate: NativeRequestCandidate, media: Set<NativeRequestMedium>) {
+    suspend fun submit(candidate: NativeRequestCandidate, media: Set<NativeRequestMedium>, language: String? = null) {
         val path = if (media.size == 1) "/api/v1/book-requests" else "/api/v1/book-requests/pairs"
-        request(path, "POST", nativeRequestPayload(candidate, media).toString())
+        request(path, "POST", nativeRequestPayload(candidate, media, language).toString())
     }
+
+    suspend fun groupAvailability(groups: List<NativeRequestGroup>, media: List<NativeRequestMedium>): Map<String, Map<NativeRequestMedium, NativeRequestAvailability>> {
+        if (media.isEmpty()) return emptyMap()
+        val result = linkedMapOf<String, Map<NativeRequestMedium, NativeRequestAvailability>>()
+        // The server caps each batch at 50 candidate/medium pairs.
+        groups.chunked(50 / media.size).forEach { batch ->
+            val items = JSONArray()
+            batch.forEach { group ->
+                val entries = nativeAvailabilityPayload(group.candidate, media).getJSONArray("items")
+                for (i in 0 until entries.length()) items.put(entries.getJSONObject(i))
+            }
+            val response = JSONArray(request("/api/v1/book-requests/availability", "POST", JSONObject().put("items", items).toString()))
+            check(response.length() == items.length())
+            batch.forEachIndexed { index, group ->
+                result[group.key] = media.mapIndexed { offset, medium ->
+                    val entry = response.getJSONObject(index * media.size + offset)
+                    medium to NativeRequestAvailability(!entry.isNull("ownedBookId"), entry.optBoolean("alreadySubscribed"))
+                }.toMap()
+            }
+        }
+        return result
+    }
+
+    suspend fun defaultDestinations(): JSONObject =
+        JSONObject(request("/api/v1/book-requests/default-destinations", "GET", null))
 
     suspend fun status(tool: NativeTool): JSONObject {
         val raw = request(tool.statusPath, "GET", null)
@@ -154,8 +203,37 @@ internal class NativeServerApi(private val request: NativeServerRequest) {
         request(tool.startPath, "POST", payload.toString())
     }
 
-    suspend fun reviewPage(page: Int): JSONObject =
-        JSONObject(request("/api/v1/maintenance/content-verification?page=$page&pageSize=20&filter=needs_review", "GET", null))
+    suspend fun reviewPage(page: Int, allFiles: Boolean = false): JSONObject =
+        JSONObject(request("/api/v1/maintenance/content-verification?page=$page&pageSize=20&filter=${if (allFiles) "all" else "needs_review"}", "GET", null))
+
+    suspend fun verificationProviders(): JSONObject =
+        JSONObject(request("/api/v1/maintenance/content-verification/background/providers", "GET", null))
+
+    suspend fun verificationSchedule(): JSONObject =
+        JSONObject(request("/api/v1/maintenance/content-verification/background/settings", "GET", null))
+
+    suspend fun verificationControl(action: String) {
+        require(action in setOf("pause", "resume", "cancel", "retry"))
+        request("/api/v1/maintenance/content-verification/background/$action", "POST", "{}")
+    }
+
+    suspend fun verifyFile(fileId: Int) {
+        require(fileId > 0)
+        request("/api/v1/maintenance/content-verification/$fileId/verify", "POST", "{}")
+    }
+
+    suspend fun verificationHistory(fileId: Int): JSONArray {
+        require(fileId > 0)
+        return JSONArray(request("/api/v1/maintenance/content-verification/$fileId/history", "GET", null))
+    }
+
+    suspend fun chapterReviewPage(page: Int): JSONObject =
+        JSONObject(request("/api/v1/chapter-health/books?category=needs_review&page=$page&pageSize=20", "GET", null))
+
+    suspend fun dismissChapterReview(bookId: Int) {
+        require(bookId > 0)
+        request("/api/v1/chapter-health/lookups/$bookId", "DELETE", null)
+    }
 
     suspend fun review(fileId: Int, status: String) {
         require(fileId > 0)
