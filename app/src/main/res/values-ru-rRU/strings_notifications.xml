@@ -30,7 +30,7 @@
     <string name="notif_audiobook_start_failed">Не удалось начать воспроизведение аудиокниги.</string>
     <!-- Cover export messages -->
     <string name="notif_cover_unavailable">Изображение обложки недоступно</string>
-    <string name="notif_cover_saved">Обложка сохранена в Downloads/Lagrange Reader</string>
+    <string name="notif_cover_saved">Обложка сохранена в Downloads</string>
     <string name="notif_cover_save_failed">Не удалось сохранить обложку</string>
     <!-- App shell startup default (wired by the owning batch) -->
     <string name="notif_connecting">Подключение…</string>

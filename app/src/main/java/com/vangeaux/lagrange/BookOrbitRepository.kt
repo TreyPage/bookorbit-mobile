@@ -26,6 +26,11 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -1876,6 +1881,48 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         withContext(Dispatchers.IO) {
             request(path, method, jsonBody?.toRequestBody(JSON))
         }
+
+    internal fun streamNativeMetadata(path: String): Flow<String> = callbackFlow {
+        require(path.startsWith("/api/v1/metadata-fetch/stream?"))
+        val active = AtomicReference<Call?>(null)
+        val worker = launch(Dispatchers.IO) {
+            try {
+                val base = serverBase().ifBlank { throw AuthenticationRequiredException() }
+                val streamClient = client.newBuilder().readTimeout(60, TimeUnit.SECONDS)
+                    .callTimeout(180, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
+                fun open(): Response {
+                    val call = streamClient.newCall(Request.Builder().url(base.trimEnd('/') + path).get()
+                        .header("Accept", "text/event-stream").addSessionAccessToken().build())
+                    active.set(call)
+                    return call.execute()
+                }
+                val token = sessionAccessToken()
+                var response = open()
+                if (response.code == 401 || response.code == 403) {
+                    response.close()
+                    if (!refreshSession(token)) throw HttpRequestException(response.code, "search metadata providers")
+                    currentCoroutineContext().ensureActive()
+                    response = open()
+                }
+                response.use { result ->
+                    if (result.code == 401) throw AuthenticationRequiredException()
+                    if (!result.isSuccessful) throw HttpRequestException(result.code, "search metadata providers")
+                    val source = result.body?.source() ?: throw IOException("Missing metadata response")
+                    var lines = 0
+                    while (!source.exhausted()) {
+                        currentCoroutineContext().ensureActive()
+                        if (++lines > 4000) throw IOException("Metadata event limit exceeded")
+                        val line = source.readUtf8LineStrict(1_048_576L)
+                        if (line.startsWith("data:")) send(line)
+                    }
+                }
+                close()
+            } catch (failure: CancellationException) { throw failure }
+            catch (failure: Exception) { close(failure) }
+            finally { active.getAndSet(null)?.cancel() }
+        }
+        awaitClose { active.getAndSet(null)?.cancel(); worker.cancel() }
+    }
 
     override suspend fun loadAnnotations(
         filter: AnnotationsFilter,

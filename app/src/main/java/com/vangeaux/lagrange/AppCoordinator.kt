@@ -9,6 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -179,6 +180,15 @@ class AppCoordinator internal constructor(
     private fun cacheModule(): CacheModule? = cacheModuleResolver?.invoke(repository)
     private fun featureAvailability(): ProviderFeatureAvailability =
         featureAvailabilityResolver?.invoke(repository) ?: ProviderFeatureAvailability()
+    internal fun streamNativeMetadata(path: String): kotlinx.coroutines.flow.Flow<String> = kotlinx.coroutines.flow.flow {
+        val source = repository as? BookOrbitRepository ?: error("Unsupported provider for metadata search")
+        try { emitAll(source.streamNativeMetadata(path)) }
+        catch (failure: AuthenticationRequiredException) {
+            recoverExpiredSession()
+            throw failure
+        }
+    }
+
     internal fun nativeServerFeaturesAvailable(): Boolean = repository is BookOrbitRepository
 
     internal suspend fun executeNativeServerRequest(path: String, method: String, body: String?): String {

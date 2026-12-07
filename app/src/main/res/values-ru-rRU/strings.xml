@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tomeward Mobile</string>
+    <string name="app_name">TomeWard Mobile</string>
     <string name="settings_category_permissions">Разрешения</string>
-    <string name="settings_category_permissions_summary">Разрешения для Android, используемые Tomeward Mobile</string>
-    <string name="settings_permissions_summary">Разрешения для Android, используемые Tomeward Mobile</string>
+    <string name="settings_category_permissions_summary">Разрешения для Android, используемые TomeWard Mobile</string>
+    <string name="settings_permissions_summary">Разрешения для Android, используемые TomeWard Mobile</string>
     <string name="settings_permissions_enabled">Включено</string>
     <string name="settings_permissions_not_enabled">Не включен</string>
     <string name="settings_permissions_open_system">Открыть настройки Android</string>
@@ -71,7 +71,7 @@
     <string name="login_new_server">Новый сервер</string>
     <!-- Server-hosted sign-in dialog -->
     <string name="signin_server_title">Вход на сервер</string>
-    <string name="signin_wait_notice">После успешной авторизации, дождитесь окончания сеанса Tomeward Mobile. Это окно входа закроется автоматически по завершении проверки.</string>
+    <string name="signin_wait_notice">После успешной авторизации, дождитесь окончания сеанса TomeWard Mobile. Это окно входа закроется автоматически по завершении проверки.</string>
     <string name="signin_server_address_invalid">Адрес сервера настроен неверно.</string>
     <string name="signin_page_load_failed">Страница входа не может быть загружена. Проверьте подключение и повторите попытку.</string>
     <string name="signin_http_error">Страница входа вернула HTTP %1$d.</string>
@@ -98,7 +98,7 @@
     <string name="language_english">Русский</string>
     <string name="language_chinese">Китайский (упрощённый)</string>
     <!-- Content descriptions -->
-    <string name="cd_lagrange_logo">Tomeward Mobile logo</string>
+    <string name="cd_lagrange_logo">TomeWard Mobile logo</string>
     <string name="cd_open_library_selector">Открыть селектор библиотеки</string>
     <string name="settings_category_playback">Воспроизведение</string>
     <string name="settings_category_playback_summary">Автонастройка скорости отслеживания, масштабирования прогресса и Android</string>
