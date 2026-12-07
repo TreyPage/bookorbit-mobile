@@ -16,6 +16,8 @@ internal data class NativeServerCapabilities(
     val verificationControls: Boolean get() = permits("manage_libraries")
     val verificationReview: Boolean get() = permits("library_download") || permits("library_edit_metadata")
     val verificationEdit: Boolean get() = permits("library_edit_metadata")
+    val metadataHealth: Boolean get() = permits("library_edit_metadata") && "tomeward-metadata-health" in features
+    val chapterAssist: Boolean get() = permits("library_edit_metadata") && "tomeward-chapter-assist" in features
     val tools: List<NativeTool> get() = NativeTool.entries.filter {
         when (it) {
             NativeTool.VERIFICATION -> verificationStatus || verificationReview
