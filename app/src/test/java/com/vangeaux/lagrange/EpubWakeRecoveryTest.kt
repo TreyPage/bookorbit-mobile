@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -760,7 +760,7 @@ class EpubWakeRecoveryTest {
         renderedPageLayoutKey = RENDERED_LAYOUT_KEY,
         renderedPageCounts = List(22) { index -> if (index == 2) pageCount else 0 },
         profileId = "profile",
-        providerId = "tomeward",
+        providerId = "bookorbit",
         accountScope = "account",
         publicationFingerprint = "sha256:fixture"
     )

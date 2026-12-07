@@ -3,24 +3,24 @@
     <!-- Provider and repository layer: user-facing errors surfaced through
          AppCoordinator.userMessage() for UserFacingException. Keep the English values
          byte-for-byte identical to the original literals (tests may rely on them). -->
-    <!-- TomeWard repository -->
-    <string name="perror_tomeward_library_changed_refresh">媒体库在刷新期间发生了变化，请再次下拉刷新。</string>
-    <string name="perror_tomeward_annotation_syncing">此标注尚未完成同步，请等待同步完成后重试。</string>
-    <string name="perror_tomeward_rating_rejected">TomeWard 未接受该评分；评分元数据可能已锁定。</string>
-    <string name="perror_tomeward_reset_progress_no_file">无法重置进度，因为此书没有有效的文件 ID。</string>
-    <string name="perror_tomeward_missing_download_file">此标题缺少可下载的文件。</string>
-    <string name="perror_tomeward_download_storage_prepare">无法为此下载准备本地存储。</string>
+    <!-- BookOrbit repository -->
+    <string name="perror_bookorbit_library_changed_refresh">媒体库在刷新期间发生了变化，请再次下拉刷新。</string>
+    <string name="perror_bookorbit_annotation_syncing">此标注尚未完成同步，请等待同步完成后重试。</string>
+    <string name="perror_bookorbit_rating_rejected">BookOrbit 未接受该评分；评分元数据可能已锁定。</string>
+    <string name="perror_bookorbit_reset_progress_no_file">无法重置进度，因为此书没有有效的文件 ID。</string>
+    <string name="perror_bookorbit_missing_download_file">此标题缺少可下载的文件。</string>
+    <string name="perror_bookorbit_download_storage_prepare">无法为此下载准备本地存储。</string>
     <string name="perror_download_stage_replace">无法替换已中断的下载暂存文件。</string>
-    <string name="perror_tomeward_empty_download">服务器返回了空的下载内容。</string>
-    <string name="perror_tomeward_local_storage_save">本地存储无法保存此下载。请检查剩余空间和文件访问权限后重试。</string>
+    <string name="perror_bookorbit_empty_download">服务器返回了空的下载内容。</string>
+    <string name="perror_bookorbit_local_storage_save">本地存储无法保存此下载。请检查剩余空间和文件访问权限后重试。</string>
     <string name="perror_download_integrity">下载的文件未通过完整性检查。</string>
     <string name="perror_download_integrity_kept">下载的文件未通过完整性检查。已保留上一份本地副本。</string>
-    <string name="perror_tomeward_remove_missing_file">此标题没有可删除的本地文件。</string>
-    <string name="perror_tomeward_remove_failed">无法删除此标题的本地副本。</string>
-    <string name="perror_tomeward_reader_integrity">阅读器文件未通过完整性检查。</string>
-    <string name="perror_tomeward_local_reader_integrity">本地阅读器文件未通过完整性检查。</string>
-    <string name="perror_tomeward_empty_reader_file">服务器返回了空的阅读器文件。</string>
-    <string name="perror_tomeward_no_server">未配置 TomeWard 服务器。</string>
+    <string name="perror_bookorbit_remove_missing_file">此标题没有可删除的本地文件。</string>
+    <string name="perror_bookorbit_remove_failed">无法删除此标题的本地副本。</string>
+    <string name="perror_bookorbit_reader_integrity">阅读器文件未通过完整性检查。</string>
+    <string name="perror_bookorbit_local_reader_integrity">本地阅读器文件未通过完整性检查。</string>
+    <string name="perror_bookorbit_empty_reader_file">服务器返回了空的阅读器文件。</string>
+    <string name="perror_bookorbit_no_server">未配置 BookOrbit 服务器。</string>
     <!-- Komga -->
     <string name="perror_komga_server_url">请输入有效的 Komga 服务器地址。</string>
     <string name="perror_komga_server_url_first">请先输入 Komga 服务器地址。</string>
@@ -87,10 +87,10 @@
     <string name="perror_kavita_reader_unavailable">Kavita 阅读器暂不支持 %1$s 章节。</string>
     <!-- malformed data / bounded responses -->
     <string name="perror_malformed_data">服务器返回的数据格式有误。</string>
-    <string name="perror_audiobook_asset_identity_missing">TomeWard 未返回有声书资源标识。</string>
+    <string name="perror_audiobook_asset_identity_missing">BookOrbit 未返回有声书资源标识。</string>
     <string name="perror_catalog_image_too_large">图片响应过大。</string>
     <!-- comic archive extraction -->
-    <string name="perror_comic_encrypted">此漫画压缩包有密码保护，tomeward 暂不支持加密压缩包。</string>
+    <string name="perror_comic_encrypted">此漫画压缩包有密码保护，Lagrange 暂不支持加密压缩包。</string>
     <string name="perror_comic_unsupported_format">此漫画压缩包使用了暂不支持的压缩格式。</string>
     <string name="perror_comic_invalid_archive">无法读取此漫画压缩包，文件可能已损坏。</string>
     <string name="perror_comic_no_supported_images">此漫画压缩包中没有受支持的页面图片。</string>

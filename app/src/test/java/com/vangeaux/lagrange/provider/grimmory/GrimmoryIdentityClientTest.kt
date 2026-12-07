@@ -1,4 +1,4 @@
-package com.treypage.tomeward.provider.grimmory
+package com.vangeaux.lagrange.provider.grimmory
 
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient

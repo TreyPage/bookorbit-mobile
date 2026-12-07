@@ -1,7 +1,7 @@
 (() => {
-    const stateKey = "__tomewardImageGesture";
-    if (document.documentElement.dataset.tomewardImageGestures === "1") return null;
-    document.documentElement.dataset.tomewardImageGestures = "1";
+    const stateKey = "__bookorbitImageGesture";
+    if (document.documentElement.dataset.bookorbitImageGestures === "1") return null;
+    document.documentElement.dataset.bookorbitImageGestures = "1";
     let longPressTimer = null;
     let longPressTarget = null;
     let activePointerId = null;
@@ -227,12 +227,12 @@
         event.preventDefault();
         event.stopImmediatePropagation();
         pendingImageLinkAnchor = anchor;
-        window.__tomewardImageLink = JSON.stringify({
+        window.__bookorbitImageLink = JSON.stringify({
             gesture: "image_link",
             footnote: isFootnoteLink(anchor)
         });
     }, true);
-    window.__tomewardResumeImageLinkClick = () => {
+    window.__bookorbitResumeImageLinkClick = () => {
         const anchor = pendingImageLinkAnchor;
         if (!anchor) return false;
         pendingImageLinkAnchor = null;
@@ -240,11 +240,11 @@
         anchor.click();
         return true;
     };
-    window.__tomewardCancelImageLinkClick = () => {
+    window.__bookorbitCancelImageLinkClick = () => {
         pendingImageLinkAnchor = null;
         allowPendingImageLinkClick = false;
     };
-    window.__tomewardImageZoomTestApi = {
+    window.__bookorbitImageZoomTestApi = {
         isImageOnlyDocument,
         clampScale,
         currentScale: () => scale,

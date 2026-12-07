@@ -1,8 +1,8 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
-import com.treypage.tomeward.core.ProviderModules
-import com.treypage.tomeward.core.ProviderFeatureAvailability
-import com.treypage.tomeward.provider.kavita.kavitaFeatureAvailability
+import com.vangeaux.lagrange.core.ProviderModules
+import com.vangeaux.lagrange.core.ProviderFeatureAvailability
+import com.vangeaux.lagrange.provider.kavita.kavitaFeatureAvailability
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

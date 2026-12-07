@@ -1,6 +1,6 @@
 @file:OptIn(org.readium.r2.shared.ExperimentalReadiumApi::class)
 
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import com.ibm.icu.text.BreakIterator
 import com.ibm.icu.util.ULocale

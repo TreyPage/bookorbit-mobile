@@ -1,12 +1,12 @@
-package com.treypage.tomeward.provider.grimmory
+package com.vangeaux.lagrange.provider.grimmory
 
-import com.treypage.tomeward.AuthenticationRequiredException
-import com.treypage.tomeward.BookReadStatus
-import com.treypage.tomeward.BookSummary
-import com.treypage.tomeward.MediaKind
-import com.treypage.tomeward.UserFacingException
-import com.treypage.tomeward.UserFacingReason
-import com.treypage.tomeward.core.AuthenticatedMediaModule
+import com.vangeaux.lagrange.AuthenticationRequiredException
+import com.vangeaux.lagrange.BookReadStatus
+import com.vangeaux.lagrange.BookSummary
+import com.vangeaux.lagrange.MediaKind
+import com.vangeaux.lagrange.UserFacingException
+import com.vangeaux.lagrange.UserFacingReason
+import com.vangeaux.lagrange.core.AuthenticatedMediaModule
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse

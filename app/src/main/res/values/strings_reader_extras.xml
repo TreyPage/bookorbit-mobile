@@ -44,6 +44,6 @@
     <string name="extras_page_number">Page %1$d</string>
     <string name="extras_close_image_viewer">Close image viewer</string>
     <string name="extras_download_page">Download page</string>
-    <string name="extras_export_saved">Image saved to Downloads/tomeward Reader</string>
+    <string name="extras_export_saved">Image saved to Downloads/Lagrange Reader</string>
     <string name="extras_export_failed">Could not save the image</string>
 </resources>

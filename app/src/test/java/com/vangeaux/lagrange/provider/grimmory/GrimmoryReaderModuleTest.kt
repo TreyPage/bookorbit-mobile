@@ -1,17 +1,17 @@
-package com.treypage.tomeward.provider.grimmory
+package com.vangeaux.lagrange.provider.grimmory
 
-import com.treypage.tomeward.BookSummary
-import com.treypage.tomeward.BookFileOption
-import com.treypage.tomeward.ComicReaderSourcePreference
-import com.treypage.tomeward.EpubReaderScope
-import com.treypage.tomeward.MediaKind
-import com.treypage.tomeward.PROVIDER_GRIMMORY
-import com.treypage.tomeward.ReaderLaunchMode
-import com.treypage.tomeward.UserFacingException
-import com.treypage.tomeward.UserFacingReason
-import com.treypage.tomeward.comicPageUrl
-import com.treypage.tomeward.core.AuthenticatedMediaModule
-import com.treypage.tomeward.core.ActiveReaderSession
+import com.vangeaux.lagrange.BookSummary
+import com.vangeaux.lagrange.BookFileOption
+import com.vangeaux.lagrange.ComicReaderSourcePreference
+import com.vangeaux.lagrange.EpubReaderScope
+import com.vangeaux.lagrange.MediaKind
+import com.vangeaux.lagrange.PROVIDER_GRIMMORY
+import com.vangeaux.lagrange.ReaderLaunchMode
+import com.vangeaux.lagrange.UserFacingException
+import com.vangeaux.lagrange.UserFacingReason
+import com.vangeaux.lagrange.comicPageUrl
+import com.vangeaux.lagrange.core.AuthenticatedMediaModule
+import com.vangeaux.lagrange.core.ActiveReaderSession
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -238,7 +238,7 @@ class GrimmoryReaderModuleTest {
                 mediaKind = MediaKind.AUDIO,
                 streamUrl = "https://books.example/api/v1/audiobooks/42/stream?trackIndex=1",
                 progressPositionMs = 2_500L,
-                audioProgressPosition = com.treypage.tomeward.AudioProgressPosition(
+                audioProgressPosition = com.vangeaux.lagrange.AudioProgressPosition(
                     absolutePositionMs = 12_500L,
                     trackIndex = 1,
                     trackPositionMs = 2_500L

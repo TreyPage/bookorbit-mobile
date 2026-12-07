@@ -1,15 +1,15 @@
-package com.treypage.tomeward.provider.tomeward
+package com.vangeaux.lagrange.provider.bookorbit
 
-import com.treypage.tomeward.EpubBookmarkPosition
+import com.vangeaux.lagrange.EpubBookmarkPosition
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class TomeWardEpubBookmarkModuleTest {
+class BookOrbitEpubBookmarkModuleTest {
     @Test
-    fun `bookmark CRUD routes and provider payloads stay in TomeWard module`() = runBlocking {
+    fun `bookmark CRUD routes and provider payloads stay in BookOrbit module`() = runBlocking {
         val transport = RecordingBookmarkTransport(
             responses = ArrayDeque(
                 listOf(
@@ -20,7 +20,7 @@ class TomeWardEpubBookmarkModuleTest {
                 )
             )
         )
-        val module = TomeWardEpubBookmarkModule(transport)
+        val module = BookOrbitEpubBookmarkModule(transport)
 
         val listed = module.loadBookmarks("book one", "file one")
         val created = module.createBookmark(
@@ -50,20 +50,20 @@ class TomeWardEpubBookmarkModuleTest {
 
     @Test
     fun `module without authenticated transport is unavailable`() = runBlocking {
-        val module = TomeWardEpubBookmarkModule(null)
+        val module = BookOrbitEpubBookmarkModule(null)
 
         assertFalse(module.isAvailable)
         try {
             module.loadBookmarks("12", "42")
             throw AssertionError("Expected unavailable operation to fail")
-        } catch (error: com.treypage.tomeward.UserFacingException) {
-            assertEquals("TomeWard bookmarks are unavailable.", error.message)
+        } catch (error: com.vangeaux.lagrange.UserFacingException) {
+            assertEquals("BookOrbit bookmarks are unavailable.", error.message)
         }
     }
 
     private data class Call(val path: String, val method: String, val body: String?)
 
-    private class RecordingBookmarkTransport(responses: ArrayDeque<String>) : TomeWardAuthenticatedJsonRequestExecutor {
+    private class RecordingBookmarkTransport(responses: ArrayDeque<String>) : BookOrbitAuthenticatedJsonRequestExecutor {
         private val responses = responses.toMutableList()
         val calls = mutableListOf<Call>()
 

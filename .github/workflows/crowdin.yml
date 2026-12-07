@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   synchronize:
-    if: github.repository == 'treypage/tomeward-reader'
+    if: github.repository == 'van-geaux/lagrange-reader'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository

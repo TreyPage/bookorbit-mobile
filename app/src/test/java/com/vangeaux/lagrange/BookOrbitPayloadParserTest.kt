@@ -1,14 +1,14 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class TomeWardPayloadParserTest {
+class BookOrbitPayloadParserTest {
     @Test
     fun `parseCollections keeps book counts and optional descriptions`() {
-        val collections = TomeWardPayloadParser.parseCollections(
+        val collections = BookOrbitPayloadParser.parseCollections(
             """{"data":{"collections":[
               {"id":"favorites","name":"Favorites","booksCount":7,"description":"Picked books"},
               {"collectionId":"recent","title":"Recent","totalBooks":2}
@@ -25,7 +25,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseSmartScopes keeps book counts and descriptions`() {
-        val scopes = TomeWardPayloadParser.parseSmartScopes(
+        val scopes = BookOrbitPayloadParser.parseSmartScopes(
             """{"items":[
               {"id":42,"name":"Unread","totalBooks":11,"description":"Not finished"},
               {"id":43,"name":"Recent"}
@@ -40,8 +40,8 @@ class TomeWardPayloadParserTest {
     }
 
     @Test
-    fun `synced TomeWard up next setting is authoritative`() {
-        val preferences = TomeWardPayloadParser.parseHomeShelfPreferences(
+    fun `synced BookOrbit up next setting is authoritative`() {
+        val preferences = BookOrbitPayloadParser.parseHomeShelfPreferences(
             """
             {"user":{"settings":{"dashboardShelfConfig":{
               "syncAcrossSessions":true,
@@ -59,14 +59,14 @@ class TomeWardPayloadParserTest {
     }
 
     @Test
-    fun `unsynchronized TomeWard settings select the local default-on fallback`() {
+    fun `unsynchronized BookOrbit settings select the local default-on fallback`() {
         val payloads = listOf(
             "{}",
             """{"settings":{"dashboardShelfConfig":{"syncAcrossSessions":false,"scrollers":[{"type":"up-next-in-series","enabled":false}]}}}"""
         )
 
         payloads.forEach { payload ->
-            val preferences = TomeWardPayloadParser.parseHomeShelfPreferences(payload)
+            val preferences = BookOrbitPayloadParser.parseHomeShelfPreferences(payload)
             assertEquals(HomeShelfPreferenceSource.LOCAL_FALLBACK, preferences.source)
             assertTrue(preferences.effectiveOnDeckEnabled(localFallbackEnabled = true))
             assertTrue(!preferences.effectiveOnDeckEnabled(localFallbackEnabled = false))
@@ -75,10 +75,10 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `synchronized disabled and unavailable settings do not become local fallback`() {
-        val disabled = TomeWardPayloadParser.parseHomeShelfPreferences(
+        val disabled = BookOrbitPayloadParser.parseHomeShelfPreferences(
             """{"settings":{"dashboardShelfConfig":{"syncAcrossSessions":true,"scrollers":[{"type":"up-next-in-series","enabled":false}]}}}"""
         )
-        val malformed = TomeWardPayloadParser.parseHomeShelfPreferences("not json")
+        val malformed = BookOrbitPayloadParser.parseHomeShelfPreferences("not json")
 
         assertEquals(HomeShelfPreferenceSource.SERVER_SYNCHRONIZED, disabled.source)
         assertTrue(!disabled.effectiveOnDeckEnabled(localFallbackEnabled = true))
@@ -95,7 +95,7 @@ class TomeWardPayloadParserTest {
     }
 
     @Test
-    fun `provider-owned shelves remain visible when TomeWard preferences are unavailable`() {
+    fun `provider-owned shelves remain visible when BookOrbit preferences are unavailable`() {
         val unavailable = HomeShelfPreferences()
         val synchronizedDisabled = HomeShelfPreferences(
             onDeckEnabled = false,
@@ -152,7 +152,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun parsesAnnotationHubItemsAndPaging() {
-        val result = TomeWardPayloadParser.parseAnnotations("""
+        val result = BookOrbitPayloadParser.parseAnnotations("""
             {"items":[{"id":"a1","bookId":"b1","text":"hello","note":"remember","cfi":"epubcfi(/6/2)","jumpFileId":"f1","pageno":4,"bookTitle":"Book","author":"Author"}],"total":1,"page":1,"pageSize":30}
         """.trimIndent())
 
@@ -165,7 +165,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun parsesCreatedAnnotationResponse() {
-        val result = TomeWardPayloadParser.parseAnnotation(
+        val result = BookOrbitPayloadParser.parseAnnotation(
             """{"id":"a1","bookId":"b1","cfi":"epubcfi(/6/2)","text":"hello","color":"yellow","style":"highlight"}"""
         )
 
@@ -305,7 +305,7 @@ class TomeWardPayloadParserTest {
     }
     @Test
     fun `parseLibraries retains square covers and defaults unknown values to portrait`() {
-        val libraries = TomeWardPayloadParser.parseLibraries(
+        val libraries = BookOrbitPayloadParser.parseLibraries(
             """
                 [
                   {"id":"portrait","name":"Books","coverAspectRatio":"2/3"},
@@ -331,7 +331,7 @@ class TomeWardPayloadParserTest {
     fun `parsePrimaryFileId prefers the current primary readable file`() {
         assertEquals(
             "file-new",
-            TomeWardPayloadParser.parsePrimaryFileId(
+            BookOrbitPayloadParser.parsePrimaryFileId(
                 """
                     {
                       "id":"book-1",
@@ -347,7 +347,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseLibraryBooksPage retains response pagination metadata`() {
-        val page = TomeWardPayloadParser.parseLibraryBooksPage(
+        val page = BookOrbitPayloadParser.parseLibraryBooksPage(
             libraryId = "lib-1",
             payload = """
                 {
@@ -371,7 +371,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseLibraryJumpBuckets retains server absolute indexes`() {
-        val response = TomeWardPayloadParser.parseLibraryJumpBuckets(
+        val response = BookOrbitPayloadParser.parseLibraryJumpBuckets(
             """
                 {
                   "buckets": [
@@ -391,7 +391,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks prefers the primary file and maps reading progress`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-1",
             payload = """
                 {
@@ -442,7 +442,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks preserves an audiobook-specific cover from the audio file`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-1",
             payload = """
                 {
@@ -469,7 +469,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks selects audio-labeled cover from cover list`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-1",
             payload = """
                 {
@@ -494,7 +494,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks uses the audio file cover when ebook is primary`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-1",
             payload = """
                 {
@@ -520,7 +520,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks projects every completed downloaded format available on the book`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-1",
             payload = """
                 {
@@ -561,7 +561,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks preserves server missing resource state separately from reading status`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "library-missing",
             payload = """
                 {
@@ -594,8 +594,8 @@ class TomeWardPayloadParserTest {
     }
 
     @Test
-    fun `parseBooks routes bare TomeWard comic file formats`() {
-        val books = TomeWardPayloadParser.parseBooks(
+    fun `parseBooks routes bare BookOrbit comic file formats`() {
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-manga",
             payload = """
                 {
@@ -616,7 +616,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks falls back through nested ids and nullable fields`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-2",
             payload = """
                 {
@@ -647,7 +647,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks prefers the best supported file when no primary role is present`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-3",
             payload = """
                 {
@@ -676,7 +676,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks preserves low server percentages and formats seconds`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-4",
             payload = """
                 {
@@ -716,7 +716,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks accepts current scalar reading progress and read status contract`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-current-contract",
             payload = """
                 {
@@ -766,7 +766,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks prefers authoritative last read timestamp over progress and status updates`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "library",
             payload = """
                 {"items": [
@@ -815,17 +815,17 @@ class TomeWardPayloadParserTest {
     fun `reading activity parses file ids and file last read timestamp`() {
         assertEquals(
             listOf("7", "9"),
-            TomeWardPayloadParser.parseReadingActivityFileIds(
+            BookOrbitPayloadParser.parseReadingActivityFileIds(
                 """[{"fileId":7,"percentage":0},{"fileId":9},{"fileId":7}]"""
             )
         )
         assertEquals(
             java.time.Instant.parse("2026-07-10T12:00:00Z").toEpochMilli(),
-            TomeWardPayloadParser.parseFileLastReadAt(
+            BookOrbitPayloadParser.parseFileLastReadAt(
                 """{"updatedAt":"2026-07-11T12:00:00Z","lastReadAt":"2026-07-10T12:00:00Z"}"""
             )
         )
-        assertNull(TomeWardPayloadParser.parseFileLastReadAt("""{"updatedAt":"2026-07-11T12:00:00Z"}"""))
+        assertNull(BookOrbitPayloadParser.parseFileLastReadAt("""{"updatedAt":"2026-07-11T12:00:00Z"}"""))
     }
 
     @Test
@@ -850,7 +850,7 @@ class TomeWardPayloadParserTest {
     @Test
     fun `reading activity rejects invalid file identifiers and does not use a partial maximum`() {
         assertTrue(runCatching {
-            TomeWardPayloadParser.parseReadingActivityFileIds("""[{"fileId":"../7"}]""")
+            BookOrbitPayloadParser.parseReadingActivityFileIds("""[{"fileId":"../7"}]""")
         }.isFailure)
         assertTrue(runCatching {
             loadBookLastReadAt("42") { path ->
@@ -865,7 +865,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks does not treat an unread status update as reading activity`() {
-        val book = TomeWardPayloadParser.parseBooks(
+        val book = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-reset",
             payload = """
                 {
@@ -903,8 +903,8 @@ class TomeWardPayloadParserTest {
     }
 
     @Test
-    fun `parseBooks retains every exact TomeWard read state and rejects unknown states`() {
-        val books = TomeWardPayloadParser.parseBooks(
+    fun `parseBooks retains every exact BookOrbit read state and rejects unknown states`() {
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-statuses",
             payload = """
                 {
@@ -934,7 +934,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks accepts alternate progress containers and percentage names`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-progress",
             payload = """
                 {
@@ -958,7 +958,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks falls back to cover endpoint when cover metadata exists without a url`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-5",
             payload = """
                 {
@@ -983,7 +983,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks resolves a cover endpoint from cover source metadata`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-cover",
             payload = """{"items":[{"id":"book-cover","title":"Covered","coverSource":"extracted"}]}""",
             downloads = emptyMap(),
@@ -995,7 +995,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks maps series read state and shelf timestamps`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "lib-6",
             payload = """
                 {
@@ -1037,7 +1037,7 @@ class TomeWardPayloadParserTest {
             mediaKind = MediaKind.EPUB
         )
 
-        val hydrated = TomeWardPayloadParser.parseReaderProgress(
+        val hydrated = BookOrbitPayloadParser.parseReaderProgress(
             book = book,
             payload = """
                 [
@@ -1063,15 +1063,15 @@ class TomeWardPayloadParserTest {
             progressPercent = 10f
         )
 
-        val hydrated = TomeWardPayloadParser.parseReaderProgress(
+        val hydrated = BookOrbitPayloadParser.parseReaderProgress(
             book = book,
             payload = """[{"fileId":"file-primary","percentage":63.5}]"""
         )
-        val noPercentage = TomeWardPayloadParser.parseReaderProgress(
+        val noPercentage = BookOrbitPayloadParser.parseReaderProgress(
             book = book,
             payload = """[{"fileId":"file-primary","pageNumber":4}]"""
         )
-        val otherFile = TomeWardPayloadParser.parseReaderProgress(
+        val otherFile = BookOrbitPayloadParser.parseReaderProgress(
             book = book,
             payload = """[{"fileId":"file-secondary","percentage":63.5}]"""
         )
@@ -1094,11 +1094,11 @@ class TomeWardPayloadParserTest {
             progressPositionMs = 4_000L
         )
 
-        val hydrated = TomeWardPayloadParser.parseReaderProgress(
+        val hydrated = BookOrbitPayloadParser.parseReaderProgress(
             book = book,
             payload = """{"percentage":48.25,"currentFileId":"audio-file","positionSeconds":91.375}"""
         )
-        val mismatched = TomeWardPayloadParser.parseReaderProgress(
+        val mismatched = BookOrbitPayloadParser.parseReaderProgress(
             book = book,
             payload = """{"percentage":99,"currentFileId":"other-file","positionSeconds":999}"""
         )
@@ -1134,7 +1134,7 @@ class TomeWardPayloadParserTest {
             )
         )
 
-        val hydrated = TomeWardPayloadParser.parseReaderProgress(
+        val hydrated = BookOrbitPayloadParser.parseReaderProgress(
             book = book,
             payload = """{"percentage":40.0,"currentFileId":"mp3-2","positionSeconds":30.0}""",
             availableFiles = availableFiles
@@ -1164,7 +1164,7 @@ class TomeWardPayloadParserTest {
             BookFileOption(book = book.copy(fileId = "mp3-2"), durationMs = 200_000L)
         )
 
-        val hydrated = TomeWardPayloadParser.parseReaderProgress(
+        val hydrated = BookOrbitPayloadParser.parseReaderProgress(
             book = book,
             payload = """{"percentage":40.0,"currentFileId":"deleted-file","positionSeconds":30.0}""",
             availableFiles = availableFiles
@@ -1185,7 +1185,7 @@ class TomeWardPayloadParserTest {
             progressPageIndex = 4
         )
 
-        val hydrated = TomeWardPayloadParser.parseReaderProgress(
+        val hydrated = BookOrbitPayloadParser.parseReaderProgress(
             book = book,
             payload = """[{"fileId":"file-primary","percentage":22.5}]"""
         )
@@ -1205,7 +1205,7 @@ class TomeWardPayloadParserTest {
             localPath = "/downloads/book-8.epub"
         )
 
-        val detail = TomeWardPayloadParser.parseBookDetail(
+        val detail = BookOrbitPayloadParser.parseBookDetail(
             fallback = fallback,
             payload = """
                 {
@@ -1273,7 +1273,7 @@ class TomeWardPayloadParserTest {
             title = "Fallback title"
         )
 
-        val detail = TomeWardPayloadParser.parseBookDetail(
+        val detail = BookOrbitPayloadParser.parseBookDetail(
             fallback = fallback,
             payload = """
                 {
@@ -1331,7 +1331,7 @@ class TomeWardPayloadParserTest {
             coverAspectRatio = CoverAspectRatio.SQUARE
         )
 
-        val detail = TomeWardPayloadParser.parseBookDetail(
+        val detail = BookOrbitPayloadParser.parseBookDetail(
             fallback = fallback,
             payload = """
                 {
@@ -1367,7 +1367,7 @@ class TomeWardPayloadParserTest {
             title = "Example book"
         )
 
-        val detail = TomeWardPayloadParser.parseBookDetail(
+        val detail = BookOrbitPayloadParser.parseBookDetail(
             fallback = fallback,
             payload = """
                 {
@@ -1405,7 +1405,7 @@ class TomeWardPayloadParserTest {
             mediaKind = MediaKind.AUDIO
         )
 
-        val detail = TomeWardPayloadParser.parseBookDetail(
+        val detail = BookOrbitPayloadParser.parseBookDetail(
             fallback = fallback,
             payload = """
                 {
@@ -1430,14 +1430,14 @@ class TomeWardPayloadParserTest {
     fun `parseBookDetail accepts only integer ratings from one through five`() {
         val fallback = BookSummary(libraryId = "lib", id = "book", fileId = null, title = "Book")
         listOf("4" to 4, "0" to null, "6" to null, "3.5" to null, "null" to null).forEach { (rating, expected) ->
-            val detail = TomeWardPayloadParser.parseBookDetail(fallback, "{\"rating\":$rating}", emptyMap(), "https://example.test")
+            val detail = BookOrbitPayloadParser.parseBookDetail(fallback, "{\"rating\":$rating}", emptyMap(), "https://example.test")
             assertEquals(expected, detail.userRating)
         }
     }
 
     @Test
     fun `parseSeriesDetail maps server summary and orders all books`() {
-        val detail = TomeWardPayloadParser.parseSeriesDetail(
+        val detail = BookOrbitPayloadParser.parseSeriesDetail(
             seriesId = "series-2",
             payload = """
                 {
@@ -1469,7 +1469,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseSeriesDetail retains server totals when a page contains fewer books`() {
-        val detail = TomeWardPayloadParser.parseSeriesDetail(
+        val detail = BookOrbitPayloadParser.parseSeriesDetail(
             seriesId = "series-large",
             payload = """
                 {
@@ -1498,7 +1498,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseSeriesBooksPage keeps response pagination separate from series metadata`() {
-        val page = TomeWardPayloadParser.parseSeriesBooksPage(
+        val page = BookOrbitPayloadParser.parseSeriesBooksPage(
             seriesId = "accel-world",
             payload = """
                 {
@@ -1532,7 +1532,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseSeriesBooksPage applies scoped library when book cards omit ownership`() {
-        val page = TomeWardPayloadParser.parseSeriesBooksPage(
+        val page = BookOrbitPayloadParser.parseSeriesBooksPage(
             seriesId = "cross-library-series",
             payload = """
                 {
@@ -1561,7 +1561,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parse catalog pages maps counts and resolves relative images`() {
-        val series = TomeWardPayloadParser.parseSeriesCatalogPage(
+        val series = BookOrbitPayloadParser.parseSeriesCatalogPage(
             payload = """
                 {
                   "items": [{
@@ -1581,7 +1581,7 @@ class TomeWardPayloadParserTest {
             serverBase = "https://example.test"
         )
         assertEquals(1720000000000L, series.items.single().lastAddedAtMillis)
-        val authors = TomeWardPayloadParser.parseAuthorCatalogPage(
+        val authors = BookOrbitPayloadParser.parseAuthorCatalogPage(
             payload = """
                 {
                   "items": [{
@@ -1607,7 +1607,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseSeriesCatalogPage uses the representative book thumbnail from current server payloads`() {
-        val series = TomeWardPayloadParser.parseSeriesCatalogPage(
+        val series = BookOrbitPayloadParser.parseSeriesCatalogPage(
             payload = """
                 {"items":[{"id":"series-fallback","name":"Fallback Series","coverBookIds":[42,57]}]}
             """.trimIndent(),
@@ -1623,7 +1623,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseSeriesCatalogPage does not invent a nonexistent series cover route`() {
-        val series = TomeWardPayloadParser.parseSeriesCatalogPage(
+        val series = BookOrbitPayloadParser.parseSeriesCatalogPage(
             payload = """{"items":[{"id":"series-without-cover","name":"No Cover Series"}]}""",
             serverBase = "https://example.test"
         )
@@ -1641,7 +1641,7 @@ class TomeWardPayloadParserTest {
             mediaKind = MediaKind.PDF
         )
 
-        val hydrated = TomeWardPayloadParser.parseReaderProgress(
+        val hydrated = BookOrbitPayloadParser.parseReaderProgress(
             book = book,
             payload = """[{"fileId":"pdf-file","percentage":63.5,"pageNumber":9}]"""
         )
@@ -1651,12 +1651,12 @@ class TomeWardPayloadParserTest {
 
     @Test(expected = UserFacingException::class)
     fun `parseLibraries rejects malformed payloads with a user facing error`() {
-        TomeWardPayloadParser.parseLibraries("{not-json")
+        BookOrbitPayloadParser.parseLibraries("{not-json")
     }
 
     @Test
     fun `parseBookDetail keeps string provider ids and ignores null, blank and non string values`() {
-        val detail = TomeWardPayloadParser.parseBookDetail(
+        val detail = BookOrbitPayloadParser.parseBookDetail(
             fallback = BookSummary(
                 libraryId = "lib-1",
                 id = "book-1",
@@ -1694,7 +1694,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBookDetail returns no provider ids when providerIds is absent`() {
-        val detail = TomeWardPayloadParser.parseBookDetail(
+        val detail = BookOrbitPayloadParser.parseBookDetail(
             fallback = BookSummary(
                 libraryId = "lib-1",
                 id = "book-1",
@@ -1712,7 +1712,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBookReadingSessions preserves analytics fields and skips invalid items`() {
-        val result = TomeWardPayloadParser.parseBookReadingSessions(
+        val result = BookOrbitPayloadParser.parseBookReadingSessions(
             """
                 {
                   "items": [
@@ -1746,7 +1746,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseReadingAttempts preserves nullable outcomes and ignores unknown fields`() {
-        val result = TomeWardPayloadParser.parseReadingAttempts(
+        val result = BookOrbitPayloadParser.parseReadingAttempts(
             """
                 {
                   "items": [
@@ -1756,7 +1756,7 @@ class TomeWardPayloadParserTest {
                       "startedOn": "2026-07-01",
                       "endedOn": null,
                       "outcome": null,
-                      "origin": "tomeward",
+                      "origin": "bookorbit",
                       "externalProvider": null,
                       "externalId": null,
                       "totalSessions": 3,
@@ -1795,10 +1795,10 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parse user statistics summary and daily reading`() {
-        val summary = TomeWardPayloadParser.parseUserStatisticsSummary(
+        val summary = BookOrbitPayloadParser.parseUserStatisticsSummary(
             """{"trackedBooks":12,"startedBooks":8,"inProgressBooks":3,"completedBooks":5,"meanProgressPercent":42.5}"""
         )
-        val daily = TomeWardPayloadParser.parseUserDailyReading(
+        val daily = BookOrbitPayloadParser.parseUserDailyReading(
             """[{"day":"2026-07-26","readingSeconds":3661,"progressDelta":2.5,"eventsCount":4}]"""
         )
 
@@ -1908,7 +1908,7 @@ class TomeWardPayloadParserTest {
 
     @Test
     fun `parseBooks exposes supported formats in deterministic order without duplicates`() {
-        val books = TomeWardPayloadParser.parseBooks(
+        val books = BookOrbitPayloadParser.parseBooks(
             libraryId = "library",
             payload = """
                 {"items":[{"id":"book-1","title":"Formats","files":[

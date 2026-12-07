@@ -11,7 +11,7 @@
     <string name="secondary_statistics_unavailable">此服务器版本不支持统计功能。</string>
     <string name="secondary_statistics_error">无法加载统计信息。</string>
     <string name="secondary_statistics_title">你的统计</string>
-    <string name="secondary_statistics_subtitle">由 TomeWard 上报的阅读活动。</string>
+    <string name="secondary_statistics_subtitle">由 BookOrbit 上报的阅读活动。</string>
     <string name="secondary_statistics_no_summary">暂无汇总数据。</string>
     <string name="secondary_statistics_library_progress">书库进度</string>
     <string name="secondary_statistics_tracked_books">已跟踪书籍</string>

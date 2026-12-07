@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import java.util.UUID
 import org.junit.Assert.assertFalse
@@ -71,7 +71,7 @@ class DownloadBackgroundPolicyTest {
         )
         assertTrue(
             downloadUniqueWorkName("https://one.example", "scope-a", "file-1")
-                .contains("tomeward-download")
+                .contains("bookorbit-download")
         )
     }
 
@@ -271,10 +271,10 @@ class DownloadBackgroundPolicyTest {
         val storageScopeId = "account-scope"
         val fileId = "file-1"
         assertEquals(
-            "tomeward-download:$serverUrl:$storageScopeId:$fileId",
+            "bookorbit-download:$serverUrl:$storageScopeId:$fileId",
             downloadUniqueWorkName(serverUrl, storageScopeId, fileId)
         )
-        assertEquals("com.treypage.tomeward.CANCEL_DOWNLOAD", DOWNLOAD_NOTIFICATION_CANCEL_ACTION)
+        assertEquals("com.vangeaux.lagrange.CANCEL_DOWNLOAD", DOWNLOAD_NOTIFICATION_CANCEL_ACTION)
     }
 
     @Test

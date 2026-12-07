@@ -1,6 +1,6 @@
 # Third-party notices
 
-tomeward Reader is distributed under the GNU General Public License, version 3. The libraries and files below remain under their own licenses. This document records the direct runtime dependencies and the additional notices identified in the resolved release dependency graph.
+Lagrange Reader is distributed under the GNU General Public License, version 3. The libraries and files below remain under their own licenses. This document records the direct runtime dependencies and the additional notices identified in the resolved release dependency graph.
 
 ## Direct runtime dependencies
 
@@ -32,7 +32,7 @@ The complete resolved dependency graph is generated from the Gradle release runt
 
 ## UnRAR license terms
 
-Junrar includes code governed by the UnRAR license. The relevant restriction is that the source may be used to handle RAR archives, but may not be used to recreate the proprietary RAR compression algorithm. tomeward uses Junrar for archive extraction only. The upstream license also permits distribution inside other software packages and must be preserved with the distribution.
+Junrar includes code governed by the UnRAR license. The relevant restriction is that the source may be used to handle RAR archives, but may not be used to recreate the proprietary RAR compression algorithm. Lagrange uses Junrar for archive extraction only. The upstream license also permits distribution inside other software packages and must be preserved with the distribution.
 
 Full text: [Junrar LICENSE](https://github.com/junrar/junrar/blob/master/LICENSE).
 
@@ -44,4 +44,4 @@ Full text: [PdfiumAndroid LICENSE](https://github.com/marain87/PdfiumAndroid/blo
 
 ## Project-owned assets and trademarks
 
-The tomeward source, artwork, screenshots, and documentation in this repository are project-owned as confirmed by the project owner. GPLv3 does not grant permission to use third-party names, logos, or trademarks. TomeWard remains an independent project, and the TomeWard name and marks are not licensed by this notice.
+The Lagrange source, artwork, screenshots, and documentation in this repository are project-owned as confirmed by the project owner. GPLv3 does not grant permission to use third-party names, logos, or trademarks. BookOrbit remains an independent project, and the BookOrbit name and marks are not licensed by this notice.

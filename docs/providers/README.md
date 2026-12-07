@@ -2,11 +2,11 @@
 
 Provider-specific contracts and implementation notes live under this directory. Shared architecture, reader/player behavior, and provider-neutral module contracts remain at the `docs/` root.
 
-## TomeWard
+## BookOrbit
 
-- [API contract](./tomeward/api.md) — endpoints, payloads, authentication, progress, downloads, and synchronization contracts.
-- [Modules](./tomeward/modules.md) — TomeWard composition root and compatibility seam.
-- [OIDC / SSO authentication](./tomeward/oidc-authentication.md) — TomeWard WebView flow, native redirect gap, and AppAuth status.
+- [API contract](./bookorbit/api.md) — endpoints, payloads, authentication, progress, downloads, and synchronization contracts.
+- [Modules](./bookorbit/modules.md) — BookOrbit composition root and compatibility seam.
+- [OIDC / SSO authentication](./bookorbit/oidc-authentication.md) — BookOrbit WebView flow, native redirect gap, and AppAuth status.
 
 ## Komga
 

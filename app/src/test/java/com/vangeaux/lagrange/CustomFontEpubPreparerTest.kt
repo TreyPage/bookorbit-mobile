@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import java.io.File
 import java.nio.file.Files
@@ -35,8 +35,8 @@ class CustomFontEpubPreparerTest {
             assertArrayEquals(MIMETYPE.toByteArray(), zip.read("mimetype"))
             assertArrayEquals(image, zip.read("OEBPS/Images/cover.jpg"))
             assertArrayEquals(FONT_BYTES, zip.read(FONT_PATH))
-            assertTrue(zip.readText("OEBPS/content.opf").contains("tomeward-custom-font"))
-            assertTrue(zip.readText("OEBPS/Text/chapter.xhtml").contains("tomeward-custom-font"))
+            assertTrue(zip.readText("OEBPS/content.opf").contains("bookorbit-custom-font"))
+            assertTrue(zip.readText("OEBPS/Text/chapter.xhtml").contains("bookorbit-custom-font"))
             assertTrue(zip.entries().toList().last().name == MARKER_PATH)
         }
         assertFalse(fixture.directory.listFiles().orEmpty().any { it.name.endsWith(".tmp") })
@@ -282,7 +282,7 @@ class CustomFontEpubPreparerTest {
         assertTrue(prepared.isFile)
         ZipFile(prepared).use { zip ->
             assertTrue(zip.getEntry(FONT_PATH) != null)
-            assertTrue(zip.readText("OEBPS/content.opf").contains("tomeward-custom-font"))
+            assertTrue(zip.readText("OEBPS/content.opf").contains("bookorbit-custom-font"))
         }
     }
 
@@ -586,10 +586,10 @@ class CustomFontEpubPreparerTest {
 
     private companion object {
         const val MIMETYPE = "application/epub+zip"
-        const val FONT_PATH = "tomeward-fonts/test-font.ttf"
-        const val MARKER_PATH = "META-INF/tomeward-custom-font.complete"
+        const val FONT_PATH = "bookorbit-fonts/test-font.ttf"
+        const val MARKER_PATH = "META-INF/bookorbit-custom-font.complete"
         val FONT_BYTES = byteArrayOf(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-        val FONT_RECORD = CustomFontRecord("test-font.ttf", "Test font", "tomeward-custom-test")
+        val FONT_RECORD = CustomFontRecord("test-font.ttf", "Test font", "bookorbit-custom-test")
         val TEST_LIMITS = CustomFontEpubLimits(
             maxEntries = 16,
             maxEntryBytes = 1_024,

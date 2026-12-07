@@ -34,7 +34,7 @@
     <string name="epub_listen_keep_listening">Продолжить прослушивание</string>
     <!-- EPUB reader: text-to-speech -->
     <string name="tts_privacy_title">Конфиденциальность синтеза речи</string>
-    <string name="tts_privacy_message">tomeward использует движок синтеза речи Android, выбранный на этом устройстве. Для некоторых голосов используются сетевые сервисы, которым может передаваться озвучиваемый текст книги.</string>
+    <string name="tts_privacy_message">Lagrange использует движок синтеза речи Android, выбранный на этом устройстве. Для некоторых голосов используются сетевые сервисы, которым может передаваться озвучиваемый текст книги.</string>
     <string name="tts_unavailable_for_epub">Синтез речи недоступен для этого EPUB.</string>
     <string name="tts_no_readable_position">Не удалось найти в этом EPUB место, с которого можно начать озвучку.</string>
     <string name="tts_voice_data_missing_title">Нет данных для выбранного голоса</string>
@@ -42,7 +42,7 @@
     <string name="tts_install_voice">Установить голос</string>
     <string name="tts_voice_failed_title">Ошибка голоса синтеза речи</string>
     <string name="tts_voice_compatibility_title">Предупреждение о голосовой совместимости</string>
-    <string name="tts_voice_compatibility_message">Этот TTS движок сообщает, что голосовая информация tomeward не может интерпретировать. Продолжить с выбранным движком и голосом? Он может работать не так, как ожидалось.</string>
+    <string name="tts_voice_compatibility_message">Этот TTS движок сообщает, что голосовая информация Lagrange не может интерпретировать. Продолжить с выбранным движком и голосом? Он может работать не так, как ожидалось.</string>
     <string name="tts_voice_failed_default_message">Выбранный голос не смог озвучить этот текст. Выбран стандартный голос Android, озвучка приостановлена.</string>
     <string name="tts_voice_failed_network_alternative">Не удалось связаться с сетевым сервисом этого голоса. Выберите другой голос.</string>
     <string name="tts_voice_failed_alternative">Выбранный голос не смог озвучить этот текст. Выберите другой голос.</string>

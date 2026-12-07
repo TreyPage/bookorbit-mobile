@@ -1,8 +1,8 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
-import com.treypage.tomeward.provider.kavita.mergeKavitaCachedBooks
-import com.treypage.tomeward.provider.kavita.kavitaHomeFallback
-import com.treypage.tomeward.provider.kavita.kavitaCachedBookDetail
+import com.vangeaux.lagrange.provider.kavita.mergeKavitaCachedBooks
+import com.vangeaux.lagrange.provider.kavita.kavitaHomeFallback
+import com.vangeaux.lagrange.provider.kavita.kavitaCachedBookDetail
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test

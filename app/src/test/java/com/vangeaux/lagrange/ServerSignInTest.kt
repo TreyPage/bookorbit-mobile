@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,8 +10,8 @@ class ServerSignInTest {
     @Test
     fun `buildServerLoginUrl preserves a server path prefix and removes trailing slash`() {
         assertEquals(
-            "https://books.example.test/tomeward/login",
-            buildServerLoginUrl("https://books.example.test/tomeward/")
+            "https://books.example.test/bookorbit/login",
+            buildServerLoginUrl("https://books.example.test/bookorbit/")
         )
     }
 
@@ -25,8 +25,8 @@ class ServerSignInTest {
     fun `isSameOrigin accepts paths queries fragments and trailing slash differences`() {
         assertTrue(
             isSameOrigin(
-                "https://books.example.test/tomeward/oauth2-callback?code=abc#done",
-                "https://books.example.test/tomeward/"
+                "https://books.example.test/bookorbit/oauth2-callback?code=abc#done",
+                "https://books.example.test/bookorbit/"
             )
         )
     }

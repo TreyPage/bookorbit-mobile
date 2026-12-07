@@ -98,7 +98,7 @@
     <string name="language_english">Русский</string>
     <string name="language_chinese">Китайский (упрощённый)</string>
     <!-- Content descriptions -->
-    <string name="cd_tomeward_logo">TomeWard Mobile logo</string>
+    <string name="cd_lagrange_logo">TomeWard Mobile logo</string>
     <string name="cd_open_library_selector">Открыть селектор библиотеки</string>
     <string name="settings_category_playback">Воспроизведение</string>
     <string name="settings_category_playback_summary">Автонастройка скорости отслеживания, масштабирования прогресса и Android</string>

@@ -40,6 +40,6 @@ A `401` or `403` response from the library probe is treated as a reachable Komga
 - Komga downloads are recorded in the shared `DownloadStore`, so completed files appear in Local books and remain marked as downloaded when book detail is reopened.
 - Offline metadata-cache controls are explicitly unavailable for Komga. Local catalog snapshots and completed downloads remain distinct shared fallback/local-book behavior, and the UI does not render the unsupported offline-cache lifecycle controls.
 - `KomgaRepository`: compatibility adapter implementing the current coordinator data-source seam and delegating supported behavior to the modules. Provider catches rethrow coroutine cancellation instead of converting it into a fallback result.
-- `ProviderRepositoryResolver`: selects the adapter from the explicit server-type tag stored with the configured profile; it does not infer TomeWard by falling back from a failed Komga probe.
+- `ProviderRepositoryResolver`: selects the adapter from the explicit server-type tag stored with the configured profile; it does not infer BookOrbit by falling back from a failed Komga probe.
 
 The reader can open downloaded Komga files from app-private storage, and the provider exposes book progress/status synchronization through the endpoints above. Annotations, achievements, statistics, Smart Scopes, authors, reading sessions, and audiobook-specific behavior remain unavailable unless the provider module contract changes. Automated tests in this repository do not replace live authenticated Komga-server or Android-device validation.

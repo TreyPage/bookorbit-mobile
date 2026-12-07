@@ -1,9 +1,9 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
-import com.treypage.tomeward.provider.komga.komgaDownloadProgress
-import com.treypage.tomeward.provider.komga.komgaBookProjection
-import com.treypage.tomeward.provider.komga.komgaReadListIdFromCollectionId
-import com.treypage.tomeward.provider.komga.readListCollectionId
+import com.vangeaux.lagrange.provider.komga.komgaDownloadProgress
+import com.vangeaux.lagrange.provider.komga.komgaBookProjection
+import com.vangeaux.lagrange.provider.komga.komgaReadListIdFromCollectionId
+import com.vangeaux.lagrange.provider.komga.readListCollectionId
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

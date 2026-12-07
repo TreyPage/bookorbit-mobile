@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents

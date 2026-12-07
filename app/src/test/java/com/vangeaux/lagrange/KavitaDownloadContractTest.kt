@@ -1,7 +1,7 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
-import com.treypage.tomeward.provider.kavita.kavitaDownloadEndpoint
-import com.treypage.tomeward.provider.kavita.kavitaDownloadFilesForBook
+import com.vangeaux.lagrange.provider.kavita.kavitaDownloadEndpoint
+import com.vangeaux.lagrange.provider.kavita.kavitaDownloadFilesForBook
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test

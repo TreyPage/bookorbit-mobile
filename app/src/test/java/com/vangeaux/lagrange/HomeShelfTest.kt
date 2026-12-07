@@ -1,24 +1,24 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
-import com.treypage.tomeward.provider.komga.komgaReadState
-import com.treypage.tomeward.provider.komga.komgaReadActivityMillis
-import com.treypage.tomeward.provider.komga.komgaReaderProgressBook
-import com.treypage.tomeward.provider.komga.komgaReaderPageIndex
-import com.treypage.tomeward.provider.komga.komgaProgressionLocatorJson
-import com.treypage.tomeward.provider.komga.komgaProgressEndpoint
-import com.treypage.tomeward.provider.komga.komgaDownloadedEpubFile
-import com.treypage.tomeward.provider.komga.komgaLocalReaderBook
-import com.treypage.tomeward.provider.komga.komgaOfflineBrowserState
-import com.treypage.tomeward.provider.komga.komgaMergeDownloadedBooks
-import com.treypage.tomeward.provider.komga.komgaCachedSeriesCatalogFromBooks
-import com.treypage.tomeward.provider.komga.komgaCachedSeriesDetailFromBooks
-import com.treypage.tomeward.provider.komga.komgaBookProjection
-import com.treypage.tomeward.provider.komga.komgaBookSearchPayload
-import com.treypage.tomeward.provider.komga.komgaBookSearchPath
-import com.treypage.tomeward.provider.komga.komgaSeriesSearchPayload
-import com.treypage.tomeward.provider.komga.komgaSeriesSearchPath
-import com.treypage.tomeward.provider.komga.komgaHttpClientFollowsRedirects
-import com.treypage.tomeward.provider.komga.komgaHomeSeriesPath
+import com.vangeaux.lagrange.provider.komga.komgaReadState
+import com.vangeaux.lagrange.provider.komga.komgaReadActivityMillis
+import com.vangeaux.lagrange.provider.komga.komgaReaderProgressBook
+import com.vangeaux.lagrange.provider.komga.komgaReaderPageIndex
+import com.vangeaux.lagrange.provider.komga.komgaProgressionLocatorJson
+import com.vangeaux.lagrange.provider.komga.komgaProgressEndpoint
+import com.vangeaux.lagrange.provider.komga.komgaDownloadedEpubFile
+import com.vangeaux.lagrange.provider.komga.komgaLocalReaderBook
+import com.vangeaux.lagrange.provider.komga.komgaOfflineBrowserState
+import com.vangeaux.lagrange.provider.komga.komgaMergeDownloadedBooks
+import com.vangeaux.lagrange.provider.komga.komgaCachedSeriesCatalogFromBooks
+import com.vangeaux.lagrange.provider.komga.komgaCachedSeriesDetailFromBooks
+import com.vangeaux.lagrange.provider.komga.komgaBookProjection
+import com.vangeaux.lagrange.provider.komga.komgaBookSearchPayload
+import com.vangeaux.lagrange.provider.komga.komgaBookSearchPath
+import com.vangeaux.lagrange.provider.komga.komgaSeriesSearchPayload
+import com.vangeaux.lagrange.provider.komga.komgaSeriesSearchPath
+import com.vangeaux.lagrange.provider.komga.komgaHttpClientFollowsRedirects
+import com.vangeaux.lagrange.provider.komga.komgaHomeSeriesPath
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -267,7 +267,7 @@ class HomeShelfTest {
     }
 
     @Test
-    fun `TomeWard recently added series uses import sequence instead of configurable file date`() {
+    fun `BookOrbit recently added series uses import sequence instead of configurable file date`() {
         val earlyImportedSeries = listOf(
             seriesBook("100", 1.0, addedAt = 5_000L),
             seriesBook("200", 2.0, addedAt = 6_000L)
@@ -286,7 +286,7 @@ class HomeShelfTest {
             homeSeriesSummaries(
                 books = books,
                 useUpdatedAt = false,
-                preferTomeWardImportSequence = true
+                preferBookOrbitImportSequence = true
             ).map { it.id }
         )
         assertEquals(
@@ -295,13 +295,13 @@ class HomeShelfTest {
                 series = serverSeries,
                 books = books,
                 limit = Int.MAX_VALUE,
-                preferTomeWardImportSequence = true
+                preferBookOrbitImportSequence = true
             ).map { it.id }
         )
     }
 
     @Test
-    fun `later TomeWard volume does not promote an old series`() {
+    fun `later BookOrbit volume does not promote an old series`() {
         val oldSeries = listOf(
             seriesBook("100", 1.0, addedAt = 100L),
             seriesBook("1200", 2.0, addedAt = 3_000L)
@@ -315,7 +315,7 @@ class HomeShelfTest {
             homeSeriesSummaries(
                 books = oldSeries + newSeries,
                 useUpdatedAt = false,
-                preferTomeWardImportSequence = true
+                preferBookOrbitImportSequence = true
             ).map { it.id }
         )
     }
@@ -338,7 +338,7 @@ class HomeShelfTest {
                 series = serverSeries,
                 books = listOf(selectedLibraryBook),
                 limit = Int.MAX_VALUE,
-                preferTomeWardImportSequence = true
+                preferBookOrbitImportSequence = true
             ).map { it.id }
         )
     }
@@ -361,7 +361,7 @@ class HomeShelfTest {
             homeSeriesSummaries(
                 books = listOf(older, newer),
                 useUpdatedAt = false,
-                preferTomeWardImportSequence = true
+                preferBookOrbitImportSequence = true
             ).map { it.id }
         )
         assertEquals(
@@ -369,7 +369,7 @@ class HomeShelfTest {
             homeSeriesSummaries(
                 books = listOf(older, newer),
                 useUpdatedAt = true,
-                preferTomeWardImportSequence = true
+                preferBookOrbitImportSequence = true
             ).map { it.id }
         )
     }

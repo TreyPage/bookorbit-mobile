@@ -18,7 +18,7 @@
     <string name="settings_opening_screen">Экран при запуске</string>
     <string name="settings_opening_screen_summary">Откроется при следующем запуске приложения</string>
     <string name="settings_show_on_deck">Показывать полку «На очереди»</string>
-    <string name="settings_show_on_deck_summary">Применяется на устройстве, так как синхронизация полок с TomeWard отключена</string>
+    <string name="settings_show_on_deck_summary">Применяется на устройстве, так как синхронизация полок с BookOrbit отключена</string>
     <string name="settings_reduce_motion">Уменьшить анимацию</string>
     <string name="settings_reduce_motion_summary">Переходить к нужному месту в каталоге без анимации прокрутки</string>
     <string name="settings_library_card_size">Размер карточек в библиотеке</string>
@@ -152,7 +152,7 @@
     <string name="settings_reader_group_collapse">Свернуть «%1$s»</string>
     <string name="settings_reading_direction">Направление чтения</string>
     <string name="settings_prefer_server_progress">Предпочитать прогресс с сервера при открытии</string>
-    <string name="settings_prefer_server_progress_summary">При повторном открытии используется более свежий прогресс с сервера. Если TomeWard не передаёт точную позицию в EPUB, она может отличаться.</string>
+    <string name="settings_prefer_server_progress_summary">При повторном открытии используется более свежий прогресс с сервера. Если BookOrbit не передаёт точную позицию в EPUB, она может отличаться.</string>
     <string name="settings_typography">Оформление текста</string>
     <string name="settings_text_size">Размер шрифта: %1$s</string>
     <string name="settings_page_margins">Поля страницы</string>
@@ -238,9 +238,9 @@
     <string name="settings_about_update_available">Доступно обновление.</string>
     <string name="settings_about_update_error">Не удалось проверить обновления.</string>
     <string name="settings_about_acknowledgements">Благодарности</string>
-    <string name="settings_about_acknowledgements_libraries">Приложение использует TomeWard, Readium, AndroidX, Jetpack Compose, Kotlin, Media3, OkHttp, Room и другие библиотеки с открытым исходным кодом. Для каждой действуют её лицензия и уведомления.</string>
+    <string name="settings_about_acknowledgements_libraries">Приложение использует BookOrbit, Readium, AndroidX, Jetpack Compose, Kotlin, Media3, OkHttp, Room и другие библиотеки с открытым исходным кодом. Для каждой действуют её лицензия и уведомления.</string>
     <string name="settings_about_project_links">Ссылки проекта</string>
-    <string name="settings_about_link_tomeward">TomeWard на GitHub</string>
+    <string name="settings_about_link_bookorbit">BookOrbit на GitHub</string>
     <string name="settings_about_link_readium">Фонд Readium</string>
     <string name="settings_about_link_license">Лицензия GPLv3</string>
     <string name="settings_about_link_notices">Уведомления о сторонних компонентах</string>

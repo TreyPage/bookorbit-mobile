@@ -1,10 +1,10 @@
 # Translation Guide
 
-tomeward Reader uses [Crowdin](https://crowdin.com/project/tomeward-reader) for translation work. English Android resources remain the source of truth in Git, and approved translations return through generated pull requests.
+Lagrange Reader uses [Crowdin](https://crowdin.com/project/lagrange-reader) for translation work. English Android resources remain the source of truth in Git, and approved translations return through generated pull requests.
 
 ## For translators
 
-1. Work in the tomeward Reader Crowdin project instead of editing Android XML files directly.
+1. Work in the Lagrange Reader Crowdin project instead of editing Android XML files directly.
 2. Translate the English source strings in Crowdin.
 3. Preserve every resource key exactly. Do not rename `name="..."` values.
 4. Preserve placeholders exactly, including argument numbers such as `%1$s`, `%1$d`, and `%2$d`.

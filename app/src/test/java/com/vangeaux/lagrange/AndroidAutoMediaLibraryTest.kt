@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import androidx.media3.common.MediaMetadata
 import org.junit.Assert.assertEquals
@@ -439,7 +439,7 @@ class AndroidAutoMediaLibraryTest {
             }
         } as androidx.media3.common.Player
 
-        val wrapper = tomewardLibrarySessionPlayer(
+        val wrapper = LagrangeLibrarySessionPlayer(
             delegate = stubPlayer,
             isAutoConnectedProvider = { autoConnected }
         )
@@ -588,7 +588,7 @@ class AndroidAutoMediaLibraryTest {
             }
         } as androidx.media3.common.Player
 
-        val wrapper = tomewardLibrarySessionPlayer(
+        val wrapper = LagrangeLibrarySessionPlayer(
             delegate = stubPlayer,
             scaleBySpeedProvider = { scaleEnabled },
             isAutoConnectedProvider = { true }
@@ -669,7 +669,7 @@ class AndroidAutoMediaLibraryTest {
             }
         } as androidx.media3.common.Player
 
-        val wrapper = tomewardLibrarySessionPlayer(
+        val wrapper = LagrangeLibrarySessionPlayer(
             delegate = stubPlayer,
             isAutoConnectedProvider = { true },
             vehicleSkipChaptersProvider = { jumpChapters }

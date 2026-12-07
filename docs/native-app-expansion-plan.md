@@ -1,6 +1,6 @@
 # Native App Expansion and Plex/Audiobookshelf UI Plan
 
-> Superseded historical planning document. Do not use this file as the current implementation plan. Current UI decisions are in [`ui-ux.md`](ui-ux.md), current authentication planning is in [`providers/tomeward/oidc-authentication.md`](providers/tomeward/oidc-authentication.md), and current priorities are in [`roadmap.md`](roadmap.md).
+> Superseded historical planning document. Do not use this file as the current implementation plan. Current UI decisions are in [`ui-ux.md`](ui-ux.md), current authentication planning is in [`providers/bookorbit/oidc-authentication.md`](providers/bookorbit/oidc-authentication.md), and current priorities are in [`roadmap.md`](roadmap.md).
 
 
 > Historical planning document: the implemented current shell supersedes this plan's drawer-based navigation and placeholder Options destination.
@@ -23,7 +23,7 @@ Preserve existing offline reading, downloads, progress synchronization, session 
 ## 1. Native login and authentication
 
 - Replace the login WebView with a Compose screen containing username and password fields, password visibility control, Sign in button, loading state, inline error surface, server hostname, and Change server action.
-- Add `login(username, password)` to `TomeWardDataSource` and implement `POST /api/v1/auth/login` with a JSON body. Continue using the existing cookie jar so response cookies remain available to every API and media request.
+- Add `login(username, password)` to `BookOrbitDataSource` and implement `POST /api/v1/auth/login` with a JSON body. Continue using the existing cookie jar so response cookies remain available to every API and media request.
 - After login succeeds, verify `/api/v1/auth/me` before resuming the pending browser, library, reader, or download destination.
 - Add `AppCoordinator.submitLogin`; prevent duplicate submissions and distinguish invalid credentials, rate limiting, network, TLS, and server failures.
 - Keep credentials in local Compose state only. Never store or log the password. Enable Android autofill and IME submission.

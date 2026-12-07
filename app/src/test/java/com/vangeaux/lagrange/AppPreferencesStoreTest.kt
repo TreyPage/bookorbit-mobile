@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration

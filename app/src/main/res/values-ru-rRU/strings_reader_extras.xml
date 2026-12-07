@@ -40,6 +40,6 @@
     <string name="extras_page_number">Страница %1$d</string>
     <string name="extras_close_image_viewer">Закрыть изображение</string>
     <string name="extras_download_page">Скачать страницу</string>
-    <string name="extras_export_saved">Изображение сохранено в Downloads/tomeward Reader</string>
+    <string name="extras_export_saved">Изображение сохранено в Downloads/Lagrange Reader</string>
     <string name="extras_export_failed">Не удалось сохранить изображение</string>
 </resources>

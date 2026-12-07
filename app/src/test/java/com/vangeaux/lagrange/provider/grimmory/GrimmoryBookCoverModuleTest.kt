@@ -1,7 +1,7 @@
-package com.treypage.tomeward.provider.grimmory
+package com.vangeaux.lagrange.provider.grimmory
 
-import com.treypage.tomeward.BookSummary
-import com.treypage.tomeward.MediaKind
+import com.vangeaux.lagrange.BookSummary
+import com.vangeaux.lagrange.MediaKind
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

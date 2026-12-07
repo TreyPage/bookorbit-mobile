@@ -1,9 +1,9 @@
-package com.treypage.tomeward.provider.komga
+package com.vangeaux.lagrange.provider.komga
 
-import com.treypage.tomeward.BookSummary
-import com.treypage.tomeward.ServerCheckResult
-import com.treypage.tomeward.SessionState
-import com.treypage.tomeward.UserFacingException
+import com.vangeaux.lagrange.BookSummary
+import com.vangeaux.lagrange.ServerCheckResult
+import com.vangeaux.lagrange.SessionState
+import com.vangeaux.lagrange.UserFacingException
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse

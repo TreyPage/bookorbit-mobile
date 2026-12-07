@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -9,10 +9,10 @@ import org.junit.Test
 import java.net.URI
 import java.net.URLDecoder
 
-class TomeWardOidcTest {
+class BookOrbitOidcTest {
     @Test
     fun `provider parsing keeps enabled labeled providers and defaults scopes`() {
-        val providers = TomeWardOidc.parseProviders(
+        val providers = BookOrbitOidc.parseProviders(
             """[
                 {"slug":"google","enabled":true,"displayName":"Google","clientId":"client-1"},
                 {"slug":"disabled","enabled":false,"name":"Disabled","clientId":"client-2"},
@@ -30,13 +30,13 @@ class TomeWardOidcTest {
     fun `scope normalization adds offline access once`() {
         assertEquals(
             "openid profile offline_access",
-            TomeWardOidc.normalizeScopes("openid  profile offline_access")
+            BookOrbitOidc.normalizeScopes("openid  profile offline_access")
         )
     }
 
     @Test
     fun `transaction creates exact callback and pkce authorization parameters`() {
-        val provider = TomeWardOidcProvider(
+        val provider = BookOrbitOidcProvider(
             slug = "google",
             enabled = true,
             label = "Google",
@@ -44,16 +44,16 @@ class TomeWardOidcTest {
             scopes = "openid profile",
             authorizationEndpoint = "https://idp.example.test/authorize"
         )
-        val transaction = TomeWardOidc.buildTransaction(
+        val transaction = BookOrbitOidc.buildTransaction(
             provider = provider,
-            serverUrl = "https://books.example.test/tomeward/",
-            state = TomeWardOidcState("server-state", null),
+            serverUrl = "https://books.example.test/bookorbit/",
+            state = BookOrbitOidcState("server-state", null),
             nowMillis = 123L
         )
 
         assertNotNull(transaction)
         transaction!!
-        assertEquals("https://books.example.test/tomeward/oauth2-callback", transaction.redirectUri)
+        assertEquals("https://books.example.test/bookorbit/oauth2-callback", transaction.redirectUri)
         assertEquals(123L, transaction.createdAtMillis)
         val uri = URI(transaction.authorizationUrl)
         val query = uri.rawQuery.split('&').associate {
@@ -66,16 +66,16 @@ class TomeWardOidcTest {
         assertEquals(transaction.state, query["state"])
         assertEquals(transaction.nonce, query["nonce"])
         assertEquals("S256", query["code_challenge_method"])
-        assertEquals(TomeWardOidc.pkceChallenge(transaction.codeVerifier), query["code_challenge"])
+        assertEquals(BookOrbitOidc.pkceChallenge(transaction.codeVerifier), query["code_challenge"])
         assertTrue(query["scope"].orEmpty().contains("offline_access"))
     }
 
     @Test
     fun `transaction values are fresh`() {
-        val provider = TomeWardOidcProvider("google", true, "Google", "client", "openid", null)
-        val state = TomeWardOidcState("state", "https://idp.example.test/authorize")
-        val first = TomeWardOidc.buildTransaction(provider, "https://books.example.test", state)!!
-        val second = TomeWardOidc.buildTransaction(provider, "https://books.example.test", state)!!
+        val provider = BookOrbitOidcProvider("google", true, "Google", "client", "openid", null)
+        val state = BookOrbitOidcState("state", "https://idp.example.test/authorize")
+        val first = BookOrbitOidc.buildTransaction(provider, "https://books.example.test", state)!!
+        val second = BookOrbitOidc.buildTransaction(provider, "https://books.example.test", state)!!
 
         assertNotEquals(first.nonce, second.nonce)
         assertNotEquals(first.codeVerifier, second.codeVerifier)
@@ -83,9 +83,9 @@ class TomeWardOidcTest {
 
     @Test
     fun `callback parser accepts exact callback and validates state`() {
-        val callback = TomeWardOidc.parseAndValidateCallback(
-            "https://books.example.test/tomeward/oauth2-callback?code=abc%20123&state=expected",
-            "https://books.example.test/tomeward/oauth2-callback",
+        val callback = BookOrbitOidc.parseAndValidateCallback(
+            "https://books.example.test/bookorbit/oauth2-callback?code=abc%20123&state=expected",
+            "https://books.example.test/bookorbit/oauth2-callback",
             "expected"
         )
 
@@ -95,31 +95,31 @@ class TomeWardOidcTest {
 
     @Test
     fun `callback parser rejects lookalike origin path port and state`() {
-        val expected = "https://books.example.test/tomeward/oauth2-callback"
+        val expected = "https://books.example.test/bookorbit/oauth2-callback"
         assertTrue(
-            TomeWardOidc.parseAndValidateCallback(
-                "https://books.example.test.evil/tomeward/oauth2-callback?code=x&state=expected",
+            BookOrbitOidc.parseAndValidateCallback(
+                "https://books.example.test.evil/bookorbit/oauth2-callback?code=x&state=expected",
                 expected,
                 "expected"
             ).isFailure
         )
         assertTrue(
-            TomeWardOidc.parseAndValidateCallback(
-                "https://books.example.test/tomeward/oauth2-callback/extra?code=x&state=expected",
+            BookOrbitOidc.parseAndValidateCallback(
+                "https://books.example.test/bookorbit/oauth2-callback/extra?code=x&state=expected",
                 expected,
                 "expected"
             ).isFailure
         )
         assertTrue(
-            TomeWardOidc.parseAndValidateCallback(
-                "https://books.example.test:8443/tomeward/oauth2-callback?code=x&state=expected",
+            BookOrbitOidc.parseAndValidateCallback(
+                "https://books.example.test:8443/bookorbit/oauth2-callback?code=x&state=expected",
                 expected,
                 "expected"
             ).isFailure
         )
         assertTrue(
-            TomeWardOidc.parseAndValidateCallback(
-                "https://books.example.test/tomeward/oauth2-callback?code=x&state=wrong",
+            BookOrbitOidc.parseAndValidateCallback(
+                "https://books.example.test/bookorbit/oauth2-callback?code=x&state=wrong",
                 expected,
                 "expected"
             ).isFailure
@@ -130,14 +130,14 @@ class TomeWardOidcTest {
     fun `callback parser rejects provider errors and missing code`() {
         val expected = "https://books.example.test/oauth2-callback"
         assertTrue(
-            TomeWardOidc.parseAndValidateCallback(
+            BookOrbitOidc.parseAndValidateCallback(
                 "$expected?error=access_denied&state=expected",
                 expected,
                 "expected"
             ).isFailure
         )
         assertTrue(
-            TomeWardOidc.parseAndValidateCallback(
+            BookOrbitOidc.parseAndValidateCallback(
                 "$expected?state=expected",
                 expected,
                 "expected"

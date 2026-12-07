@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import java.nio.file.Files
 import kotlinx.coroutines.runBlocking
@@ -101,9 +101,9 @@ class ReadingActivityStoreTest {
         val directory = Files.createTempDirectory("reading-activity-scopes").toFile()
         val store = ReadingActivityStore(directory)
         val key = ReadingActivityKey("library-1", "book-1")
-        val firstScope = epubReaderPersistenceScopePrefix("profile-a", "tomeward", "account-a", "https://a.example")
-        val secondScope = epubReaderPersistenceScopePrefix("profile-b", "tomeward", "account-b", "https://b.example")
-        val otherAccount = epubReaderPersistenceScopePrefix("profile-a", "tomeward", "account-b", "https://a.example")
+        val firstScope = epubReaderPersistenceScopePrefix("profile-a", "bookorbit", "account-a", "https://a.example")
+        val secondScope = epubReaderPersistenceScopePrefix("profile-b", "bookorbit", "account-b", "https://b.example")
+        val otherAccount = epubReaderPersistenceScopePrefix("profile-a", "bookorbit", "account-b", "https://a.example")
         try {
             store.record("https://a.example", key, 100L)
             store.record(firstScope, key, 120L)
@@ -131,8 +131,8 @@ class ReadingActivityStoreTest {
         val directory = Files.createTempDirectory("reading-activity-switch").toFile()
         val store = ReadingActivityStore(directory)
         val firstServer = "https://first.example"
-        val firstScope = epubReaderPersistenceScopePrefix("profile-a", "tomeward", "account-a", firstServer)
-        val secondScope = epubReaderPersistenceScopePrefix("profile-b", "tomeward", "account-b", "https://second.example")
+        val firstScope = epubReaderPersistenceScopePrefix("profile-a", "bookorbit", "account-a", firstServer)
+        val secondScope = epubReaderPersistenceScopePrefix("profile-b", "bookorbit", "account-b", "https://second.example")
         val first = ReadingActivityKey("library", "first")
         val second = ReadingActivityKey("library", "second")
         val books = listOf(

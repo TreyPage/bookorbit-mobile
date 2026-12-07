@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,7 +15,7 @@ class EpubRendererRecoveryTest {
 
     @Test
     fun `renderer probe requires a live laid out Readium document`() {
-        val healthy = """"{\"marker\":\"tomeward-epub-renderer-v1\",\"readyState\":\"complete\",\"hasBody\":true,\"hasReadium\":true,\"viewportWidth\":1072,\"viewportHeight\":1360,\"contentWidth\":1032,\"contentHeight\":1360}""""
+        val healthy = """"{\"marker\":\"lagrange-epub-renderer-v1\",\"readyState\":\"complete\",\"hasBody\":true,\"hasReadium\":true,\"viewportWidth\":1072,\"viewportHeight\":1360,\"contentWidth\":1032,\"contentHeight\":1360}""""
         assertTrue(isHealthyEpubRendererProbeResult(healthy))
 
         assertFalse(isHealthyEpubRendererProbeResult(null))
@@ -23,7 +23,7 @@ class EpubRendererRecoveryTest {
         assertFalse(isHealthyEpubRendererProbeResult("\"\""))
         assertFalse(
             isHealthyEpubRendererProbeResult(
-                """"{\"marker\":\"tomeward-epub-renderer-v1\",\"readyState\":\"complete\",\"hasBody\":true,\"hasReadium\":true,\"viewportWidth\":0,\"viewportHeight\":1360,\"contentWidth\":1032,\"contentHeight\":1360}""""
+                """"{\"marker\":\"lagrange-epub-renderer-v1\",\"readyState\":\"complete\",\"hasBody\":true,\"hasReadium\":true,\"viewportWidth\":0,\"viewportHeight\":1360,\"contentWidth\":1032,\"contentHeight\":1360}""""
             )
         )
     }
@@ -37,7 +37,7 @@ class EpubRendererRecoveryTest {
         )
         assertFalse(
             isHealthyEpubRendererProbeResult(
-                """"{\"marker\":\"tomeward-epub-renderer-v1\",\"readyState\":\"loading\",\"hasBody\":true,\"hasReadium\":true,\"viewportWidth\":1,\"viewportHeight\":1,\"contentWidth\":1,\"contentHeight\":1}""""
+                """"{\"marker\":\"lagrange-epub-renderer-v1\",\"readyState\":\"loading\",\"hasBody\":true,\"hasReadium\":true,\"viewportWidth\":1,\"viewportHeight\":1,\"contentWidth\":1,\"contentHeight\":1}""""
             )
         )
         assertFalse(isHealthyEpubRendererProbeResult("\"not-json\""))

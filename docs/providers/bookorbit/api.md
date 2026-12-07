@@ -1,6 +1,6 @@
-# TomeWard API Contract
+# BookOrbit API Contract
 
-This document records the TomeWard API contract currently used by the Android client.
+This document records the BookOrbit API contract currently used by the Android client.
 
 ## Android packaging contract
 
@@ -47,7 +47,7 @@ GET /api/v1/auth/me
 Used to confirm authenticated session state after login.
 The app also uses this endpoint during bootstrap and login polling instead of inferring auth state from library loading.
 
-The Android login screen retains native username/password credentials, uses the generic server WebView fallback, and supports explicit TomeWard OIDC provider discovery and callback exchange through a WebView. Native custom-scheme callback handling and AppAuth are not implemented. The authentication contracts are recorded in [OIDC / SSO Authentication](./oidc-authentication.md).
+The Android login screen retains native username/password credentials, uses the generic server WebView fallback, and supports explicit BookOrbit OIDC provider discovery and callback exchange through a WebView. Native custom-scheme callback handling and AppAuth are not implemented. The authentication contracts are recorded in [OIDC / SSO Authentication](./oidc-authentication.md).
 
 ### OIDC / SSO discovery and callback
 
@@ -59,15 +59,15 @@ POST /api/v1/auth/oidc/{slug}/state
 POST /api/v1/auth/oidc/callback
 ```
 
-The callback request contains `code`, `codeVerifier`, `redirectUri`, `nonce`, and `state`. A successful login returns the normal TomeWard access-token/user response and sets the normal access and refresh cookies, so the client can reuse its existing authenticated-request, refresh, `/auth/me`, and pending-destination recovery paths.
+The callback request contains `code`, `codeVerifier`, `redirectUri`, `nonce`, and `state`. A successful login returns the normal BookOrbit access-token/user response and sets the normal access and refresh cookies, so the client can reuse its existing authenticated-request, refresh, `/auth/me`, and pending-destination recovery paths.
 
 The explicit client requests `offline_access`, generates PKCE S256 and nonce values, validates the exact server HTTPS callback `${APP_URL}/oauth2-callback` and server-issued state, then posts the callback fields above. Native AppAuth is separate and requires the deployed server's exact native redirect configuration and provider registration.
 
 ### App Attest compatibility
 
-TomeWard [v3.8.0](https://github.com/tomeward/tomeward/releases/tag/v3.8.0) (released 2026-11-11) applies App Attest to selected first-party mobile routes. Commit [`2ddae7c`](https://github.com/tomeward/tomeward/commit/2ddae7c385c3e1a819f5a54db0d938c713c66f3d) removes the App Attest guard from `GET`, `POST`, and `DELETE /api/v1/books/files/{fileId}/progress`, while retaining normal authenticated-user access. The release adds Android Key Attestation for routes that remain guarded ([`5e4b4b6`](https://github.com/tomeward/tomeward/commit/5e4b4b6d0abbc40e0c194a37706eb1a2d0b74f0e)); see the [release's guarded-route inventory](https://github.com/tomeward/tomeward/blob/v3.8.0/server/test/app-attest-enforcement.e2e-spec.ts#L19-L79) and [Android attestation policy](https://github.com/tomeward/tomeward/blob/v3.8.0/server/src/modules/app-attest/app-attest.policy.ts).
+BookOrbit [v3.8.0](https://github.com/bookorbit/bookorbit/releases/tag/v3.8.0) (released 2026-11-11) applies App Attest to selected first-party mobile routes. Commit [`2ddae7c`](https://github.com/bookorbit/bookorbit/commit/2ddae7c385c3e1a819f5a54db0d938c713c66f3d) removes the App Attest guard from `GET`, `POST`, and `DELETE /api/v1/books/files/{fileId}/progress`, while retaining normal authenticated-user access. The release adds Android Key Attestation for routes that remain guarded ([`5e4b4b6`](https://github.com/bookorbit/bookorbit/commit/5e4b4b6d0abbc40e0c194a37706eb1a2d0b74f0e)); see the [release's guarded-route inventory](https://github.com/bookorbit/bookorbit/blob/v3.8.0/server/test/app-attest-enforcement.e2e-spec.ts#L19-L79) and [Android attestation policy](https://github.com/bookorbit/bookorbit/blob/v3.8.0/server/src/modules/app-attest/app-attest.policy.ts).
 
-tomeward does not implement App Attest or Android Key Attestation. TomeWard's current production Android attestation policy accepts the official `app.tomeward.reader` package and its listed signing-certificate digests, not tomeward's `com.treypage.tomeward` application ID. Comparing TomeWard v3.8.0's guarded-route inventory with tomeward's current TomeWard requests found no direct overlap: the per-file progress routes are exempt, and other tomeward-used routes are not in that guarded set. This is a source-based compatibility assessment, not a live-server test. Reassess if TomeWard changes its guarded routes or third-party attestation policy.
+Lagrange does not implement App Attest or Android Key Attestation. BookOrbit's current production Android attestation policy accepts the official `app.bookorbit.reader` package and its listed signing-certificate digests, not Lagrange's `com.vangeaux.lagrange` application ID. Comparing BookOrbit v3.8.0's guarded-route inventory with Lagrange's current BookOrbit requests found no direct overlap: the per-file progress routes are exempt, and other Lagrange-used routes are not in that guarded set. This is a source-based compatibility assessment, not a live-server test. Reassess if BookOrbit changes its guarded routes or third-party attestation policy.
 
 ## Libraries
 
@@ -107,7 +107,7 @@ Current client request body for the first page:
 
 Subsequent pages use the same body with an incremented `pagination.page` value. For a reported catalog of at least four pages, the client requests remaining pages in ordered batches with at most four concurrent calls, then validates the merged count and retries once if the catalog changed during traversal.
 
-When Library Browse filters are applied, the client adds TomeWard's standard filter group and sort fields while keeping the same pagination contract. For example:
+When Library Browse filters are applied, the client adds BookOrbit's standard filter group and sort fields while keeping the same pagination contract. For example:
 
 ```json
 {
@@ -127,7 +127,7 @@ When Library Browse filters are applied, the client adds TomeWard's standard fil
 }
 ```
 
-The Android filter sheet exposes title/author/series matching, unread/in-progress/finished progress, common formats, and the server sort fields most useful on a phone. TomeWard's current source defines book relation rules as the singular `genre` or `author` field with operator `includesAny` and an array value. The client now follows that exact shape; the previous genre-chip request incorrectly used `genres`, `contains`, and a scalar value. Tapping a book-detail genre bypasses the local summary-only filter and opens a fully paginated server-filtered Books list scoped to the selected library. Local books use the standard controls against cached `BookSummary` metadata instead of sending a request; tags remain informational because the documented contract has no verified tag filter and tag chips are non-clickable. A real-repository MockWebServer regression asserts the exact genre payload and result parsing; target-server compatibility and result scope remain pending device validation.
+The Android filter sheet exposes title/author/series matching, unread/in-progress/finished progress, common formats, and the server sort fields most useful on a phone. BookOrbit's current source defines book relation rules as the singular `genre` or `author` field with operator `includesAny` and an array value. The client now follows that exact shape; the previous genre-chip request incorrectly used `genres`, `contains`, and a scalar value. Tapping a book-detail genre bypasses the local summary-only filter and opens a fully paginated server-filtered Books list scoped to the selected library. Local books use the standard controls against cached `BookSummary` metadata instead of sending a request; tags remain informational because the documented contract has no verified tag filter and tag chips are non-clickable. A real-repository MockWebServer regression asserts the exact genre payload and result parsing; target-server compatibility and result scope remain pending device validation.
 
 Current response shape:
 
@@ -173,9 +173,9 @@ Important notes:
 
 #### Available-file grouping contract
 
-The selectable-file grouping contract uses the TomeWard grouping path plus media kind as the base identity. Exact audio format is part of the identity, separating MP3, M4A, M4B, FLAC, Opus, and other formats even when their server grouping path matches. EPUB and PDF units use normalized filename-stem identity where upstream does; the upstream release-plan evidence for this behavior is reflected by the release-stem normalization regression. Comics and unknown files remain scoped to their physical file. Mixed EPUB/PDF/comic/audio formats therefore cannot appear as one selectable group. If same-format files have identical server metadata, they remain one group because this API exposes no stable discriminator to separate them; that is the remaining ambiguity limitation.
+The selectable-file grouping contract uses the BookOrbit grouping path plus media kind as the base identity. Exact audio format is part of the identity, separating MP3, M4A, M4B, FLAC, Opus, and other formats even when their server grouping path matches. EPUB and PDF units use normalized filename-stem identity where upstream does; the upstream release-plan evidence for this behavior is reflected by the release-stem normalization regression. Comics and unknown files remain scoped to their physical file. Mixed EPUB/PDF/comic/audio formats therefore cannot appear as one selectable group. If same-format files have identical server metadata, they remain one group because this API exposes no stable discriminator to separate them; that is the remaining ambiguity limitation.
 
-For audiobook downloads, the Android client treats the detail `files[]` response as the complete authoritative set for the selected TomeWard book. It downloads every supported audio entry with a nonblank file ID, in the returned server order, using one per-file `/api/v1/books/files/{fileId}/download` operation. Supplement entries such as `metadata.json`, duplicate IDs, and files belonging to another book are excluded. The server-primary file identifies the default selection but does not limit the download to one file.
+For audiobook downloads, the Android client treats the detail `files[]` response as the complete authoritative set for the selected BookOrbit book. It downloads every supported audio entry with a nonblank file ID, in the returned server order, using one per-file `/api/v1/books/files/{fileId}/download` operation. Supplement entries such as `metadata.json`, duplicate IDs, and files belonging to another book are excluded. The server-primary file identifies the default selection but does not limit the download to one file.
 
 The picker includes supported EPUB/KEPUB, PDF, comic, and audio formats. Labels show format, filename, size, and `Primary`/`Alternate` role. If those visible fields are identical, a short suffix of the stable file ID is appended for differentiation. Unknown attachments such as JSON remain outside the selectable reader/media options. Existing `Other versions` navigation continues to refer only to separate same-series, same-index book records.
 
@@ -191,7 +191,7 @@ The Android client sends `q`, an empty `sort` list, and pagination capped at 100
 
 ### EPUB bookmarks
 
-Bookmarks are authenticated, online-only TomeWard records for an EPUB book/file. The Android client does not queue bookmark mutations or restore them from an offline cache; list, create, update, and delete operations require the active TomeWard session and a reachable server.
+Bookmarks are authenticated, online-only BookOrbit records for an EPUB book/file. The Android client does not queue bookmark mutations or restore them from an offline cache; list, create, update, and delete operations require the active BookOrbit session and a reachable server.
 
 List bookmarks for the selected reader file:
 
@@ -234,7 +234,7 @@ DELETE /api/v1/books/{bookId}/bookmarks/{bookmarkId}
 
 The client accepts a list response as an array or under `data`, `items`, `bookmarks`, or `results`. Each bookmark contains `id`, `bookId`, `cfi`, `title`, and optional `note`, `createdAt`, and `updatedAt` fields. Create requests require a complete EPUB CFI of 1–2,000 characters, a positive numeric `bookFileId`, and a nonblank title of at most 500 characters. Update titles use the same 500-character limit; notes may be cleared with JSON `null` and are limited to 4,000 characters. The server prevents duplicate live bookmarks at the same CFI; creating at an existing or previously deleted location may reuse or restore that record. Delete is a soft delete.
 
-Bookmarks are a separate EPUB-reader capability, not part of the annotation contract. TomeWard supplies server-backed CFI bookmarks; Kavita supplies a separate PToC text-bookmark contract with page/structural-selector mapping and no title/note editing. Komga reports EPUB bookmarks unavailable.
+Bookmarks are a separate EPUB-reader capability, not part of the annotation contract. BookOrbit supplies server-backed CFI bookmarks; Kavita supplies a separate PToC text-bookmark contract with page/structural-selector mapping and no title/note editing. Komga reports EPUB bookmarks unavailable.
 
 ### Global annotations hub
 
@@ -276,7 +276,7 @@ Content-Type: application/json
 {"sort":[],"pagination":{"page":0,"size":100}}
 ```
 
-The query endpoint returns the same paginated book response as the older GET endpoint. tomeward uses this POST query route; it does not use the separate GET route, which TomeWard v3.8.0 lists among App Attest-guarded routes. See [App Attest compatibility](#app-attest-compatibility) for the current server/client boundary. The client follows the paginated book response, groups the returned books by their Series identity, and derives the Series catalog locally. No authoritative Series-aware Smart Scope endpoint was verified, so the Android client does not claim that the server supplies a Series catalog for a scope. Each successful scoped-books page is cached separately per configured server, Smart Scope ID, and page. Offline catalog and Series-detail views can reconstruct their content from the cached scoped book pages; cached content is best-effort and refreshes when online. A non-authentication request failure can fall back to the relevant cached response. Authentication failures remain errors.
+The query endpoint returns the same paginated book response as the older GET endpoint. Lagrange uses this POST query route; it does not use the separate GET route, which BookOrbit v3.8.0 lists among App Attest-guarded routes. See [App Attest compatibility](#app-attest-compatibility) for the current server/client boundary. The client follows the paginated book response, groups the returned books by their Series identity, and derives the Series catalog locally. No authoritative Series-aware Smart Scope endpoint was verified, so the Android client does not claim that the server supplies a Series catalog for a scope. Each successful scoped-books page is cached separately per configured server, Smart Scope ID, and page. Offline catalog and Series-detail views can reconstruct their content from the cached scoped book pages; cached content is best-effort and refreshes when online. A non-authentication request failure can fall back to the relevant cached response. Authentication failures remain errors.
 
 ### Series catalog filters
 
@@ -286,7 +286,7 @@ Endpoint:
 GET /api/v1/series?q=&page=0&size=100&sort=name&order=asc
 ```
 
-- The Series filter sheet uses TomeWard's `completionStatus`, `author`, `libraryId`, `genre`, `sort`, and `order` query parameters. A Series-detail genre chip opens a fully paginated catalog with `genre=<value>`. Completion values are `not_started`, `in_progress`, and `complete`; catalog sort values are `name`, `bookCount`, `lastAddedAt`, and `readProgress`. Home no longer requests the complete Series catalog for a `Recently added series` preview.
+- The Series filter sheet uses BookOrbit's `completionStatus`, `author`, `libraryId`, `genre`, `sort`, and `order` query parameters. A Series-detail genre chip opens a fully paginated catalog with `genre=<value>`. Completion values are `not_started`, `in_progress`, and `complete`; catalog sort values are `name`, `bookCount`, `lastAddedAt`, and `readProgress`. Home no longer requests the complete Series catalog for a `Recently added series` preview.
 
 ### Book cover
 
@@ -308,7 +308,7 @@ GET /api/v1/books/{id}
 
 The native detail screen maps the returned title, subtitle, authors, narrators, description, publisher, publication date/year, language, page count, ISBN-10, ISBN-13, genres, tags, library name, series identity/order, file metadata, and authenticated user's `rating`. This rating is a whole value from 1 through 5 or null; it is not decimal or aggregate metadata. Detail loading is network-first when available, with a version-matching detail-cache fallback so reader and offline actions remain usable. The cache stores `userRating` and accepts a legacy `rating` only when it is an exact whole value from 1 through 5.
 
-The Metadata sources row renders one link per `providerIds` entry. The Android client now links all 14 of TomeWard's provider keys (`google`, `goodreads`, `amazon`, `hardcover`, `openLibrary`, `itunes`, `audible`, `librofm`, `kobo`, `lubimyczytac`, `ranobedb`, opening `https://ranobedb.org/book/{bookId}`; `audnexus`, opening `https://api.audnex.us/books/{bookId}`; `comicvine`, opening `https://comicvine.gamespot.com/issue/{bookId}/`; and `aladin`, opening `https://www.aladin.co.kr/shop/wproduct.aspx?ItemId={bookId}`). Audnexus opens a provider API endpoint rather than a human-facing page.
+The Metadata sources row renders one link per `providerIds` entry. The Android client now links all 14 of BookOrbit's provider keys (`google`, `goodreads`, `amazon`, `hardcover`, `openLibrary`, `itunes`, `audible`, `librofm`, `kobo`, `lubimyczytac`, `ranobedb`, opening `https://ranobedb.org/book/{bookId}`; `audnexus`, opening `https://api.audnex.us/books/{bookId}`; `comicvine`, opening `https://comicvine.gamespot.com/issue/{bookId}/`; and `aladin`, opening `https://www.aladin.co.kr/shop/wproduct.aspx?ItemId={bookId}`). Audnexus opens a provider API endpoint rather than a human-facing page.
 
 ### Personal rating
 
@@ -346,7 +346,7 @@ Endpoint:
 GET /api/v1/series/{seriesId}/books?page=0&size=100&sort=seriesIndex&order=asc
 ```
 
-The response contains `items` plus `seriesInfo`. TomeWard limits `size` to 100, so the client requests and merges additional pages until `seriesInfo.bookCount` is reached. It maps the complete ordered book list, series name, book/read counts, authors, and possible index gaps, then loads the first book detail for synopsis and genre/tag context.
+The response contains `items` plus `seriesInfo`. BookOrbit limits `size` to 100, so the client requests and merges additional pages until `seriesInfo.bookCount` is reached. It maps the complete ordered book list, series name, book/read counts, authors, and possible index gaps, then loads the first book detail for synopsis and genre/tag context.
 
 ### Achievements
 
@@ -356,9 +356,9 @@ Authenticated endpoint:
 GET /api/v1/achievements
 ```
 
-The contract is verified against the official current TomeWard source. The response's `iconName` uses TomeWard's official achievement icon vocabulary; the Android UI maps those values to semantic Material equivalents instead of displaying raw icon names. The client preserves server-censored secret fields, shows award dates for earned achievements, and shows locked current/threshold progress only when both values are provided. HTTP 404 is treated as an older server without Achievements support; other failures remain retryable.
+The contract is verified against the official current BookOrbit source. The response's `iconName` uses BookOrbit's official achievement icon vocabulary; the Android UI maps those values to semantic Material equivalents instead of displaying raw icon names. The client preserves server-censored secret fields, shows award dates for earned achievements, and shows locked current/threshold progress only when both values are provided. HTTP 404 is treated as an older server without Achievements support; other failures remain retryable.
 
-Achievement names, descriptions, category labels, and secret-achievement copy are server-owned text. The client requests them with an `Accept-Language` header that reflects the app interface language; TomeWard resolves it against its own translation catalogs. If the server catalog has no translation for that language (or the server predates this support), the response falls back to the server's default text and the surrounding Android UI remains localized.
+Achievement names, descriptions, category labels, and secret-achievement copy are server-owned text. The client requests them with an `Accept-Language` header that reflects the app interface language; BookOrbit resolves it against its own translation catalogs. If the server catalog has no translation for that language (or the server predates this support), the response falls back to the server's default text and the surrounding Android UI remains localized.
 
 ## Files
 
@@ -405,7 +405,7 @@ Authoritative reader-hydration endpoint:
 GET /api/v1/books/{bookId}/progress
 ```
 
-The response is a per-file progress collection. During a normal online book open, the client selects the entry whose `fileId` matches the selected file and reads its `percentage` and `pageNumber`. For EPUB, the legacy chapter/page fallback treats TomeWard's `pageNumber` as one-based and stores the corresponding reader page index as zero-based. For non-EPUB media, the client preserves TomeWard's upstream zero-based `pageNumber` semantics. TomeWard may also return an exact EPUB `cfi`; Phase 1 does not consume or upload that field, so exact CFI interoperability remains deferred. An empty response or an entry with omitted fields leaves the existing local fields intact. Reader hydration is kept separate from the metadata detail cache.
+The response is a per-file progress collection. During a normal online book open, the client selects the entry whose `fileId` matches the selected file and reads its `percentage` and `pageNumber`. For EPUB, the legacy chapter/page fallback treats BookOrbit's `pageNumber` as one-based and stores the corresponding reader page index as zero-based. For non-EPUB media, the client preserves BookOrbit's upstream zero-based `pageNumber` semantics. BookOrbit may also return an exact EPUB `cfi`; Phase 1 does not consume or upload that field, so exact CFI interoperability remains deferred. An empty response or an entry with omitted fields leaves the existing local fields intact. Reader hydration is kept separate from the metadata detail cache.
 
 DTO shape:
 
@@ -428,13 +428,13 @@ Optional fields currently relevant to the client:
 - `pageNumber`
 - `positionSeconds`
 
-For EPUB specifically, `percentage` is the strongest signal TomeWard exposes: it is format-independent and does not depend on any client-side pagination assumptions. Server `pageNumber` is only a one-based chapter/page fallback derived from TomeWard's own reading-position bookkeeping, not an exact in-book location. The exact Readium `Locator`/CFI and the client's rendered-page state (margins, font scale, theme, continuous vs. paginated layout) are never uploaded to TomeWard, so the server cannot reconstruct the precise on-screen position a device last showed. Practically, this means same-device local Readium `Locator` resume (see [Reader implementations](../../architecture.md)) is usually more precise than a fresh-install or cross-device hydration from server `percentage`/`pageNumber`, which can only approximate the original position. Progress uploads are also queued and throttled rather than sent immediately, and the best-effort flush on reader close is not guaranteed to reach the server before the app is fully closed offline; see [Background sync](../../architecture.md#background-sync) for the queueing/throttle/close-flush behavior.
+For EPUB specifically, `percentage` is the strongest signal BookOrbit exposes: it is format-independent and does not depend on any client-side pagination assumptions. Server `pageNumber` is only a one-based chapter/page fallback derived from BookOrbit's own reading-position bookkeeping, not an exact in-book location. The exact Readium `Locator`/CFI and the client's rendered-page state (margins, font scale, theme, continuous vs. paginated layout) are never uploaded to BookOrbit, so the server cannot reconstruct the precise on-screen position a device last showed. Practically, this means same-device local Readium `Locator` resume (see [Reader implementations](../../architecture.md)) is usually more precise than a fresh-install or cross-device hydration from server `percentage`/`pageNumber`, which can only approximate the original position. Progress uploads are also queued and throttled rather than sent immediately, and the best-effort flush on reader close is not guaranteed to reach the server before the app is fully closed offline; see [Background sync](../../architecture.md#background-sync) for the queueing/throttle/close-flush behavior.
 
 If this non-audio progress endpoint returns 404 for a queued event, the client treats the recorded file ID as potentially stale. It fetches `GET /api/v1/books/{bookId}`, resolves the current primary file, and retries progress once only when the replacement ID differs. After a successful remapped write it patches the normal `reading`/`read` status. A missing book/current file, unchanged ID, or second 404 is terminal `INVALID`; the event is acknowledged rather than retried forever. Authentication and other transient failures keep their existing retry behavior.
 
 ### Audiobook progress
 
-Audiobook media is served through the dedicated audiobook API. The generic file-serving endpoint remains the contract for EPUB, PDF, comic, and other non-audio files, but it returns 404 for audiobook assets on TomeWard v2.10.0 and later.
+Audiobook media is served through the dedicated audiobook API. The generic file-serving endpoint remains the contract for EPUB, PDF, comic, and other non-audio files, but it returns 404 for audiobook assets on BookOrbit v2.10.0 and later.
 
 Manifest endpoint:
 
@@ -442,7 +442,7 @@ Manifest endpoint:
 GET /api/v1/audiobooks/{bookId}/manifest
 ```
 
-The manifest is authoritative for audiobook asset ordering, format, duration, and total duration. Each asset has an opaque `assetId`; it must not replace the stable TomeWard `fileId` used by tomeward for progress identity and local/downloaded state. Remote content is requested with:
+The manifest is authoritative for audiobook asset ordering, format, duration, and total duration. Each asset has an opaque `assetId`; it must not replace the stable BookOrbit `fileId` used by Lagrange for progress identity and local/downloaded state. Remote content is requested with:
 
 ```text
 GET /api/v1/audiobooks/{bookId}/assets/{assetId}/content
@@ -458,9 +458,9 @@ PUT    /api/v1/audiobooks/{bookId}/playback-state
 DELETE /api/v1/audiobooks/{bookId}/playback-state
 ```
 
-The PUT body contains the opaque `assetId`, `positionMs`, `capturedAt`, client-generated `operationId`, the server `baseRevision`, and the manifest `manifestRevision`. The server validates the manifest revision and asset identity, then returns the updated revision. tomeward persists the asset ID and manifest revision with queued progress while retaining the physical file ID as the durable progress key.
+The PUT body contains the opaque `assetId`, `positionMs`, `capturedAt`, client-generated `operationId`, the server `baseRevision`, and the manifest `manifestRevision`. The server validates the manifest revision and asset identity, then returns the updated revision. Lagrange persists the asset ID and manifest revision with queued progress while retaining the physical file ID as the durable progress key.
 
-The GET response supplies `assetId`, `positionMs`, `percentage`, `revision`, and `manifestRevision`. tomeward maps the returned asset back to the corresponding ordered audio file before restoring playback. A missing playback state is treated as no remote resume state. DELETE clears the book-scoped audiobook playback state.
+The GET response supplies `assetId`, `positionMs`, `percentage`, `revision`, and `manifestRevision`. Lagrange maps the returned asset back to the corresponding ordered audio file before restoring playback. A missing playback state is treated as no remote resume state. DELETE clears the book-scoped audiobook playback state.
 
 DTO shape:
 
@@ -489,7 +489,7 @@ GET /api/v1/books/{bookId}/sessions
 GET /api/v1/books/{bookId}/reading-attempts
 ```
 
-tomeward records completed normal-reader sessions with a JSON body containing:
+Lagrange records completed normal-reader sessions with a JSON body containing:
 
 ```json
 {
@@ -502,13 +502,13 @@ tomeward records completed normal-reader sessions with a JSON body containing:
 }
 ```
 
-The POST is authenticated and file-scoped. Android queues sessions durably and replays them through WorkManager; `204 No Content` acknowledges delivery. Session IDs are stable across retries, so TomeWard's server-side deduplication prevents duplicate analytics records. Text and comic sessions start when usable content opens; audiobook sessions start only when Media3 playback begins. Preview sessions are excluded. Paused/background time is excluded, and a five-minute idle period rolls the active session into a new session. `progressDelta` and `endProgress` are optional when progress is unavailable.
+The POST is authenticated and file-scoped. Android queues sessions durably and replays them through WorkManager; `204 No Content` acknowledges delivery. Session IDs are stable across retries, so BookOrbit's server-side deduplication prevents duplicate analytics records. Text and comic sessions start when usable content opens; audiobook sessions start only when Media3 playback begins. Preview sessions are excluded. Paused/background time is excluded, and a five-minute idle period rolls the active session into a new session. `progressDelta` and `endProgress` are optional when progress is unavailable.
 
-`GET /sessions` returns analytics sessions for the book with `startedAt`, `endedAt`, `durationSeconds`, `progressDelta`, `endProgress`, `format`, `source`, and `stats`. `reading-attempts` returns date-level attempts with `outcome`, `totalSessions`, and `totalSeconds`. Neither response carries an exact audio position or file ID; both endpoints are analytics-level summaries, not exact playback state. tomeward's audiobook-only Server reading history section (Book Detail) is authenticated and consumes both endpoints with loading/unsupported/error/empty states. Server session/attempt data is never treated as an exact audio position; the local Room `AudiobookSessionHistoryStore` remains authoritative for seeking, as it retains exact play/pause position and seek behavior. See `docs/architecture.md` for the separation of concerns between the two history sources.
+`GET /sessions` returns analytics sessions for the book with `startedAt`, `endedAt`, `durationSeconds`, `progressDelta`, `endProgress`, `format`, `source`, and `stats`. `reading-attempts` returns date-level attempts with `outcome`, `totalSessions`, and `totalSeconds`. Neither response carries an exact audio position or file ID; both endpoints are analytics-level summaries, not exact playback state. Lagrange's audiobook-only Server reading history section (Book Detail) is authenticated and consumes both endpoints with loading/unsupported/error/empty states. Server session/attempt data is never treated as an exact audio position; the local Room `AudiobookSessionHistoryStore` remains authoritative for seeking, as it retains exact play/pause position and seek behavior. See `docs/architecture.md` for the separation of concerns between the two history sources.
 
 ## User statistics (integrated — 2026-07-26)
 
-Verified endpoint family under `/api/v1/user-statistics/`. tomeward currently consumes the summary and daily-reading endpoints in the lazy-loaded profile-menu Statistics destination; the remaining metrics are available for future expansion:
+Verified endpoint family under `/api/v1/user-statistics/`. Lagrange currently consumes the summary and daily-reading endpoints in the lazy-loaded profile-menu Statistics destination; the remaining metrics are available for future expansion:
 
 ```text
 GET /api/v1/user-statistics/summary

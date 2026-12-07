@@ -18,7 +18,7 @@
     <string name="settings_opening_screen">默认启动页</string>
     <string name="settings_opening_screen_summary">下次启动应用时生效</string>
     <string name="settings_show_on_deck">显示“待读”</string>
-    <string name="settings_show_on_deck_summary">因 TomeWard 书架同步已关闭，此选项仅在本地生效</string>
+    <string name="settings_show_on_deck_summary">因 BookOrbit 书架同步已关闭，此选项仅在本地生效</string>
     <string name="settings_reduce_motion">减少动效</string>
     <string name="settings_reduce_motion_summary">目录跳转时直接定位，不使用滚动动画</string>
     <string name="settings_library_card_size">书库卡片大小</string>
@@ -152,7 +152,7 @@
     <string name="settings_reader_group_collapse">收起 %1$s</string>
     <string name="settings_reading_direction">阅读方向</string>
     <string name="settings_prefer_server_progress">重新打开时优先使用服务器进度</string>
-    <string name="settings_prefer_server_progress_summary">重新打开时使用较新的服务器进度。当 TomeWard 未提供精确的 EPUB 定位时，服务器进度可能不够精确。</string>
+    <string name="settings_prefer_server_progress_summary">重新打开时使用较新的服务器进度。当 BookOrbit 未提供精确的 EPUB 定位时，服务器进度可能不够精确。</string>
     <string name="settings_typography">排版</string>
     <string name="settings_text_size">文字大小 %1$s</string>
     <string name="settings_page_margins">页边距</string>
@@ -238,9 +238,9 @@
     <string name="settings_about_update_available">有可用更新。</string>
     <string name="settings_about_update_error">无法检查更新。</string>
     <string name="settings_about_acknowledgements">致谢</string>
-    <string name="settings_about_acknowledgements_libraries">本应用使用 TomeWard、Readium、AndroidX、Jetpack Compose、Kotlin、Media3、OkHttp、Room 等开源库，各库的许可证和声明仍具权威性。</string>
+    <string name="settings_about_acknowledgements_libraries">本应用使用 BookOrbit、Readium、AndroidX、Jetpack Compose、Kotlin、Media3、OkHttp、Room 等开源库，各库的许可证和声明仍具权威性。</string>
     <string name="settings_about_project_links">项目链接</string>
-    <string name="settings_about_link_tomeward">GitHub 上的 TomeWard</string>
+    <string name="settings_about_link_bookorbit">GitHub 上的 BookOrbit</string>
     <string name="settings_about_link_readium">Readium 基金会</string>
     <string name="settings_about_link_license">GPLv3 许可证</string>
     <string name="settings_about_link_notices">第三方声明</string>

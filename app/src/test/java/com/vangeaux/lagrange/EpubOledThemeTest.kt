@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -111,15 +111,15 @@ class EpubOledThemeTest {
         assertTrue(EpubReaderTheme.OledBlack.isOled())
         EpubReaderTheme.entries.filterNot { it == EpubReaderTheme.OledBlack }.forEach { theme ->
             assertFalse(theme.isOled())
-            assertEquals(R.style.Theme_TomeWard_Reader, epubReaderActivityThemeRes(theme))
+            assertEquals(R.style.Theme_BookOrbit_Reader, epubReaderActivityThemeRes(theme))
             assertTrue(epubReaderThemeChangeRequiresRecreate(theme, EpubReaderTheme.OledBlack))
             assertTrue(epubReaderThemeChangeRequiresRecreate(EpubReaderTheme.OledBlack, theme))
         }
         assertEquals(
-            R.style.Theme_TomeWard_Reader_Oled,
+            R.style.Theme_BookOrbit_Reader_Oled,
             epubReaderActivityThemeRes(EpubReaderTheme.OledBlack)
         )
-        assertNotEquals(R.style.Theme_TomeWard_Reader, R.style.Theme_TomeWard_Reader_Oled)
+        assertNotEquals(R.style.Theme_BookOrbit_Reader, R.style.Theme_BookOrbit_Reader_Oled)
         assertFalse(epubReaderThemeChangeRequiresRecreate(EpubReaderTheme.OledBlack, EpubReaderTheme.OledBlack))
         assertFalse(epubReaderThemeChangeRequiresRecreate(EpubReaderTheme.Light, EpubReaderTheme.Dark))
         assertFalse(epubReaderThemeChangeRequiresRecreate(EpubReaderTheme.Sepia, EpubReaderTheme.Light))
@@ -134,7 +134,7 @@ class EpubOledThemeTest {
     fun `oled page script forces white links and white selection without touching images`() {
         val script = readiumEpubOledTextStyleScript()
 
-        assertTrue(script.contains("tomeward-readium-epub-oled-text"))
+        assertTrue(script.contains("lagrange-readium-epub-oled-text"))
         assertTrue(script.contains("a:link"))
         assertTrue(script.contains("a:visited"))
         assertTrue(script.contains("::selection"))
@@ -155,7 +155,7 @@ class EpubOledThemeTest {
 
         assertTrue(oled.contains(readiumEpubOledTextStyleScript()))
         assertFalse(oled.contains(readiumEpubOledTextStyleRemovalScript()))
-        assertTrue(oled.contains("tomeward-readium-epub-image-color-preservation"))
+        assertTrue(oled.contains("bookorbit-readium-epub-image-color-preservation"))
         assertTrue(oled.endsWith("gesture-installer"))
         // Not OLED: a style left from an OLED reading background is removed in place.
         assertFalse(normal.contains(readiumEpubOledTextStyleScript()))
@@ -171,7 +171,7 @@ class EpubOledThemeTest {
     fun `oled page style removal targets the installed style only`() {
         val removal = readiumEpubOledTextStyleRemovalScript()
 
-        assertTrue(removal.contains("getElementById('tomeward-readium-epub-oled-text')"))
+        assertTrue(removal.contains("getElementById('lagrange-readium-epub-oled-text')"))
         assertTrue(removal.contains("remove()"))
         assertFalse(removal.contains("createElement"))
     }
@@ -217,7 +217,7 @@ class EpubOledThemeTest {
     fun `image layout script preserves footnote marker sizing`() {
         val script = readiumEpubImageLayoutScript()
 
-        assertTrue(script.contains("tomeward-readium-epub-footnote-markers"))
+        assertTrue(script.contains("bookorbit-readium-epub-footnote-markers"))
         assertTrue(script.contains("height: 1.2em !important"))
         assertTrue(script.contains("max-height: 1.2em !important"))
         assertTrue(script.contains("media.closest('sup, .zhangyue-footnote, .duokan-footnote, img[zy-footnote]')"))

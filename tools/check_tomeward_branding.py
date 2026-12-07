@@ -3,7 +3,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 root = Path("app/src/main/res")
-identity_keys = {"app_name", "shell_tagline", "login_tagline", "cd_tomeward_logo", "settings_about_title",
+identity_keys = {"app_name", "shell_tagline", "login_tagline", "cd_lagrange_logo", "settings_about_title",
                  "release_download_permission_required", "release_download_signer_mismatch",
                  "release_download_signer_unknown", "release_download_apk_verification_failed",
                  "notif_cover_saved", "settings_download_location_managed_subfolder"}
@@ -14,7 +14,7 @@ for path in root.glob("values*/strings*.xml"):
         if name not in identity_keys:
             continue
         value = "".join(element.itertext())
-        if "tomeward" in value or "TomeWard" in value or "Tomeward Mobile" in value:
+        if "Lagrange" in value or "BookOrbit" in value or "Tomeward Mobile" in value:
             errors.append(f"{path}: {name}: stale identity")
         if name == "app_name" and value != "TomeWard Mobile":
             errors.append(f"{path}: {name}: expected TomeWard Mobile")

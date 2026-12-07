@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,7 +8,7 @@ import org.junit.Test
 class AchievementPayloadParserTest {
     @Test
     fun `parseAchievements flattens categories and keeps unlock progress`() {
-        val catalogue = TomeWardPayloadParser.parseAchievements(
+        val catalogue = BookOrbitPayloadParser.parseAchievements(
             """
                 {
                   "categories": [
@@ -69,7 +69,7 @@ class AchievementPayloadParserTest {
 
     @Test
     fun `parseAchievements preserves censored secret achievement fields`() {
-        val catalogue = TomeWardPayloadParser.parseAchievements(
+        val catalogue = BookOrbitPayloadParser.parseAchievements(
             """
                 {
                   "categories": [{

@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import java.util.Locale
 import org.junit.Assert.assertEquals

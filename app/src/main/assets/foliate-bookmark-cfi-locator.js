@@ -258,5 +258,5 @@
         };
     };
 
-    window.tomewardResolveBookmarkCfi = resolve;
+    window.bookorbitResolveBookmarkCfi = resolve;
 })();

@@ -1,6 +1,6 @@
-package com.treypage.tomeward.provider.grimmory
+package com.vangeaux.lagrange.provider.grimmory
 
-import com.treypage.tomeward.core.AuthenticatedMediaModule
+import com.vangeaux.lagrange.core.AuthenticatedMediaModule
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse

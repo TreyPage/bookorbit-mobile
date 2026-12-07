@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import androidx.compose.ui.Alignment
 import org.junit.Assert.assertEquals

@@ -1,4 +1,4 @@
-package com.treypage.tomeward
+package com.vangeaux.lagrange
 
 import java.io.File
 import java.nio.file.Files
@@ -223,8 +223,8 @@ class AutomaticDownloadsTest {
     @Test
     fun `case sensitive authenticated principals remain distinct`() {
         assertFalse(
-            authenticatedAccountScope("tomeward", "User-A") ==
-                authenticatedAccountScope("tomeward", "user-a")
+            authenticatedAccountScope("bookorbit", "User-A") ==
+                authenticatedAccountScope("bookorbit", "user-a")
         )
     }
 
