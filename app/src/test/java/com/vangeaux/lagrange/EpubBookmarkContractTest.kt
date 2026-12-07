@@ -3,9 +3,9 @@ package com.treypage.tomeward
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import com.treypage.tomeward.provider.tomeward.bookOrbitBookmarkPath
-import com.treypage.tomeward.provider.tomeward.bookOrbitBookmarksPath
-import com.treypage.tomeward.provider.tomeward.bookOrbitCreateBookmarkPath
+import com.treypage.tomeward.provider.tomeward.tomeWardBookmarkPath
+import com.treypage.tomeward.provider.tomeward.tomeWardBookmarksPath
+import com.treypage.tomeward.provider.tomeward.tomeWardCreateBookmarkPath
 import com.treypage.tomeward.provider.tomeward.buildTomeWardCreateBookmarkPayload
 import com.treypage.tomeward.provider.tomeward.buildTomeWardUpdateBookmarkPayload
 import com.treypage.tomeward.provider.tomeward.parseTomeWardBookmarks
@@ -15,12 +15,12 @@ class EpubBookmarkContractTest {
     fun `bookmark paths encode book file and bookmark identities`() {
         assertEquals(
             "/api/v1/books/book%20one/bookmarks?readerFileId=file%20one",
-            bookOrbitBookmarksPath("book one", "file one")
+            tomeWardBookmarksPath("book one", "file one")
         )
-        assertEquals("/api/v1/books/book%20one/bookmarks", bookOrbitCreateBookmarkPath("book one"))
+        assertEquals("/api/v1/books/book%20one/bookmarks", tomeWardCreateBookmarkPath("book one"))
         assertEquals(
             "/api/v1/books/book%20one/bookmarks/local%3Aabc",
-            bookOrbitBookmarkPath("book one", "local:abc")
+            tomeWardBookmarkPath("book one", "local:abc")
         )
     }
 

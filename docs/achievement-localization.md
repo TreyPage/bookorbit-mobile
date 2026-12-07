@@ -26,7 +26,7 @@ Komga, Kavita, and Grimmory return an unsupported achievement catalogue, so this
 TomeWard localizes its server-owned text from `Accept-Language`, and its achievement controller
 uses that header. The app now sends the **app interface locale** on TomeWard API requests:
 
-- `AppLocale.bookOrbitAcceptLanguage()` derives the tag from `AppLocale.languages`:
+- `AppLocale.tomeWardAcceptLanguage()` derives the tag from `AppLocale.languages`:
   - an explicit app language wins (`zh-CN`, `en`, or any future entry);
   - “system” resolves to the first app-supported language that matches the system locale;
   - unsupported system languages fall back to English, matching the current UI resource fallback.

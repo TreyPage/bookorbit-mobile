@@ -7,10 +7,10 @@ import org.junit.Test
 class TomeWardAcceptLanguageTest {
     @Test
     fun `explicit languages follow the app language tag`() {
-        assertEquals("zh-CN", bookOrbitAcceptLanguage("zh-CN", Locale.US))
-        assertEquals("en", bookOrbitAcceptLanguage("en", Locale.CHINA))
-        assertEquals("ru", bookOrbitAcceptLanguage(AppLocale.RUSSIAN, Locale.US))
-        assertEquals("en", bookOrbitAcceptLanguage(AppLocale.ENGLISH, Locale("ru", "RU")))
+        assertEquals("zh-CN", tomeWardAcceptLanguage("zh-CN", Locale.US))
+        assertEquals("en", tomeWardAcceptLanguage("en", Locale.CHINA))
+        assertEquals("ru", tomeWardAcceptLanguage(AppLocale.RUSSIAN, Locale.US))
+        assertEquals("en", tomeWardAcceptLanguage(AppLocale.ENGLISH, Locale("ru", "RU")))
     }
 
     @Test
@@ -24,19 +24,19 @@ class TomeWardAcceptLanguageTest {
 
     @Test
     fun `system Russian matches the supported Russian app locale`() {
-        assertEquals("ru", bookOrbitAcceptLanguage(AppLocale.SYSTEM, Locale("ru")))
-        assertEquals("ru", bookOrbitAcceptLanguage(AppLocale.SYSTEM, Locale("ru", "RU")))
+        assertEquals("ru", tomeWardAcceptLanguage(AppLocale.SYSTEM, Locale("ru")))
+        assertEquals("ru", tomeWardAcceptLanguage(AppLocale.SYSTEM, Locale("ru", "RU")))
     }
 
     @Test
     fun `system Simplified Chinese matches the supported Chinese app locale`() {
         assertEquals(
             "zh-CN",
-            bookOrbitAcceptLanguage(AppLocale.SYSTEM, Locale.SIMPLIFIED_CHINESE)
+            tomeWardAcceptLanguage(AppLocale.SYSTEM, Locale.SIMPLIFIED_CHINESE)
         )
         assertEquals(
             "zh-CN",
-            bookOrbitAcceptLanguage(AppLocale.SYSTEM, Locale("zh", "SG"))
+            tomeWardAcceptLanguage(AppLocale.SYSTEM, Locale("zh", "SG"))
         )
     }
 
@@ -44,15 +44,15 @@ class TomeWardAcceptLanguageTest {
     fun `system Traditional Chinese falls back to English while the app has no Traditional UI`() {
         assertEquals(
             "en",
-            bookOrbitAcceptLanguage(AppLocale.SYSTEM, Locale.TRADITIONAL_CHINESE)
+            tomeWardAcceptLanguage(AppLocale.SYSTEM, Locale.TRADITIONAL_CHINESE)
         )
-        assertEquals("en", bookOrbitAcceptLanguage(AppLocale.SYSTEM, Locale("zh", "HK")))
+        assertEquals("en", tomeWardAcceptLanguage(AppLocale.SYSTEM, Locale("zh", "HK")))
     }
 
     @Test
     fun `unsupported system languages use the English app UI language`() {
-        assertEquals("en", bookOrbitAcceptLanguage(AppLocale.SYSTEM, Locale.FRANCE))
-        assertEquals("en", bookOrbitAcceptLanguage(AppLocale.SYSTEM, Locale.JAPAN))
+        assertEquals("en", tomeWardAcceptLanguage(AppLocale.SYSTEM, Locale.FRANCE))
+        assertEquals("en", tomeWardAcceptLanguage(AppLocale.SYSTEM, Locale.JAPAN))
     }
 
     @Test
@@ -60,10 +60,10 @@ class TomeWardAcceptLanguageTest {
         val supported = listOf("en", "zh-CN", "de", "ja")
         assertEquals(
             "de",
-            bookOrbitAcceptLanguage(AppLocale.SYSTEM, Locale.GERMANY, supported)
+            tomeWardAcceptLanguage(AppLocale.SYSTEM, Locale.GERMANY, supported)
         )
-        assertEquals("ja", bookOrbitAcceptLanguage("ja", Locale.US, supported))
-        assertEquals("de", bookOrbitAcceptLanguage("de-DE", Locale.US, supported))
+        assertEquals("ja", tomeWardAcceptLanguage("ja", Locale.US, supported))
+        assertEquals("de", tomeWardAcceptLanguage("de-DE", Locale.US, supported))
     }
 
     @Test
@@ -71,7 +71,7 @@ class TomeWardAcceptLanguageTest {
         val supported = listOf("en", "zh-CN", "zh-TW")
         assertEquals(
             "zh-TW",
-            bookOrbitAcceptLanguage(AppLocale.SYSTEM, Locale.TRADITIONAL_CHINESE, supported)
+            tomeWardAcceptLanguage(AppLocale.SYSTEM, Locale.TRADITIONAL_CHINESE, supported)
         )
     }
 }

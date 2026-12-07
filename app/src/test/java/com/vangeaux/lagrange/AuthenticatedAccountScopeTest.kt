@@ -17,12 +17,12 @@ class AuthenticatedAccountScopeTest {
 
     @Test
     fun `TomeWard identity accepts nested stable ids and ignores mutable identity`() {
-        val principal = bookOrbitAuthenticatedPrincipal(
+        val principal = tomeWardAuthenticatedPrincipal(
             """{"data":{"user":{"id":"stable","email":"reader@example.test"}}}"""
         )
 
         assertEquals("id:stable", principal?.canonical)
-        assertNull(bookOrbitAuthenticatedPrincipal("""{"email":"reader@example.test"}"""))
+        assertNull(tomeWardAuthenticatedPrincipal("""{"email":"reader@example.test"}"""))
     }
 
     @Test

@@ -2343,7 +2343,7 @@ class AppCoordinatorTest {
     @Test
     fun `change server restores a reachable Komga replacement without reopening login`() = runTest {
         val komgaUrl = "https://komga.example.test"
-        val bookOrbitRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
+        val tomeWardRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
         val komgaRepository = FakeTomeWardDataSource(
             serverUrl = null,
             sessionState = SessionState.Authenticated,
@@ -2351,7 +2351,7 @@ class AppCoordinatorTest {
             loadBooksResult = listOf(book)
         )
         val coordinator = AppCoordinator(
-            repository = bookOrbitRepository,
+            repository = tomeWardRepository,
             dispatcher = StandardTestDispatcher(testScheduler),
             repositoryResolver = { _, _, _ -> komgaRepository },
             providerSessionModuleResolver = {
@@ -2371,9 +2371,9 @@ class AppCoordinatorTest {
 
     @Test
     fun `change server restores a reachable TomeWard replacement without reopening login`() = runTest {
-        val bookOrbitUrl = "https://tomeward.example.test"
+        val tomeWardUrl = "https://tomeward.example.test"
         val komgaRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
-        val bookOrbitRepository = FakeTomeWardDataSource(
+        val tomeWardRepository = FakeTomeWardDataSource(
             serverUrl = null,
             sessionState = SessionState.Authenticated,
             loadLibrariesResult = listOf(library),
@@ -2382,7 +2382,7 @@ class AppCoordinatorTest {
         val coordinator = AppCoordinator(
             repository = komgaRepository,
             dispatcher = StandardTestDispatcher(testScheduler),
-            repositoryResolver = { _, _, _ -> bookOrbitRepository },
+            repositoryResolver = { _, _, _ -> tomeWardRepository },
             providerSessionModuleResolver = {
                 object : ProviderSessionModule {
                     override suspend fun saveCurrentProfileSession(): Boolean = true
@@ -2391,10 +2391,10 @@ class AppCoordinatorTest {
             }
         )
 
-        coordinator.changeServer(bookOrbitUrl, providerId = PROVIDER_BOOKORBIT)
+        coordinator.changeServer(tomeWardUrl, providerId = PROVIDER_BOOKORBIT)
         advanceUntilIdle()
 
-        assertEquals(bookOrbitUrl, bookOrbitRepository.serverUrl)
+        assertEquals(tomeWardUrl, tomeWardRepository.serverUrl)
         assertFalse(coordinator.screen.value is AppScreen.Login)
     }
 
