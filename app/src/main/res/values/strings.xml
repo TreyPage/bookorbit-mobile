@@ -171,4 +171,6 @@
     <string name="native_review_page">Page %1$d</string>
     <string name="native_review_confirm_title">Confirm review decision</string>
     <string name="native_review_confirm">Confirm</string>
+    <string name="native_request_back_results">Back to results</string>
+    <string name="native_request_edit_search">Back to search</string>
 </resources>

@@ -4,11 +4,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -23,10 +25,11 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
 @Composable
-private fun NativeServerDialog(title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+private fun NativeServerDialog(title: String, onClose: () -> Unit, onBack: () -> Unit = onClose,
+    content: @Composable ColumnScope.() -> Unit) {
+    Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(modifier = Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                     TextButton(onClick = onClose) { Text(stringResource(R.string.common_close)) }
@@ -55,6 +58,7 @@ private fun Throwable.rethrowCancellation() {
 @Composable
 internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
+    val resultsListState = rememberLazyListState()
     var title by remember { mutableStateOf("") }
     var author by remember { mutableStateOf("") }
     var isbn by remember { mutableStateOf("") }
@@ -89,64 +93,102 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
             }
         }
     }
-    NativeServerDialog(stringResource(R.string.native_requests_title), onClose) {
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item {
-                OutlinedTextField(title, { title = it.take(500); clearSelection(); candidates = emptyList(); searched = false },
-                    Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
-                    label = { Text(stringResource(R.string.native_request_title)) })
-                OutlinedTextField(author, { author = it.take(255); clearSelection(); candidates = emptyList(); searched = false },
-                    Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
-                    label = { Text(stringResource(R.string.native_request_author)) })
-                OutlinedTextField(isbn, { isbn = it.take(30); clearSelection(); candidates = emptyList(); searched = false },
-                    Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
-                    label = { Text(stringResource(R.string.native_request_isbn)) })
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    NativeRequestMedium.entries.forEach { medium ->
-                        Checkbox(checked = medium in media, enabled = !busy, onCheckedChange = { checked ->
-                            media = if (checked) media + medium else media - medium
-                            clearSelection()
-                            candidates = emptyList()
-                            searched = false
-                        })
-                        Text(stringResource(medium.labelRes()))
-                    }
+    NativeServerDialog(stringResource(R.string.native_requests_title), onClose,
+        onBack = { if (selected != null) { if (!busy) clearSelection() } else onClose() }) {
+        if (selected == null) {
+            if (candidates.isNotEmpty()) {
+                TextButton(onClick = { scope.launch { resultsListState.scrollToItem(0) } }) {
+                    Text(stringResource(R.string.native_request_edit_search))
                 }
-                Button(
-                    enabled = !busy && media.isNotEmpty() && listOf(title, author, isbn).any { it.isNotBlank() },
-                    onClick = {
-                        clearSelection()
-                        busy = true
-                        searched = false
-                        candidates = emptyList()
-                        scope.launch {
-                            try {
-                                candidates = api.search(title, author, isbn, media)
-                                searched = true
-                            } catch (failure: Exception) {
-                                failure.rethrowCancellation()
-                                error = true
-                            } finally { busy = false }
+            }
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth().testTag("native-request-results"),
+                state = resultsListState,
+                contentPadding = PaddingValues(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item(key = "search-form") {
+                    OutlinedTextField(title, { title = it.take(500); clearSelection(); candidates = emptyList(); searched = false },
+                        Modifier.fillMaxWidth().testTag("native-request-title"), enabled = !busy, singleLine = true,
+                        label = { Text(stringResource(R.string.native_request_title)) })
+                    OutlinedTextField(author, { author = it.take(255); clearSelection(); candidates = emptyList(); searched = false },
+                        Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
+                        label = { Text(stringResource(R.string.native_request_author)) })
+                    OutlinedTextField(isbn, { isbn = it.take(30); clearSelection(); candidates = emptyList(); searched = false },
+                        Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
+                        label = { Text(stringResource(R.string.native_request_isbn)) })
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        NativeRequestMedium.entries.forEach { medium ->
+                            Checkbox(checked = medium in media, enabled = !busy, onCheckedChange = { checked ->
+                                media = if (checked) media + medium else media - medium
+                                clearSelection()
+                                candidates = emptyList()
+                                searched = false
+                            })
+                            Text(stringResource(medium.labelRes()))
                         }
                     }
-                ) { Text(stringResource(R.string.native_request_search)) }
-                TextButton(enabled = !busy && media.isNotEmpty() && title.isNotBlank(), onClick = {
-                    val normalizedIsbn = isbn.replace("-", "").replace(" ", "")
-                    choose(NativeRequestCandidate(title.trim(), listOf(author.trim()).filter { it.isNotEmpty() },
-                        isbn10 = normalizedIsbn.takeIf { it.length == 10 },
-                        isbn13 = normalizedIsbn.takeIf { it.length == 13 }))
-                }) { Text(stringResource(R.string.native_request_manual)) }
-                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                if (error) {
-                    Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
-                    selected?.let { candidate ->
-                        TextButton(enabled = !busy, onClick = { choose(candidate) }) { Text(stringResource(R.string.common_retry)) }
+                    Button(
+                        modifier = Modifier.testTag("native-request-search"),
+                        enabled = !busy && media.isNotEmpty() && listOf(title, author, isbn).any { it.isNotBlank() },
+                        onClick = {
+                            clearSelection()
+                            busy = true
+                            searched = false
+                            candidates = emptyList()
+                            scope.launch {
+                                try {
+                                    candidates = api.search(title, author, isbn, media)
+                                    searched = true
+                                    if (candidates.isNotEmpty()) resultsListState.scrollToItem(1)
+                                } catch (failure: Exception) {
+                                    failure.rethrowCancellation()
+                                    error = true
+                                } finally { busy = false }
+                            }
+                        }
+                    ) { Text(stringResource(R.string.native_request_search)) }
+                    TextButton(enabled = !busy && media.isNotEmpty() && title.isNotBlank(), onClick = {
+                        val normalizedIsbn = isbn.replace("-", "").replace(" ", "")
+                        choose(NativeRequestCandidate(title.trim(), listOf(author.trim()).filter { it.isNotEmpty() },
+                            isbn10 = normalizedIsbn.takeIf { it.length == 10 },
+                            isbn13 = normalizedIsbn.takeIf { it.length == 13 }))
+                    }) { Text(stringResource(R.string.native_request_manual)) }
+                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (error) {
+                        Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
+                    }
+                    if (searched && candidates.isEmpty()) Text(stringResource(R.string.native_request_no_results))
+                }
+                items(candidates, key = { "result-${it.provider}-${it.providerId}" }) { candidate ->
+                    Card(Modifier.fillMaxWidth().testTag("native-request-result-${candidate.provider}-${candidate.providerId}")
+                        .clickable(enabled = !busy) { choose(candidate) }) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(candidate.title, style = MaterialTheme.typography.titleMedium)
+                            if (candidate.authors.isNotEmpty()) Text(candidate.authors.joinToString())
+                            Text(listOfNotNull(candidate.provider, candidate.isbn13 ?: candidate.isbn10).joinToString(" · "),
+                                style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
-                if (searched && candidates.isEmpty()) Text(stringResource(R.string.native_request_no_results))
             }
-            selected?.let { candidate ->
+        } else {
+            val candidate = requireNotNull(selected)
+            TextButton(enabled = !busy, onClick = { clearSelection() },
+                modifier = Modifier.testTag("native-request-back-results")) {
+                Text(stringResource(R.string.native_request_back_results))
+            }
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth().testTag("native-request-detail"),
+                contentPadding = PaddingValues(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 item {
+                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (error) {
+                        Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
+                        TextButton(enabled = !busy, onClick = { choose(candidate) }) { Text(stringResource(R.string.common_retry)) }
+                    }
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(candidate.title, style = MaterialTheme.typography.titleMedium)
@@ -163,7 +205,8 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
                                 Text(stringResource(R.string.native_request_availability, stringResource(medium.labelRes()), stringResource(stateRes)))
                             }
                             val allowed = media.filter { availability[it]?.canRequest == true }.toSet()
-                            Button(enabled = !busy && submitted.isEmpty() && allowed.isNotEmpty() && availability.keys.containsAll(media), onClick = {
+                            Button(modifier = Modifier.testTag("native-request-submit"),
+                                enabled = !busy && submitted.isEmpty() && allowed.isNotEmpty() && availability.keys.containsAll(media), onClick = {
                                 busy = true
                                 error = false
                                 scope.launch {
@@ -184,16 +227,6 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
                             }) { Text(stringResource(R.string.native_request_submit)) }
                             if (submitted.isNotEmpty()) Text(stringResource(R.string.native_request_success))
                         }
-                    }
-                }
-            }
-            items(candidates) { candidate ->
-                Card(Modifier.fillMaxWidth().clickable(enabled = !busy) { choose(candidate) }) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(candidate.title, style = MaterialTheme.typography.titleMedium)
-                        if (candidate.authors.isNotEmpty()) Text(candidate.authors.joinToString())
-                        Text(listOfNotNull(candidate.provider, candidate.isbn13 ?: candidate.isbn10).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
