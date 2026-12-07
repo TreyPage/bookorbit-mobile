@@ -4,9 +4,6 @@ import com.treypage.tomeward.*
 
 import android.content.Context
 import com.treypage.tomeward.PROVIDER_KAVITA
-import com.treypage.tomeward.provider.komga.KomgaRepository
-import com.treypage.tomeward.provider.kavita.KavitaRepository
-import com.treypage.tomeward.provider.grimmory.GrimmoryRepository
 
 
 class ProviderRepositoryResolver(private val context: Context) {
@@ -17,9 +14,9 @@ class ProviderRepositoryResolver(private val context: Context) {
         fallback: TomeWardDataSource
     ): TomeWardDataSource {
         return when (providerId) {
-            PROVIDER_KOMGA -> KomgaRepository(context)
-            PROVIDER_KAVITA -> KavitaRepository(context)
-            PROVIDER_GRIMMORY -> GrimmoryRepository(context)
+
+
+
             PROVIDER_TOMEWARD, PROVIDER_BOOKORBIT -> TomeWardRepository(context)
             else -> fallback
         }

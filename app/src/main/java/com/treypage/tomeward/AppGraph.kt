@@ -1,9 +1,6 @@
 package com.treypage.tomeward
 
 import android.content.Context
-import com.treypage.tomeward.provider.komga.KomgaRepository
-import com.treypage.tomeward.provider.kavita.KavitaRepository
-import com.treypage.tomeward.provider.grimmory.GrimmoryRepository
 import com.treypage.tomeward.core.DownloadModule
 import com.treypage.tomeward.provider.tomeward.TomeWardModuleSet
 
@@ -41,17 +38,7 @@ class AppGraph private constructor(
             )
             if (bookOrbitRepository == null) {
                 coordinator.setAudioSessionHistoryOpener(null)
-                if (source is GrimmoryRepository) {
-                    val authenticatedMedia = resolveProviderAuthenticatedMediaModule(source)
-                    controller.setStreamingAuthentication(
-                        headersProvider = { url -> authenticatedMedia.requestHeaders(url.toString()) },
-                        recoverAuthentication = authenticatedMedia::recoverAuthentication
-                    )
-                    controller.setSessionHistoryStore(
-                        store = sessionHistoryStore,
-                        serverUrlProvider = source::getServerUrl
-                    )
-                }
+
             } else {
                 controller.setStreamingAuthentication(
                     headersProvider = { url ->
@@ -86,13 +73,7 @@ class AppGraph private constructor(
     companion object {
         private fun createDependencies(context: Context, uiContext: Context): Dependencies {
             val serverProfileStore = ServerProfileStore(context)
-            val activeProfile = serverProfileStore.active()
-            val repository: TomeWardDataSource = when (activeProfile?.providerId) {
-                PROVIDER_KOMGA -> KomgaRepository(context)
-                PROVIDER_KAVITA -> KavitaRepository(context)
-                PROVIDER_GRIMMORY -> GrimmoryRepository(context)
-                else -> TomeWardRepository(context)
-            }
+            val repository: TomeWardDataSource = TomeWardRepository(context)
             val sessionHistoryStore = AudiobookSessionHistoryStore(context)
             val preferencesStore = AppPreferencesStore(context)
             val repositoryResolver = ProviderRepositoryResolver(context)
@@ -152,7 +133,6 @@ internal fun audioPlaybackOpenerForRepositoryType(
     opener: suspend (ReaderState, Boolean) -> Boolean
 ): (suspend (ReaderState, Boolean) -> Boolean)? {
     val supportsAudiobookPlayback =
-        TomeWardRepository::class.java.isAssignableFrom(repositoryType) ||
-            GrimmoryRepository::class.java.isAssignableFrom(repositoryType)
+        TomeWardRepository::class.java.isAssignableFrom(repositoryType)
     return opener.takeIf { supportsAudiobookPlayback }
 }

@@ -14,7 +14,7 @@ for path in root.glob("values*/strings*.xml"):
         if name not in identity_keys:
             continue
         value = "".join(element.itertext())
-        if "Tomeward" in value or "TomeWard" in value or "Tomeward Mobile" in value:
+        if "lagrange" in value.casefold() or "bookorbit" in value.casefold() or "Tomeward" in value:
             errors.append(f"{path}: {name}: stale identity")
         if name == "app_name" and value != "TomeWard Mobile":
             errors.append(f"{path}: {name}: expected TomeWard Mobile")

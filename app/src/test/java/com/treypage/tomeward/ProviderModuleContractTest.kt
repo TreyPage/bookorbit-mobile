@@ -2,7 +2,6 @@ package com.treypage.tomeward
 
 import com.treypage.tomeward.core.ProviderModules
 import com.treypage.tomeward.core.ProviderFeatureAvailability
-import com.treypage.tomeward.provider.kavita.kavitaFeatureAvailability
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,11 +26,4 @@ class ProviderModuleContractTest {
         assertFalse(ProviderFeatureAvailability(libraryBookCatalog = false).libraryBookCatalog)
     }
 
-    @Test
-    fun kavitaAdvertisesImplementedCatalogCapabilities() {
-        val availability = kavitaFeatureAvailability()
-
-        assertTrue(availability.libraryBookCatalog)
-        assertTrue(availability.seriesCatalog)
-    }
 }
