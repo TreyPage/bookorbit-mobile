@@ -688,7 +688,18 @@ class TomeWardRepositoryHelpersTest {
                 .toString(),
             "1.1.0"
         )
-        assertEquals(null, noCombinedApk?.apkDownloadUrl)
+        assertNull(noCombinedApk)
+        assertNull(parseGitHubReleaseUpdate(
+            JSONObject().put("tag_name", "v1.2.0").put("assets", JSONArray()).toString(),
+            "1.1.0"
+        ))
+        assertNull(parseGitHubReleaseUpdate(
+            JSONObject().put("tag_name", "v1.2.0").put("assets", JSONArray().put(
+                JSONObject().put("name", "Tomeward-Mobile-1.2.0.apk")
+                    .put("state", "starter").put("size", 0)
+                    .put("browser_download_url", "https://github.com/TreyPage/tomeward-mobile/releases/download/v1.2.0/Tomeward-Mobile-1.2.0.apk")
+            )).toString(), "1.1.0"
+        ))
         assertNull(parseGitHubReleaseUpdate(
             JSONObject().put("tag_name", "v1.1.0").toString(),
             "1.1.0"
