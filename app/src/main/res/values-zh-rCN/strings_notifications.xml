@@ -30,7 +30,7 @@
     <string name="notif_audiobook_start_failed">无法开始有声书播放。</string>
     <!-- Cover export messages -->
     <string name="notif_cover_unavailable">封面图片不可用</string>
-    <string name="notif_cover_saved">封面已保存到 Downloads/Lagrange Reader</string>
+    <string name="notif_cover_saved">封面已保存到 Downloads</string>
     <string name="notif_cover_save_failed">无法保存封面图片</string>
     <!-- App shell startup default (wired by the owning batch) -->
     <string name="notif_connecting">正在连接…</string>

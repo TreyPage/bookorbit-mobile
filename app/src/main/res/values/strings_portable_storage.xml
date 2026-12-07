@@ -16,5 +16,5 @@
     <string name="settings_download_location_new_downloads">New downloads will use %1$s.</string>
     <string name="settings_download_location_new_downloads_internal">New downloads will use internal app storage.</string>
     <string name="settings_download_location_select_failed">Unable to use the selected folder.</string>
-    <string name="settings_download_location_managed_subfolder">New downloads are stored in a Lagrange Reader folder inside this location. Android will ask for access when you choose a folder.</string>
+    <string name="settings_download_location_managed_subfolder">New downloads are stored in the app-managed subfolder inside this location. Android will ask for access when you choose a folder.</string>
 </resources>

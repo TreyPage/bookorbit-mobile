@@ -7,16 +7,16 @@
     <string name="release_download_in_progress">Загрузка обновления…</string>
     <string name="release_download_progress">Загрузка обновления: %1$d%%</string>
     <string name="release_download_unavailable">К этому выпуску не приложен совместимый APK.</string>
-    <string name="release_download_permission_required">Разрешите Lagrange устанавливать приложения из неизвестных источников. Затем вернитесь и снова нажмите «Скачать APK».</string>
+    <string name="release_download_permission_required">Разрешите TomeWard устанавливать приложения из неизвестных источников. Затем вернитесь и снова нажмите «Скачать APK».</string>
     <string name="release_download_failed">Не удалось скачать обновление.</string>
-    <string name="release_download_signer_mismatch">Lagrange заблокировал обновление: сертификат установленного приложения отличается от закреплённого сертификата выпуска. Чтобы перейти на официальный выпуск, сохраните важные данные, скачайте APK со страницы выпуска, удалите эту копию приложения и установите скачанный APK. При удалении локальные данные Lagrange будут потеряны.</string>
-    <string name="release_download_signer_unknown">Lagrange не смог проверить сертификат подписи этой копии, поэтому обновление через приложение заблокировано. Сохраните важные данные и откройте официальную страницу выпуска. Если Android откажет в установке, может потребоваться удалить эту копию. При удалении локальные данные будут потеряны.</string>
-    <string name="release_download_apk_verification_failed">Lagrange удалил скачанный APK: его пакет, версия или сертификат подписи не совпадали с ожидаемыми. Файл не был передан Android для установки. Откройте официальную страницу выпуска и проверьте доступный файл.</string>
+    <string name="release_download_signer_mismatch">TomeWard заблокировал обновление: сертификат установленного приложения отличается от закреплённого сертификата выпуска. Чтобы перейти на официальный выпуск, сохраните важные данные, скачайте APK со страницы выпуска, удалите эту копию приложения и установите скачанный APK. При удалении локальные данные TomeWard будут потеряны.</string>
+    <string name="release_download_signer_unknown">TomeWard не смог проверить сертификат подписи этой копии, поэтому обновление через приложение заблокировано. Сохраните важные данные и откройте официальную страницу выпуска. Если Android откажет в установке, может потребоваться удалить эту копию. При удалении локальные данные будут потеряны.</string>
+    <string name="release_download_apk_verification_failed">TomeWard удалил скачанный APK: его пакет, версия или сертификат подписи не совпадали с ожидаемыми. Файл не был передан Android для установки. Откройте официальную страницу выпуска и проверьте доступный файл.</string>
     <string name="release_download_open_release">Открыть официальную страницу выпуска</string>
     <string name="release_download_browser_unavailable">Нет браузера, чтобы открыть страницу выпуска на GitHub.</string>
     <string name="shell_update_ignore">Пропустить</string>
     <!-- App shell: startup and loading -->
-    <string name="shell_tagline">Читалка Lagrange</string>
+    <string name="shell_tagline">Читалка TomeWard</string>
     <string name="shell_loading_library">Загрузка библиотеки…</string>
     <string name="shell_back">Назад</string>
     <!-- App shell: library browser -->

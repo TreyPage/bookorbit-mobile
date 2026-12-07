@@ -16,5 +16,5 @@
     <string name="settings_download_location_new_downloads">Папка для новых загрузок: %1$s.</string>
     <string name="settings_download_location_new_downloads_internal">Новые загрузки будут сохраняться во внутреннем хранилище приложения.</string>
     <string name="settings_download_location_select_failed">Не удалось использовать выбранную папку.</string>
-    <string name="settings_download_location_managed_subfolder">Новые загрузки сохраняются во вложенной папке Lagrange Reader. При выборе папки Android запросит доступ.</string>
+    <string name="settings_download_location_managed_subfolder">Новые загрузки сохраняются во вложенной папке приложения. При выборе папки Android запросит доступ.</string>
 </resources>
