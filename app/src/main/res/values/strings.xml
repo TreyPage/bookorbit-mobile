@@ -204,6 +204,4 @@
     <string name="native_capabilities_failed">Could not check server permissions. Close and reopen this menu to retry.</string>
     <string name="native_low_resource_title">Low-resource mode</string>
     <string name="native_low_resource_summary">Reduce animations, cover memory and Home previews. Pause automatic metadata and cover warming; manual downloads and reading sync remain available.</string>
-    <string name="native_request_missing_audio">Request missing audiobook</string>
-    <string name="native_request_missing_ebook">Request missing ebook</string>
 </resources>

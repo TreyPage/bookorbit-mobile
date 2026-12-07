@@ -32,7 +32,7 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
 @Composable
-private fun NativeServerDialog(title: String, onClose: () -> Unit, onBack: () -> Unit = onClose,
+internal fun NativeServerDialog(title: String, onClose: () -> Unit, onBack: () -> Unit = onClose,
     content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(modifier = Modifier.fillMaxSize()) {
@@ -47,7 +47,7 @@ private fun NativeServerDialog(title: String, onClose: () -> Unit, onBack: () ->
     }
 }
 
-private fun NativeRequestMedium.labelRes(): Int = when (this) {
+internal fun NativeRequestMedium.labelRes(): Int = when (this) {
     NativeRequestMedium.EBOOK -> R.string.native_request_ebook
     NativeRequestMedium.AUDIOBOOK -> R.string.native_request_audiobook
 }
@@ -79,6 +79,7 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, ima
     var searchComplete by remember { mutableStateOf(false) }
     var availabilityRevision by remember { mutableIntStateOf(0) }
     var searchJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var seriesBatch by remember { mutableStateOf<List<NativeRequestGroup>?>(null) }
     LaunchedEffect(api, groups, media, searchComplete, availabilityRevision) {
         groupAvailability = emptyMap()
         if (searchComplete && groups.isNotEmpty() && media.isNotEmpty()) {
@@ -123,6 +124,14 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, ima
     }
     LaunchedEffect(initialRequest) {
         initialRequest?.let { choose(it.first) }
+    }
+    seriesBatch?.let { batch ->
+        NativeSeriesRequestsDialog(api, batch, media, language, onClose = {
+            seriesBatch = null
+            availabilityRevision++
+            selected?.let { choose(it) }
+        })
+        return
     }
     NativeServerDialog(stringResource(R.string.native_requests_title), onClose,
         onBack = { if (selected != null) { if (!busy) clearSelection() } else onClose() }) {
@@ -247,6 +256,12 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, ima
                             Text(candidate.title, style = MaterialTheme.typography.titleMedium)
                             if (candidate.authors.isNotEmpty()) Text(candidate.authors.joinToString())
                             NativeRequestCover(candidate.coverUrl, imageLoader)
+                            val seriesMatches = matchingNativeSeries(candidate, groups)
+                            if (seriesMatches.size > 1) {
+                                TextButton(enabled = !busy, onClick = { seriesBatch = seriesMatches }) {
+                                    Text(stringResource(R.string.native_series_request_title))
+                                }
+                            }
                             selectedGroup?.takeIf { it.editions.size > 1 }?.let { group ->
                                 Text(stringResource(R.string.native_request_editions), style = MaterialTheme.typography.titleSmall)
                                 group.editions.forEach { edition ->
