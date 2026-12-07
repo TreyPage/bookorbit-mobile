@@ -179,6 +179,18 @@ class AppCoordinator internal constructor(
     private fun cacheModule(): CacheModule? = cacheModuleResolver?.invoke(repository)
     private fun featureAvailability(): ProviderFeatureAvailability =
         featureAvailabilityResolver?.invoke(repository) ?: ProviderFeatureAvailability()
+    internal fun nativeServerFeaturesAvailable(): Boolean = repository is BookOrbitRepository
+
+    internal suspend fun executeNativeServerRequest(path: String, method: String, body: String?): String {
+        val source = repository as? BookOrbitRepository ?: error("Unsupported provider for native server tools")
+        return try {
+            source.executeAuthenticatedJsonRequest(path, method, body)
+        } catch (failure: AuthenticationRequiredException) {
+            recoverExpiredSession()
+            throw failure
+        }
+    }
+
     fun libraryBookCatalogAvailable(): Boolean = featureAvailability().libraryBookCatalog
     fun seriesCatalogAvailable(): Boolean = featureAvailability().seriesCatalog
     private fun providerSessionModule(): ProviderSessionModule? = providerSessionModuleResolver?.invoke(repository)

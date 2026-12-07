@@ -1,0 +1,404 @@
+package com.vangeaux.lagrange
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.json.JSONObject
+
+@Composable
+private fun NativeServerDialog(title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(modifier = Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    TextButton(onClick = onClose) { Text(stringResource(R.string.common_close)) }
+                }
+                content()
+            }
+        }
+    }
+}
+
+private fun NativeRequestMedium.labelRes(): Int = when (this) {
+    NativeRequestMedium.EBOOK -> R.string.native_request_ebook
+    NativeRequestMedium.AUDIOBOOK -> R.string.native_request_audiobook
+}
+
+private fun NativeTool.labelRes(): Int = when (this) {
+    NativeTool.VERIFICATION -> R.string.native_tool_verification
+    NativeTool.CHAPTERS -> R.string.native_tool_chapters
+    NativeTool.INTEGRITY -> R.string.native_tool_integrity
+}
+
+private fun Throwable.rethrowCancellation() {
+    if (this is CancellationException) throw this
+}
+
+@Composable
+internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var title by remember { mutableStateOf("") }
+    var author by remember { mutableStateOf("") }
+    var isbn by remember { mutableStateOf("") }
+    var media by remember { mutableStateOf(setOf(NativeRequestMedium.EBOOK, NativeRequestMedium.AUDIOBOOK)) }
+    var candidates by remember { mutableStateOf<List<NativeRequestCandidate>>(emptyList()) }
+    var selected by remember { mutableStateOf<NativeRequestCandidate?>(null) }
+    var availability by remember { mutableStateOf<Map<NativeRequestMedium, NativeRequestAvailability>>(emptyMap()) }
+    var busy by remember { mutableStateOf(false) }
+    var searched by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf(false) }
+    var submitted by remember { mutableStateOf<Set<NativeRequestMedium>>(emptySet()) }
+    fun clearSelection() {
+        selected = null
+        availability = emptyMap()
+        submitted = emptySet()
+        error = false
+    }
+    fun choose(candidate: NativeRequestCandidate) {
+        selected = candidate
+        availability = emptyMap()
+        submitted = emptySet()
+        error = false
+        busy = true
+        scope.launch {
+            try {
+                availability = api.availability(candidate, NativeRequestMedium.entries.filter { it in media })
+            } catch (failure: Exception) {
+                failure.rethrowCancellation()
+                error = true
+            } finally {
+                busy = false
+            }
+        }
+    }
+    NativeServerDialog(stringResource(R.string.native_requests_title), onClose) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                OutlinedTextField(title, { title = it.take(500); clearSelection(); candidates = emptyList(); searched = false },
+                    Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
+                    label = { Text(stringResource(R.string.native_request_title)) })
+                OutlinedTextField(author, { author = it.take(255); clearSelection(); candidates = emptyList(); searched = false },
+                    Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
+                    label = { Text(stringResource(R.string.native_request_author)) })
+                OutlinedTextField(isbn, { isbn = it.take(30); clearSelection(); candidates = emptyList(); searched = false },
+                    Modifier.fillMaxWidth(), enabled = !busy, singleLine = true,
+                    label = { Text(stringResource(R.string.native_request_isbn)) })
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NativeRequestMedium.entries.forEach { medium ->
+                        Checkbox(checked = medium in media, enabled = !busy, onCheckedChange = { checked ->
+                            media = if (checked) media + medium else media - medium
+                            clearSelection()
+                            candidates = emptyList()
+                            searched = false
+                        })
+                        Text(stringResource(medium.labelRes()))
+                    }
+                }
+                Button(
+                    enabled = !busy && media.isNotEmpty() && listOf(title, author, isbn).any { it.isNotBlank() },
+                    onClick = {
+                        clearSelection()
+                        busy = true
+                        searched = false
+                        candidates = emptyList()
+                        scope.launch {
+                            try {
+                                candidates = api.search(title, author, isbn, media)
+                                searched = true
+                            } catch (failure: Exception) {
+                                failure.rethrowCancellation()
+                                error = true
+                            } finally { busy = false }
+                        }
+                    }
+                ) { Text(stringResource(R.string.native_request_search)) }
+                TextButton(enabled = !busy && media.isNotEmpty() && title.isNotBlank(), onClick = {
+                    val normalizedIsbn = isbn.replace("-", "").replace(" ", "")
+                    choose(NativeRequestCandidate(title.trim(), listOf(author.trim()).filter { it.isNotEmpty() },
+                        isbn10 = normalizedIsbn.takeIf { it.length == 10 },
+                        isbn13 = normalizedIsbn.takeIf { it.length == 13 }))
+                }) { Text(stringResource(R.string.native_request_manual)) }
+                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (error) {
+                    Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
+                    selected?.let { candidate ->
+                        TextButton(enabled = !busy, onClick = { choose(candidate) }) { Text(stringResource(R.string.common_retry)) }
+                    }
+                }
+                if (searched && candidates.isEmpty()) Text(stringResource(R.string.native_request_no_results))
+            }
+            selected?.let { candidate ->
+                item {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(candidate.title, style = MaterialTheme.typography.titleMedium)
+                            if (candidate.authors.isNotEmpty()) Text(candidate.authors.joinToString())
+                            media.forEach { medium ->
+                                val result = availability[medium]
+                                val stateRes = when {
+                                    medium in submitted -> R.string.native_request_sent
+                                    result == null -> R.string.native_request_check_required
+                                    result.owned -> R.string.native_request_owned
+                                    result.alreadySubscribed -> R.string.native_request_existing
+                                    else -> R.string.native_request_available
+                                }
+                                Text(stringResource(R.string.native_request_availability, stringResource(medium.labelRes()), stringResource(stateRes)))
+                            }
+                            val allowed = media.filter { availability[it]?.canRequest == true }.toSet()
+                            Button(enabled = !busy && submitted.isEmpty() && allowed.isNotEmpty() && availability.keys.containsAll(media), onClick = {
+                                busy = true
+                                error = false
+                                scope.launch {
+                                    try {
+                                        // Check again immediately before the mutation. The server remains authoritative.
+                                        val latest = api.availability(candidate, NativeRequestMedium.entries.filter { it in allowed })
+                                        availability = availability + latest
+                                        val remaining = allowed.filter { latest[it]?.canRequest == true }.toSet()
+                                        if (remaining.isNotEmpty()) {
+                                            api.submit(candidate, remaining)
+                                            submitted = remaining
+                                        }
+                                    } catch (failure: Exception) {
+                                        failure.rethrowCancellation()
+                                        error = true
+                                    } finally { busy = false }
+                                }
+                            }) { Text(stringResource(R.string.native_request_submit)) }
+                            if (submitted.isNotEmpty()) Text(stringResource(R.string.native_request_success))
+                        }
+                    }
+                }
+            }
+            items(candidates) { candidate ->
+                Card(Modifier.fillMaxWidth().clickable(enabled = !busy) { choose(candidate) }) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(candidate.title, style = MaterialTheme.typography.titleMedium)
+                        if (candidate.authors.isNotEmpty()) Text(candidate.authors.joinToString())
+                        Text(listOfNotNull(candidate.provider, candidate.isbn13 ?: candidate.isbn10).joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NativeToolStatus(tool: NativeTool, state: JSONObject) {
+    val status = when {
+        tool == NativeTool.CHAPTERS && nativeToolIsRunning(tool, state) -> "running"
+        tool == NativeTool.CHAPTERS -> "idle"
+        else -> state.optString("status", "idle")
+    }
+    val label = when (status) {
+        "running" -> R.string.native_status_running
+        "waiting_for_provider" -> R.string.native_status_waiting
+        "completed" -> R.string.native_status_completed
+        "failed" -> R.string.native_status_failed
+        else -> R.string.native_status_idle
+    }
+    Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
+    if (nativeToolIsRunning(tool, state)) LinearProgressIndicator(Modifier.fillMaxWidth())
+    when (tool) {
+        NativeTool.VERIFICATION -> {
+            Text(stringResource(R.string.native_verify_counts, state.optInt("processed"), state.optInt("matches"),
+                state.optInt("mismatches"), state.optInt("inconclusive"), state.optInt("errors")))
+            if (!state.isNull("lastError")) Text(state.optString("lastError"), color = MaterialTheme.colorScheme.error)
+        }
+        NativeTool.CHAPTERS -> {
+            val finished = state.optJSONObject("finished") ?: JSONObject()
+            Text(stringResource(R.string.native_chapter_counts, state.optInt("queued"), finished.optInt("applied"),
+                finished.optInt("review"), finished.optInt("not_found"), finished.optInt("failed"), finished.optInt("skipped")))
+            state.optJSONObject("processing")?.let { current ->
+                if (!current.isNull("title")) Text(current.optString("title"))
+            }
+        }
+        NativeTool.INTEGRITY -> {
+            state.optJSONObject("summary")?.let { summary ->
+                Text(stringResource(R.string.native_integrity_counts, summary.optInt("duplicateFormatGroups"),
+                    summary.optInt("orphanedFiles"), summary.optInt("emptyBookFolders"), summary.optInt("sidecarEntries")))
+            }
+            if (!state.isNull("errorMessage")) Text(state.optString("errorMessage"), color = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+@Composable
+internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit) {
+    var showReview by remember { mutableStateOf(false) }
+    if (showReview) {
+        NativeVerificationReviewDialog(api, onClose = { showReview = false })
+        return
+    }
+    val scope = rememberCoroutineScope()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val states = remember { mutableStateMapOf<NativeTool, JSONObject>() }
+    val failures = remember { mutableStateMapOf<NativeTool, Boolean>() }
+    val lock = remember { Mutex() }
+    var busy by remember { mutableStateOf<NativeTool?>(null) }
+
+    suspend fun refresh(tool: NativeTool) {
+        try {
+            states[tool] = api.status(tool)
+            failures[tool] = false
+        } catch (failure: Exception) {
+            failure.rethrowCancellation()
+            failures[tool] = true
+        }
+    }
+    LaunchedEffect(api, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                lock.withLock { NativeTool.entries.forEach { refresh(it) } }
+                delay(if (states.any { (tool, state) -> nativeToolIsRunning(tool, state) }) 5000 else 20000)
+            }
+        }
+    }
+    NativeServerDialog(stringResource(R.string.native_tools_title), onClose) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(NativeTool.entries) { tool ->
+                val state = states[tool]
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(tool.labelRes()), style = MaterialTheme.typography.titleMedium)
+                        if (state != null) NativeToolStatus(tool, state)
+                        if (failures[tool] == true) Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
+                        if (state == null && failures[tool] != true) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        Button(enabled = busy == null && state != null && failures[tool] != true && !nativeToolIsRunning(tool, state), onClick = {
+                            busy = tool
+                            scope.launch {
+                                try {
+                                    lock.withLock {
+                                        api.start(tool)
+                                        refresh(tool)
+                                    }
+                                } catch (failure: Exception) {
+                                    failure.rethrowCancellation()
+                                    failures[tool] = true
+                                } finally { busy = null }
+                            }
+                        }) { Text(stringResource(R.string.native_tool_run)) }
+                        TextButton(enabled = busy == null, onClick = {
+                            busy = tool
+                            scope.launch {
+                                try { lock.withLock { refresh(tool) } }
+                                finally { busy = null }
+                            }
+                        }) { Text(stringResource(R.string.native_tool_refresh)) }
+                        if (tool == NativeTool.VERIFICATION) {
+                            TextButton(enabled = busy == null && state != null && failures[tool] != true,
+                                onClick = { showReview = true }) { Text(stringResource(R.string.native_review_title)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var page by remember { mutableIntStateOf(1) }
+    var revision by remember { mutableIntStateOf(0) }
+    var data by remember { mutableStateOf<JSONObject?>(null) }
+    var busy by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf(false) }
+    var pending by remember { mutableStateOf<Pair<Int, String>?>(null) }
+
+    LaunchedEffect(api, page, revision) {
+        busy = true
+        error = false
+        try {
+            data = api.reviewPage(page)
+            if (page > 1 && data?.optJSONArray("items")?.length() == 0) page--
+        } catch (failure: Exception) {
+            failure.rethrowCancellation()
+            error = true
+        } finally { busy = false }
+    }
+    NativeServerDialog(stringResource(R.string.native_review_title), onClose) {
+        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (error) {
+            Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
+            TextButton(enabled = !busy, onClick = { revision++ }) { Text(stringResource(R.string.common_retry)) }
+        }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val entries = data?.optJSONArray("items")?.objects().orEmpty()
+            if (entries.isEmpty() && !busy && !error) item { Text(stringResource(R.string.native_review_empty)) }
+            items(entries) { entry ->
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(if (entry.isNull("title")) stringResource(R.string.native_review_unknown) else entry.optString("title"),
+                            style = MaterialTheme.typography.titleMedium)
+                        if (!entry.isNull("format")) Text(entry.optString("format"))
+                        if (!entry.isNull("detectedTitle")) Text(stringResource(R.string.native_review_detected, entry.optString("detectedTitle")))
+                        if (!entry.isNull("detectedAuthor")) Text(entry.optString("detectedAuthor"))
+                        if (!entry.isNull("explanation")) Text(entry.optString("explanation"))
+                        val fileId = entry.optInt("fileId")
+                        if (fileId > 0) {
+                            TextButton(enabled = !busy && !error, onClick = { pending = fileId to "false_positive" }) {
+                                Text(stringResource(R.string.native_review_false_positive))
+                            }
+                            TextButton(enabled = !busy && !error, onClick = { pending = fileId to "confirmed_mismatch" }) {
+                                Text(stringResource(R.string.native_review_confirm_mismatch))
+                            }
+                            TextButton(enabled = !busy && !error, onClick = { pending = fileId to "needs_recheck" }) {
+                                Text(stringResource(R.string.native_review_recheck))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            TextButton(enabled = page > 1 && !busy, onClick = { page-- }) { Text(stringResource(R.string.native_review_previous)) }
+            Text(stringResource(R.string.native_review_page, page))
+            TextButton(enabled = !busy && page < (data?.optInt("totalPages") ?: 0), onClick = { page++ }) {
+                Text(stringResource(R.string.native_review_next))
+            }
+        }
+        pending?.let { (fileId, status) ->
+            AlertDialog(
+                onDismissRequest = { pending = null },
+                title = { Text(stringResource(R.string.native_review_confirm_title)) },
+                text = { Text(stringResource(when (status) {
+                    "false_positive" -> R.string.native_review_false_positive
+                    "confirmed_mismatch" -> R.string.native_review_confirm_mismatch
+                    else -> R.string.native_review_recheck
+                })) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pending = null
+                        busy = true
+                        error = false
+                        scope.launch {
+                            try { api.review(fileId, status); revision++ }
+                            catch (failure: Exception) { failure.rethrowCancellation(); error = true }
+                            finally { busy = false }
+                        }
+                    }) { Text(stringResource(R.string.native_review_confirm)) }
+                },
+                dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.common_cancel)) } }
+            )
+        }
+    }
+}

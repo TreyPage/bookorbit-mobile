@@ -1239,7 +1239,8 @@ internal fun NativeLibraryBrowserScreen(
     onForgetSavedLoginCredentials: () -> Unit = {},
     bookDetailRequest: AudioBookDetailRequest? = null,
     onBookDetailRequestConsumed: (Long) -> Unit = {},
-    bottomOverlay: (@Composable () -> Unit)? = null
+    bottomOverlay: (@Composable () -> Unit)? = null,
+    nativeServerRequest: NativeServerRequest? = null
 ) {
     val context = LocalContext.current
     val hostView = LocalView.current
@@ -1282,7 +1283,11 @@ internal fun NativeLibraryBrowserScreen(
     val filteredBooks = remoteSearchResults.orEmpty()
     var showLibraryPicker by rememberSaveable { mutableStateOf(false) }
     var showMoreMenu by rememberSaveable { mutableStateOf(false) }
-    var showServerManagement by remember(state.serverUrl, state.profileId) { mutableStateOf(false) }
+    var showNativeRequests by remember(state.serverUrl, state.profileId) { mutableStateOf(false) }
+    var showNativeTools by remember(state.serverUrl, state.profileId) { mutableStateOf(false) }
+    val nativeServerApi = remember(state.serverUrl, state.profileId, nativeServerRequest != null) {
+        nativeServerRequest?.let(::NativeServerApi)
+    }
     var showProfileMenu by rememberSaveable { mutableStateOf(false) }
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     var libraryTab by rememberSaveable { mutableStateOf(LibraryTab.RECOMMENDED) }
@@ -1564,8 +1569,9 @@ internal fun NativeLibraryBrowserScreen(
         }
     }
 
-    if (showServerManagement && !state.isOfflineSnapshot && !appPreferences.readingFocusMode) {
-        ServerManagementDialog(state.serverUrl, onClose = { showServerManagement = false })
+    if (nativeServerApi != null && !state.isOfflineSnapshot && !appPreferences.readingFocusMode) {
+        if (showNativeRequests) NativeRequestsDialog(nativeServerApi, onClose = { showNativeRequests = false })
+        if (showNativeTools) NativeToolsDialog(nativeServerApi, onClose = { showNativeTools = false })
     }
 
     if (showMoreMenu) {
@@ -1583,9 +1589,13 @@ internal fun NativeLibraryBrowserScreen(
             MoreMenu(
                 seriesAvailable = seriesCatalogAvailable,
                 authorsAvailable = authorsAvailable,
-                onManageServer = if (state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
+                onNativeRequests = if (nativeServerApi == null || state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
                     showMoreMenu = false
-                    showServerManagement = true
+                    showNativeRequests = true
+                }),
+                onNativeTools = if (nativeServerApi == null || state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
+                    showMoreMenu = false
+                    showNativeTools = true
                 }),
                 onCollections = {
                     showMoreMenu = false
@@ -2770,7 +2780,8 @@ private fun MoreMenu(
     onAuthors: () -> Unit,
     onAnnotations: () -> Unit,
     onLocalBooks: () -> Unit,
-    onManageServer: (() -> Unit)? = null
+    onNativeRequests: (() -> Unit)? = null,
+    onNativeTools: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -2782,11 +2793,18 @@ private fun MoreMenu(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             style = MaterialTheme.typography.headlineSmall
         )
-        if (onManageServer != null) {
+        if (onNativeRequests != null) {
             ListItem(
-                headlineContent = { Text(stringResource(R.string.management_title)) },
+                headlineContent = { Text(stringResource(R.string.native_requests_title)) },
+                leadingContent = { Icon(Icons.Default.Search, contentDescription = null) },
+                modifier = Modifier.testTag("more-menu-requests").clickable(onClick = onNativeRequests)
+            )
+        }
+        if (onNativeTools != null) {
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.native_tools_title)) },
                 leadingContent = { Icon(Icons.Default.Settings, contentDescription = null) },
-                modifier = Modifier.testTag("more-menu-manage-server").clickable(onClick = onManageServer)
+                modifier = Modifier.testTag("more-menu-tools").clickable(onClick = onNativeTools)
             )
         }
         ListItem(
