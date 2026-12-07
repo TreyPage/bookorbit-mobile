@@ -3807,10 +3807,17 @@ private fun AvailableFormatsLabel(
 ) {
     if (formats.isEmpty()) return
     val downloadedAltText = stringResource(R.string.browse_downloaded)
+    val dualFormat = formats.any { it.equals("AUDIO", ignoreCase = true) } &&
+        formats.any { it.uppercase() in setOf("EPUB", "KEPUB", "PDF") }
+    val bothLabel = stringResource(R.string.browse_both_formats)
+    val displayFormats = if (dualFormat) listOf(bothLabel) else formats
+    val displayDownloaded = if (dualFormat) {
+        if (formats.all { it in downloadedFormats }) setOf(bothLabel) else emptySet()
+    } else downloadedFormats
     val label = buildAnnotatedString {
-        formats.forEachIndexed { index, format ->
+        displayFormats.forEachIndexed { index, format ->
             if (index > 0) append(" · ")
-            if (format in downloadedFormats) {
+            if (format in displayDownloaded) {
                 appendInlineContent("download-$format", downloadedAltText)
                 append(" ")
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)) {
@@ -3821,7 +3828,7 @@ private fun AvailableFormatsLabel(
             }
         }
     }
-    val inlineContent = downloadedFormats.associateWith { format ->
+    val inlineContent = displayDownloaded.associateWith { format ->
         "download-$format" to InlineTextContent(
             placeholder = Placeholder(14.sp, 14.sp, PlaceholderVerticalAlign.TextCenter)
         ) {
@@ -3850,7 +3857,6 @@ private fun AvailableFormatsLabel(
         inlineContent = inlineContent,
         modifier = modifier
             .fillMaxWidth()
-            .then(if (LocalReduceMotion.current) Modifier else Modifier.basicMarquee(iterations = Int.MAX_VALUE))
             .semantics {
                 contentDescription = buildString {
                     append(availableFormatsDescription)
