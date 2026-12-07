@@ -20,7 +20,7 @@
     <string name="settings_opening_screen">Default opening screen</string>
     <string name="settings_opening_screen_summary">Used the next time the app starts</string>
     <string name="settings_show_on_deck">Show On deck</string>
-    <string name="settings_show_on_deck_summary">Used locally because BookOrbit shelf synchronization is off</string>
+    <string name="settings_show_on_deck_summary">Used locally because server shelf synchronization is off</string>
     <string name="settings_reduce_motion">Reduce motion</string>
     <string name="settings_reduce_motion_summary">Use immediate catalog jumps instead of animated scrolling</string>
     <string name="settings_library_card_size">Library card size</string>
@@ -158,7 +158,7 @@
     <string name="settings_reader_group_collapse">Collapse %1$s</string>
     <string name="settings_reading_direction">Reading direction</string>
     <string name="settings_prefer_server_progress">Prefer server progress when reopening</string>
-    <string name="settings_prefer_server_progress_summary">Use newer server progress when reopening. Server progress can be approximate when BookOrbit does not provide an exact EPUB locator.</string>
+    <string name="settings_prefer_server_progress_summary">Use newer server progress when reopening. Server progress can be approximate when the server does not provide an exact EPUB locator.</string>
     <string name="settings_typography">Typography</string>
     <string name="settings_text_size">Text size %1$s</string>
     <string name="settings_page_margins">Page margins</string>
@@ -236,9 +236,9 @@
 
     <!-- About screen -->
     <string name="settings_about_eyebrow">About</string>
-    <string name="settings_about_title">Tomeward Mobile</string>
+    <string name="settings_about_title">TomeWard Mobile</string>
     <string name="settings_about_intro">An independent native Android reader and audiobook player for supported library servers.</string>
-    <string name="settings_about_description">Tomeward Mobile is a modified version of Lagrange Reader, with native reading, listening, downloads and offline support.</string>
+    <string name="settings_about_description">TomeWard Mobile is the native companion to TomeWard, with reading, listening, downloads, offline support, requests and library tools.</string>
     <string name="settings_about_build_info">Build information</string>
     <string name="settings_about_version">Version %1$s (%2$d)</string>
     <string name="settings_about_connected_server">Connected server</string>
@@ -253,7 +253,7 @@
     <string name="settings_about_acknowledgements_body">Thanks to the Lagrange Reader and BookOrbit maintainers and contributors, the Readium Foundation, and the Android and Kotlin open-source communities.</string>
     <string name="settings_about_acknowledgements_libraries">The app uses BookOrbit, Readium, AndroidX, Jetpack Compose, Kotlin, Media3, OkHttp, Room, and other open-source libraries. Their respective licenses and notices remain authoritative.</string>
     <string name="settings_about_project_links">Project links</string>
-    <string name="settings_about_link_github">Tomeward Mobile source code</string>
+    <string name="settings_about_link_github">TomeWard Mobile source code</string>
     <string name="settings_about_link_bookorbit">BookOrbit on GitHub</string>
     <string name="settings_about_link_readium">Readium Foundation</string>
     <string name="settings_about_link_license">GPLv3 license</string>

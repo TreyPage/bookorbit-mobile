@@ -12,7 +12,7 @@
     <string name="secondary_statistics_unavailable">Statistics aren\'t available on this server version.</string>
     <string name="secondary_statistics_error">Statistics couldn\'t be loaded.</string>
     <string name="secondary_statistics_title">Your statistics</string>
-    <string name="secondary_statistics_subtitle">Reading activity reported by BookOrbit.</string>
+    <string name="secondary_statistics_subtitle">Reading activity reported by your server.</string>
     <string name="secondary_statistics_no_summary">No summary data is available yet.</string>
     <string name="secondary_statistics_library_progress">Library progress</string>
     <string name="secondary_statistics_tracked_books">Tracked books</string>

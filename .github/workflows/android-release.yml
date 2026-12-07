@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -99,4 +100,9 @@ jobs:
           if [[ "$release_version" == *-* ]]; then
             release_flags+=(--prerelease)
           fi
-          gh release create "$GITHUB_REF_NAME" $RELEASE_ASSETS "${release_flags[@]}" --verify-tag --notes-file "$release_notes" --title "Tomeward Mobile ${release_version}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $RELEASE_ASSETS --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file "$release_notes" --title "TomeWard Mobile ${release_version}"
+          else
+            gh release create "$GITHUB_REF_NAME" $RELEASE_ASSETS "${release_flags[@]}" --verify-tag --notes-file "$release_notes" --title "TomeWard Mobile ${release_version}"
+          fi

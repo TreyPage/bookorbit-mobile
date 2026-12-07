@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tomeward Mobile</string>
+    <string name="app_name">TomeWard Mobile</string>
     <string name="settings_category_permissions">Permissions</string>
-    <string name="settings_category_permissions_summary">Android permissions used by Tomeward Mobile</string>
-    <string name="settings_permissions_summary">Android permissions used by Tomeward Mobile</string>
+    <string name="settings_category_permissions_summary">Android permissions used by TomeWard Mobile</string>
+    <string name="settings_permissions_summary">Android permissions used by TomeWard Mobile</string>
     <string name="settings_permissions_enabled">Enabled</string>
     <string name="settings_permissions_not_enabled">Not enabled</string>
     <string name="settings_permissions_open_system">Open Android settings</string>
@@ -57,7 +57,7 @@
 
     <!-- Login -->
     <string name="login_title">Sign in</string>
-    <string name="login_tagline">a BookOrbit reader</string>
+    <string name="login_tagline">Your personal library</string>
     <string name="login_username_label">Username</string>
     <string name="login_password_label">Password</string>
     <string name="login_username_description">%1$s username</string>
@@ -77,7 +77,7 @@
 
     <!-- Server-hosted sign-in dialog -->
     <string name="signin_server_title">Server sign-in</string>
-    <string name="signin_wait_notice">After successful sign-in, wait for Tomeward Mobile to verify your session. This sign-in window will close automatically when verification is complete.</string>
+    <string name="signin_wait_notice">After successful sign-in, wait for TomeWard Mobile to verify your session. This sign-in window will close automatically when verification is complete.</string>
     <string name="signin_server_address_invalid">The server address is not configured correctly.</string>
     <string name="signin_page_load_failed">The sign-in page could not be loaded. Check your connection and try again.</string>
     <string name="signin_http_error">The sign-in page returned HTTP %1$d.</string>
@@ -108,7 +108,7 @@
     <string name="language_russian" translatable="false">Русский</string>
 
     <!-- Content descriptions -->
-    <string name="cd_lagrange_logo">Tomeward Mobile logo</string>
+    <string name="cd_lagrange_logo">TomeWard Mobile logo</string>
     <string name="cd_open_library_selector">Open library selector</string>
     <string name="settings_category_playback">Playback</string>
     <string name="settings_category_playback_summary">Speed tracking, progress scaling, and Android Auto options</string>
