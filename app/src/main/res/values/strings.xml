@@ -31,7 +31,7 @@
     <!-- Server setup -->
     <string name="setup_title_connect">Connect</string>
     <string name="setup_eyebrow_private_reader">Private reader</string>
-    <string name="setup_tagline_your_library">Your library, in orbit.</string>
+    <string name="setup_tagline_your_library">Your library, your way.</string>
     <string name="setup_intro">Connect securely to %1$s. Your library stays on your server; this app is your reading window.</string>
     <string name="setup_your_provider_server">your %1$s server</string>
     <string name="setup_your_server">your server</string>

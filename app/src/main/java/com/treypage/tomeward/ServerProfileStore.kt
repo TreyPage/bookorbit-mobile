@@ -26,7 +26,7 @@ fun serverProviderDisplayName(providerId: String): String = when (providerId) {
     PROVIDER_KAVITA -> "Kavita"
     PROVIDER_GRIMMORY -> "Grimmory"
     PROVIDER_TOMEWARD -> "TomeWard"
-    PROVIDER_BOOKORBIT -> "TomeWard"
+    "bookorbit" -> "TomeWard"
     else -> "server"
 }
 
@@ -94,8 +94,8 @@ class ServerProfileStore(context: Context) {
         return ServerProfile(
             id = id,
             serverUrl = url,
-            providerId = optString("providerId", "tomeward"),
-            displayName = optString("displayName", url).ifBlank { url },
+            providerId = optString("providerId", "tomeward").let { if (it.equals("bookorbit", ignoreCase = true)) PROVIDER_TOMEWARD else it },
+            displayName = optString("displayName", url).ifBlank { url }.let { if (it.equals("bookorbit", ignoreCase = true)) "TomeWard" else it },
             selectedLibraryId = optString("selectedLibraryId").takeIf { it.isNotBlank() },
             lastUsedAtMillis = optLong("lastUsedAtMillis", 0L)
         )
