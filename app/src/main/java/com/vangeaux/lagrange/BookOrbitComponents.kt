@@ -64,7 +64,7 @@ internal fun BookOrbitTopBar(
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
-                            text = "LAGRANGE",
+                            text = stringResource(R.string.app_name).uppercase(java.util.Locale.ROOT),
                             color = MaterialTheme.colorScheme.secondary,
                             style = MaterialTheme.typography.labelSmall
                         )
