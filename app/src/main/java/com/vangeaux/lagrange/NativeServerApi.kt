@@ -83,7 +83,7 @@ internal fun groupNativeRequests(candidates: List<NativeRequestCandidate>): List
         })
     }
 
-internal fun nativeMetadataSearchPath(title: String, author: String, isbn: String, media: Set<NativeRequestMedium>): String {
+internal fun nativeMetadataSearchPath(title: String, author: String, isbn: String, media: Set<NativeRequestMedium>, boundedSearch: Boolean = true): String {
     require(media.isNotEmpty())
     require(listOf(title, author, isbn).any { it.isNotBlank() })
     val query = buildList {
@@ -92,7 +92,7 @@ internal fun nativeMetadataSearchPath(title: String, author: String, isbn: Strin
         if (isbn.isNotBlank()) add("isbn" to isbn.trim())
         if (media.size == 1) add("mediaKind" to media.first().wire)
         else add("mediaKinds" to NativeRequestMedium.entries.filter { it in media }.joinToString(",") { it.wire })
-        add("resultsPerProvider" to "5")
+        if (boundedSearch) add("resultsPerProvider" to "5")
     }.joinToString("&") { (key, value) -> key + "=" + URLEncoder.encode(value, "UTF-8") }
     return "/api/v1/metadata-fetch/stream?" + query
 }
@@ -151,8 +151,19 @@ internal fun nativeToolIsRunning(tool: NativeTool, status: JSONObject): Boolean 
     }
 
 internal class NativeServerApi(private val request: NativeServerRequest) {
-    suspend fun search(title: String, author: String, isbn: String, media: Set<NativeRequestMedium>): List<NativeRequestCandidate> =
-        parseNativeMetadataCandidates(request(nativeMetadataSearchPath(title, author, isbn, media), "GET", null))
+    suspend fun search(title: String, author: String, isbn: String, media: Set<NativeRequestMedium>, boundedSearch: Boolean = true): List<NativeRequestCandidate> =
+        parseNativeMetadataCandidates(request(nativeMetadataSearchPath(title, author, isbn, media, boundedSearch), "GET", null))
+
+    suspend fun capabilities(): NativeServerCapabilities {
+        val account = JSONObject(request("/api/v1/auth/me", "GET", null))
+        val info = try {
+            JSONObject(request("/api/v1/app-info", "GET", null))
+        } catch (failure: HttpRequestException) {
+            if (failure.code != 404 && failure.code != 403) throw failure
+            JSONObject()
+        }
+        return NativeServerCapabilities.parse(info, account)
+    }
 
     suspend fun availability(candidate: NativeRequestCandidate, media: List<NativeRequestMedium>): Map<NativeRequestMedium, NativeRequestAvailability> {
         val response = JSONArray(request("/api/v1/book-requests/availability", "POST", nativeAvailabilityPayload(candidate, media).toString()))

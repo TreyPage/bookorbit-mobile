@@ -200,4 +200,6 @@
     <string name="native_chapter_review">Chapter lookup review</string>
     <string name="native_chapter_review_count">Proposed chapters: %1$d</string>
     <string name="native_chapter_dismiss">Dismiss chapter review</string>
+    <string name="native_capabilities_loading">Checking server features and permissions…</string>
+    <string name="native_capabilities_failed">Could not check server permissions. Close and reopen this menu to retry.</string>
 </resources>

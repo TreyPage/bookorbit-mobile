@@ -20,7 +20,7 @@ class ProviderRepositoryResolver(private val context: Context) {
             PROVIDER_KOMGA -> KomgaRepository(context)
             PROVIDER_KAVITA -> KavitaRepository(context)
             PROVIDER_GRIMMORY -> GrimmoryRepository(context)
-            PROVIDER_BOOKORBIT -> BookOrbitRepository(context)
+            PROVIDER_TOMEWARD, PROVIDER_BOOKORBIT -> BookOrbitRepository(context)
             else -> fallback
         }
     }

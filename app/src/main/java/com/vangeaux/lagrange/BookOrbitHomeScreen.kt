@@ -1288,6 +1288,19 @@ internal fun NativeLibraryBrowserScreen(
     val nativeServerApi = remember(state.serverUrl, state.profileId, nativeServerRequest != null) {
         nativeServerRequest?.let(::NativeServerApi)
     }
+    var nativeCapabilities by remember(state.serverUrl, state.profileId) { mutableStateOf<NativeServerCapabilities?>(null) }
+    var nativeCapabilitiesFailed by remember(state.serverUrl, state.profileId) { mutableStateOf(false) }
+    LaunchedEffect(nativeServerApi, showMoreMenu, state.isOfflineSnapshot, appPreferences.readingFocusMode) {
+        if (nativeServerApi != null && showMoreMenu && !state.isOfflineSnapshot && !appPreferences.readingFocusMode) {
+            try {
+                nativeCapabilities = nativeServerApi.capabilities()
+                nativeCapabilitiesFailed = false
+            } catch (failure: Exception) {
+                if (failure is kotlinx.coroutines.CancellationException) throw failure
+                nativeCapabilitiesFailed = true
+            }
+        }
+    }
     var showProfileMenu by rememberSaveable { mutableStateOf(false) }
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
     var libraryTab by rememberSaveable { mutableStateOf(LibraryTab.RECOMMENDED) }
@@ -1570,8 +1583,8 @@ internal fun NativeLibraryBrowserScreen(
     }
 
     if (nativeServerApi != null && !state.isOfflineSnapshot && !appPreferences.readingFocusMode) {
-        if (showNativeRequests) NativeRequestsDialog(nativeServerApi, onClose = { showNativeRequests = false }, imageLoader = catalogImageLoader)
-        if (showNativeTools) NativeToolsDialog(nativeServerApi, onClose = { showNativeTools = false })
+        if (showNativeRequests) NativeRequestsDialog(nativeServerApi, onClose = { showNativeRequests = false }, imageLoader = catalogImageLoader, capabilities = nativeCapabilities)
+        if (showNativeTools) NativeToolsDialog(nativeServerApi, onClose = { showNativeTools = false }, capabilities = nativeCapabilities)
     }
 
     if (showMoreMenu) {
@@ -1589,11 +1602,14 @@ internal fun NativeLibraryBrowserScreen(
             MoreMenu(
                 seriesAvailable = seriesCatalogAvailable,
                 authorsAvailable = authorsAvailable,
-                onNativeRequests = if (nativeServerApi == null || state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
+                serverIdentity = nativeCapabilities?.let { listOfNotNull(it.productName, it.version).joinToString(" · ").takeIf { value -> value.isNotBlank() } },
+                nativeFeatureCheckPending = nativeServerApi != null && nativeCapabilities == null && !nativeCapabilitiesFailed && !state.isOfflineSnapshot && !appPreferences.readingFocusMode,
+                nativeFeatureCheckFailed = nativeServerApi != null && nativeCapabilitiesFailed && !state.isOfflineSnapshot && !appPreferences.readingFocusMode,
+                onNativeRequests = if (nativeServerApi == null || nativeCapabilities?.requestAccess != true || state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
                     showMoreMenu = false
                     showNativeRequests = true
                 }),
-                onNativeTools = if (nativeServerApi == null || state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
+                onNativeTools = if (nativeServerApi == null || nativeCapabilities?.tools.isNullOrEmpty() || state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
                     showMoreMenu = false
                     showNativeTools = true
                 }),
@@ -2781,7 +2797,10 @@ private fun MoreMenu(
     onAnnotations: () -> Unit,
     onLocalBooks: () -> Unit,
     onNativeRequests: (() -> Unit)? = null,
-    onNativeTools: (() -> Unit)? = null
+    onNativeTools: (() -> Unit)? = null,
+    serverIdentity: String? = null,
+    nativeFeatureCheckPending: Boolean = false,
+    nativeFeatureCheckFailed: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -2793,6 +2812,9 @@ private fun MoreMenu(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             style = MaterialTheme.typography.headlineSmall
         )
+        serverIdentity?.let { Text(it, modifier = Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.bodySmall) }
+        if (nativeFeatureCheckPending) Text(stringResource(R.string.native_capabilities_loading), modifier = Modifier.padding(horizontal = 24.dp))
+        if (nativeFeatureCheckFailed) Text(stringResource(R.string.native_capabilities_failed), modifier = Modifier.padding(horizontal = 24.dp), color = MaterialTheme.colorScheme.error)
         if (onNativeRequests != null) {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.native_requests_title)) },
