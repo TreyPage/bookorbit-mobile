@@ -142,7 +142,7 @@ class EpubPositionRestoreInstrumentedTest {
         val firstScope = EpubReaderScope(
             serverUrl = serverUrl,
             profileId = "profile-a",
-            providerId = "bookorbit",
+            providerId = "tomeward",
             accountScope = "account-a"
         )
         val secondScope = firstScope.copy(profileId = "profile-b", accountScope = "account-b")
@@ -207,7 +207,7 @@ class EpubPositionRestoreInstrumentedTest {
         val scope = EpubReaderScope(
             serverUrl = "https://wake-recovery.example",
             profileId = "wake-profile-${System.nanoTime()}",
-            providerId = "bookorbit",
+            providerId = "tomeward",
             accountScope = "wake-account"
         )
         val bookId = "wake-book-${System.nanoTime()}"

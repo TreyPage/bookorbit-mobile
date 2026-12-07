@@ -111,7 +111,7 @@ class EpubBookmarkCfiInstrumentedTest {
             val locatorScript = context.assets.open("foliate-bookmark-cfi-locator.js")
                 .bufferedReader()
                 .use { it.readText() } +
-                "\nJSON.stringify(window.bookorbitResolveBookmarkCfi(${JSONObject.quote(fullCfi)}));"
+                "\nJSON.stringify(window.tomewardResolveBookmarkCfi(${JSONObject.quote(fullCfi)}));"
             val locatorCompleted = CountDownLatch(1)
             var locatorResult = "null"
             instrumentation.runOnMainSync {
@@ -135,7 +135,7 @@ class EpubBookmarkCfiInstrumentedTest {
             val rangeScript = context.assets.open("foliate-bookmark-cfi-locator.js")
                 .bufferedReader()
                 .use { it.readText() } +
-                "\nJSON.stringify(window.bookorbitResolveBookmarkCfi(${JSONObject.quote(rangeCfi)}));"
+                "\nJSON.stringify(window.tomewardResolveBookmarkCfi(${JSONObject.quote(rangeCfi)}));"
             val rangeCompleted = CountDownLatch(1)
             var rangeResult = "null"
             instrumentation.runOnMainSync {

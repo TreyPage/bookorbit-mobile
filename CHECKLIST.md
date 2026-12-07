@@ -10,13 +10,13 @@ This is the active completion and validation checklist. Historical work orders a
 
 ## Current implementation status
 
-- [x] BookOrbit browsing, cache-first offline fallback, downloads, progress/status synchronization, EPUB/PDF/comic reading, audiobook playback, server reading sessions, statistics, achievements, and EPUB image/TTS tools are implemented.
-- [x] Provider module separation is implemented for BookOrbit, Komga, Kavita, and Grimmory; provider-specific behavior remains behind provider-owned modules and focused contracts. Kavita and Grimmory manual validation remains incomplete.
+- [x] TomeWard browsing, cache-first offline fallback, downloads, progress/status synchronization, EPUB/PDF/comic reading, audiobook playback, server reading sessions, statistics, achievements, and EPUB image/TTS tools are implemented.
+- [x] Provider module separation is implemented for TomeWard, Komga, Kavita, and Grimmory; provider-specific behavior remains behind provider-owned modules and focused contracts. Kavita and Grimmory manual validation remains incomplete.
 - [x] Grimmory is included in the 2.2.0 release as a distinct native `/api/v1` provider with profile/repository routing, authentication, stable account identity, catalog, and download modules; device behavior and successful refresh remain pending.
 - [x] Grimmory's initial-library, remaining-library, and selected-library catalog refreshes route through the resolved `BookCatalogModule`; coordinator regressions verify the compatibility repository refresh is not invoked when that module is present.
 - [ ] Finish auditing incomplete/alternate resolver composition and local compatibility-cache projections; authenticated device validation and successful live token refresh remain pending.
 - [x] Komga catalog filtering, format sorting, scoped Recommended results, local-reader fallback, download lifecycle projection, and supported format coverage are documented in [`docs/provider-checklists/komga.md`](docs/provider-checklists/komga.md).
-- [x] EPUB 3 read-along narration, BookOrbit OIDC WebView sign-in, navigation-bar controls, audiobook speed/progress controls, and grouped physical-file handling are included in 1.5.4.
+- [x] EPUB 3 read-along narration, TomeWard OIDC WebView sign-in, navigation-bar controls, audiobook speed/progress controls, and grouped physical-file handling are included in 1.5.4.
 - [x] CBR/CB7 offline opening uses client-side RAR4/RAR5/7z extraction into a cached CBZ; MOBI, AZW, AZW3, and FB2 remain unsupported.
 - [x] Multiple named profiles may use the same provider and normalized server URL; profile-scoped browser state, downloads, and Local books prevent local content from bleeding between accounts ([#305](https://github.com/treypage/tomeward-reader/issues/305)).
 - [x] Audiobook playback prefers the `medium=audio` cover endpoint, falls back to the generic book cover, and renders the selected audiobook cover with its square aspect ratio ([#311](https://github.com/treypage/tomeward-reader/issues/311)).
@@ -26,15 +26,15 @@ This is the active completion and validation checklist. Historical work orders a
 
 ## Active validation
 
-- [ ] Validate native AppAuth/Custom Tabs only after deployed BookOrbit mobile-redirect support and provider registration are available. Do not describe the existing WebView flow as native AppAuth.
+- [ ] Validate native AppAuth/Custom Tabs only after deployed TomeWard mobile-redirect support and provider registration are available. Do not describe the existing WebView flow as native AppAuth.
 - [ ] Validate issue [#118](https://github.com/treypage/tomeward-reader/issues/118) PDF internal navigation, HTTP/HTTPS and `mailto:` external-handler opening, and unsupported-scheme fallback on a connected device or emulator. Automated verification is complete; device execution remains unverified.
 - [ ] Re-run the applicable provider checklist when a provider-specific implementation or server contract changes. Keep automated evidence separate from user/device confirmation.
 - [x] Issue [#465](https://github.com/treypage/tomeward-reader/issues/465), paginated comic adjacent-volume navigation, user-confirmed working on Samsung SM-S931B (Android 17/API 37) with `Tomeward-debug-202612052337.apk` (SHA-256 `e1713b3419b5a951c7aec832fbeaa890da19c3b1b5abf0e410326191161ebd15`). Server/provider and sample-series details were not supplied.
 
 ## Active product follow-up
 
-- [ ] Continue investigating issue [#378](https://github.com/treypage/tomeward-reader/issues/378), BookOrbit PDF progress from the web reader not always appearing on reopen; it remains unresolved in 2.2.0.
-- [ ] Investigate issue [#211](https://github.com/treypage/tomeward-reader/issues/211), an intermittent crash reported when starting a single-file BookOrbit download; collect a reproducible case or logcat before fixing.
+- [ ] Continue investigating issue [#378](https://github.com/treypage/tomeward-reader/issues/378), TomeWard PDF progress from the web reader not always appearing on reopen; it remains unresolved in 2.2.0.
+- [ ] Investigate issue [#211](https://github.com/treypage/tomeward-reader/issues/211), an intermittent crash reported when starting a single-file TomeWard download; collect a reproducible case or logcat before fixing.
 - [ ] Select the next user-directed roadmap or issue item before implementation; no new implementation scope is approved by this checklist.
 - [ ] Keep MOBI, AZW, AZW3, and FB2 unsupported unless a conversion/support plan is explicitly approved.
 - [ ] Treat broader offline RAR/7z coverage, additional device matrices, and Android e-ink validation for [#25](https://github.com/treypage/tomeward-reader/issues/25) as separately scoped follow-up.

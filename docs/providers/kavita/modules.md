@@ -56,6 +56,6 @@ Kavita EPUB reader routing now downloads the EPUB through the authenticated chap
 
 ## Composition
 
-`KavitaModuleSet` is the composition root for Kavita capability modules. `ProviderRepositoryResolver` selects `KavitaRepository` only when the active profile has provider ID `kavita`; it does not infer BookOrbit after a failed Kavita request.
+`KavitaModuleSet` is the composition root for Kavita capability modules. `ProviderRepositoryResolver` selects `KavitaRepository` only when the active profile has provider ID `kavita`; it does not infer TomeWard after a failed Kavita request.
 
 Kavita usernames and passwords are never stored in ordinary profiles, source files, logs, fixtures, or documentation. Authenticated demo-server behavior requires locally supplied credentials through the secure local mechanism and separate manual validation.

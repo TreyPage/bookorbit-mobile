@@ -44,4 +44,4 @@ Full text: [PdfiumAndroid LICENSE](https://github.com/marain87/PdfiumAndroid/blo
 
 ## Project-owned assets and trademarks
 
-The Tomeward source, artwork, screenshots, and documentation in this repository are project-owned as confirmed by the project owner. GPLv3 does not grant permission to use third-party names, logos, or trademarks. BookOrbit remains an independent project, and the BookOrbit name and marks are not licensed by this notice.
+The Tomeward source, artwork, screenshots, and documentation in this repository are project-owned as confirmed by the project owner. GPLv3 does not grant permission to use third-party names, logos, or trademarks. TomeWard remains an independent project, and the TomeWard name and marks are not licensed by this notice.

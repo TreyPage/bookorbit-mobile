@@ -249,7 +249,7 @@ private val OrbitShapes = Shapes(
 )
 
 @Composable
-fun BookOrbitTheme(
+fun TomeWardTheme(
     themeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
     content: @Composable () -> Unit
 ) {

@@ -6,12 +6,12 @@ import org.junit.Test
 
 class SmartScopeTest {
     @Test fun parsesNumericSmartScopes() {
-        val scopes = BookOrbitPayloadParser.parseSmartScopes("{\"items\":[{\"id\":12,\"name\":\"Unread series\"}]}")
+        val scopes = TomeWardPayloadParser.parseSmartScopes("{\"items\":[{\"id\":12,\"name\":\"Unread series\"}]}")
         assertEquals(listOf(SmartScope(12, "Unread series")), scopes)
     }
 
     @Test fun parsesTopLevelSmartScopeArrayReturnedByServer() {
-        val scopes = BookOrbitPayloadParser.parseSmartScopes("[{\"id\":12,\"name\":\"Unread series\"}]")
+        val scopes = TomeWardPayloadParser.parseSmartScopes("[{\"id\":12,\"name\":\"Unread series\"}]")
         assertEquals(listOf(SmartScope(12, "Unread series")), scopes)
     }
 
@@ -38,7 +38,7 @@ class SmartScopeTest {
     }
 
     @Test fun parsesScopedBookPageContract() {
-        val page = BookOrbitPayloadParser.parseSmartScopeBooksPage(
+        val page = TomeWardPayloadParser.parseSmartScopeBooksPage(
             scopeId = 12,
             payload = "{\"items\":[{\"id\":\"book-1\",\"title\":\"One\",\"seriesId\":\"series-1\",\"seriesName\":\"Saga\"}],\"total\":1,\"page\":0,\"size\":100}",
             downloads = emptyMap(),

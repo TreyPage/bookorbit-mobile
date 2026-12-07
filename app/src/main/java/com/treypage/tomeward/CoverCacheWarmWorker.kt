@@ -62,8 +62,8 @@ class CoverCacheWarmWorker(
     }
 
     companion object {
-        private const val TAG = "bookorbit-cover-cache-warm"
-        private const val WORK_NAME = "bookorbit-cover-cache-warm-selected-library"
+        private const val TAG = "tomeward-cover-cache-warm"
+        private const val WORK_NAME = "tomeward-cover-cache-warm-selected-library"
         private const val KEY_SERVER_URL = "server-url"
         private const val KEY_LIBRARY_ID = "library-id"
         private const val KEY_START_INDEX = "start-index"

@@ -223,8 +223,8 @@ class AutomaticDownloadsTest {
     @Test
     fun `case sensitive authenticated principals remain distinct`() {
         assertFalse(
-            authenticatedAccountScope("bookorbit", "User-A") ==
-                authenticatedAccountScope("bookorbit", "user-a")
+            authenticatedAccountScope("tomeward", "User-A") ==
+                authenticatedAccountScope("tomeward", "user-a")
         )
     }
 

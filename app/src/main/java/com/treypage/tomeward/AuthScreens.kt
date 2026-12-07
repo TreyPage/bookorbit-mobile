@@ -100,7 +100,7 @@ internal fun ServerSetupScreen(
     }
 
     Scaffold(
-        topBar = { BookOrbitTopBar(title = stringResource(R.string.setup_title_connect)) },
+        topBar = { TomeWardTopBar(title = stringResource(R.string.setup_title_connect)) },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Box(
@@ -369,7 +369,7 @@ internal fun LoginScreen(
     }
     Scaffold(
         topBar = {
-            BookOrbitTopBar(
+            TomeWardTopBar(
                 title = stringResource(R.string.login_title),
                 actions = {
                     TextButton(onClick = { showServerPicker = true }) {

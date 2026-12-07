@@ -48,7 +48,7 @@ sdk.dir=C\:\\Users\\<user>\\AppData\\Local\\Android\\Sdk
 ## First run flow
 
 1. Launch the app.
-2. Enter the BookOrbit server base URL.
+2. Enter the TomeWard server base URL.
 3. Complete login in the embedded WebView.
 4. Wait for the app to confirm the authenticated session through `/api/v1/auth/me` after login-page navigation completes.
 5. Browse libraries and books.
@@ -58,4 +58,4 @@ sdk.dir=C\:\\Users\\<user>\\AppData\\Local\\Android\\Sdk
 - The current project compiles with Android Gradle Plugin `8.5.2`.
 - `compileSdk` is set to `35`.
 - The build currently suppresses the unsupported compile SDK warning in `gradle.properties`.
-- Non-local BookOrbit servers are expected to use `https://`. Plain `http://` is reserved for local development targets such as `localhost` and emulator loopback addresses.
+- Non-local TomeWard servers are expected to use `https://`. Plain `http://` is reserved for local development targets such as `localhost` and emulator loopback addresses.

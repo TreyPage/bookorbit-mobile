@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <!--
-      base-config applies app-wide because the BookOrbit server URL is chosen by the
+      base-config applies app-wide because the TomeWard server URL is chosen by the
       user at runtime, so no single domain can be pinned in advance. Both trust-anchor
       stores are listed explicitly (system is not inherited by default once user is
       added) so that self-hosted servers using certificates issued by a user-installed

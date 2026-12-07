@@ -178,7 +178,7 @@ class MainActivity : ComponentActivity() {
             lockedOrientation = initialPreferences.lockedOrientation
         )
         val audioPlaybackController =
-            (application as BookOrbitApplication).audioPlaybackController
+            (application as TomeWardApplication).audioPlaybackController
         graph.configureAudioPlayback(audioPlaybackController)
         audioPlaybackController.setProgressListener(graph.coordinator::onAudioPlaybackProgress)
         audioPlaybackController.setCoverLoader(graph.coordinator::loadBookCover)
@@ -214,8 +214,8 @@ class MainActivity : ComponentActivity() {
                 LocalReduceMotion provides (appPreferences.reduceMotion || appPreferences.lowResourceMode),
                 LocalLowResourceMode provides appPreferences.lowResourceMode
             ) {
-                BookOrbitTheme(themeMode = appPreferences.themeMode) {
-                    BookOrbitApp(
+                TomeWardTheme(themeMode = appPreferences.themeMode) {
+                    TomeWardApp(
                         screen = screen,
                         coordinator = graph.coordinator,
                         audioPlaybackController = audioPlaybackController,

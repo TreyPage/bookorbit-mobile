@@ -4,7 +4,7 @@ import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class BookOrbitAcceptLanguageTest {
+class TomeWardAcceptLanguageTest {
     @Test
     fun `explicit languages follow the app language tag`() {
         assertEquals("zh-CN", bookOrbitAcceptLanguage("zh-CN", Locale.US))

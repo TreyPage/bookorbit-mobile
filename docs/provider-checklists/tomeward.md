@@ -1,10 +1,10 @@
 # Provider checklist template
 
-Copy this file into this folder using the target server/provider name, for example `bookorbit.md` or `komga.md`. Keep one completed checklist per provider. The filename is the provider identity; the validation record inside the file identifies the exact server/build/device.
+Copy this file into this folder using the target server/provider name, for example `tomeward.md` or `komga.md`. Keep one completed checklist per provider. The filename is the provider identity; the validation record inside the file identifies the exact server/build/device.
 
 ## Validation record
 
-- Provider/server type: `BookOrbit`
+- Provider/server type: `TomeWard`
 - Server base URL: `[non-secret URL or redacted label]`
 - App build/version: `[version]`
 - APK path: `[path or release URL]`
@@ -18,7 +18,7 @@ Copy this file into this folder using the target server/provider name, for examp
 
 ### Latest provider-switch session validation
 
-- User-confirmed on 9 October 2026 with `Tomeward-debug-202610092219.apk` (SHA-256 `a68513e7b4eeb16885cc0345fa9446a395ff675c39514d9b8a8c703d8bf95e69`) on Samsung SM-S931B / Android 16 over ADB (`192.168.1.170:42533`). With BookOrbit and Komga profiles configured, switching to Komga, waiting five minutes, and returning to BookOrbit restored BookOrbit Home without showing login. The validation covers the saved-session provider-switch path in issue [#268](https://github.com/treypage/tomeward-reader/issues/268); it does not claim validation of general token-expiry behavior outside provider switching.
+- User-confirmed on 9 October 2026 with `Tomeward-debug-202610092219.apk` (SHA-256 `a68513e7b4eeb16885cc0345fa9446a395ff675c39514d9b8a8c703d8bf95e69`) on Samsung SM-S931B / Android 16 over ADB (`192.168.1.170:42533`). With TomeWard and Komga profiles configured, switching to Komga, waiting five minutes, and returning to TomeWard restored TomeWard Home without showing login. The validation covers the saved-session provider-switch path in issue [#268](https://github.com/treypage/tomeward-reader/issues/268); it does not claim validation of general token-expiry behavior outside provider switching.
 
 Use these result markers for every item:
 
@@ -154,7 +154,7 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 
 - [!] Series name/query. (Series filters expose no name/query field; the global Search route explicitly searches books only. Series-title query was not available to test.)
 - [x] Author. (Fresh emulator check returned `2 series`.)
-- [!] Genre. (Fresh emulator filter with a known book genre showed “No series found”; the matching authenticated BookOrbit `/api/v1/series?...&genre=` request returned HTTP 400, so the filter query is rejected rather than a valid empty result.)
+- [!] Genre. (Fresh emulator filter with a known book genre showed “No series found”; the matching authenticated TomeWard `/api/v1/series?...&genre=` request returned HTTP 400, so the filter query is rejected rather than a valid empty result.)
 - [x] Library. (Fresh emulator check: the only listed library filter returned `24 series`.)
 - [x] Completion: All. (Fresh reset restored `24 series`.)
 - [x] Completion: Not started. (Fresh emulator check returned `23 series`.)
@@ -209,13 +209,13 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 - [x] Stream/open a supported PDF online. (Fresh emulator check: the online PDF rendered, and vertical scrolling advanced to page 2 of 391.)
 - [x] Stream/open a supported comic online.
 - [x] Stream/listen to a supported audiobook online.
-- [x] After switching from another provider to BookOrbit without restarting the app, opening a supported audiobook installs the BookOrbit playback configuration and starts playback.
+- [x] After switching from another provider to TomeWard without restarting the app, opening a supported audiobook installs the TomeWard playback configuration and starts playback.
 - [x] Authentication headers/session handling work for every supported media type.
 - [x] Preview opens without writing normal progress or incorrectly marking the book read.
 - [x] Closing Preview resets its temporary location and does not overwrite the normal reading/listening resume position.
-- [x] Go to read from Preview opens the normal reader at the expected location and reconciles progress when the reader closes. (User confirmed the issue-233 fix for BookOrbit; device and server identifiers were not supplied.)
+- [x] Go to read from Preview opens the normal reader at the expected location and reconciles progress when the reader closes. (User confirmed the issue-233 fix for TomeWard; device and server identifiers were not supplied.)
 - [x] Reader controls, Back, Close, orientation change, backgrounding, and process recreation work.
-- [x] Opening a saved mid-chapter EPUB bookmark returns to its saved reading position. (User confirmed the complete BookOrbit bookmark list/create/open/edit/delete flow, correct mid-chapter return, and normal top/bottom spacing on 2026-11-03. Exact build, server label, device, and evidence location were not supplied.)
+- [x] Opening a saved mid-chapter EPUB bookmark returns to its saved reading position. (User confirmed the complete TomeWard bookmark list/create/open/edit/delete flow, correct mid-chapter return, and normal top/bottom spacing on 2026-11-03. Exact build, server label, device, and evidence location were not supplied.)
 - [x] Unsupported formats show an honest unavailable state.
 - [x] Reader/player errors identify the affected provider operation.
 - [x] Read/listen progress behavior matches the provider capability contract.
@@ -226,7 +226,7 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 - [x] Opening a book with existing server progress restores the expected Tomeward reader/player position.
 - [x] Opening a book with existing Tomeward-local progress does not silently overwrite newer target-server progress.
 - [x] EPUB progress synchronization is verified, including chapter/resource and percentage behavior where supported.
-- [!] PDF progress synchronization is verified, including page/index behavior where supported. (Fresh emulator: PDF advanced to page 2/391 and Detail showed 0.26% locally; authenticated BookOrbit GET for the same book returned HTTP 200 but reported 0% and no page number. Server progress did not reflect the reader position.)
+- [!] PDF progress synchronization is verified, including page/index behavior where supported. (Fresh emulator: PDF advanced to page 2/391 and Detail showed 0.26% locally; authenticated TomeWard GET for the same book returned HTTP 200 but reported 0% and no page number. Server progress did not reflect the reader position.)
 - [x] Comic progress synchronization is verified for each supported comic format.
 - [x] Audiobook progress synchronization is verified for single-file playback.
 - [x] Multipart audiobook progress maps to the correct book, file/asset, chapter, and playback position.
@@ -295,7 +295,7 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 
 ## 10. Cross-provider/profile isolation
 
-- [x] Configure one BookOrbit profile and one profile for another supported provider.
+- [x] Configure one TomeWard profile and one profile for another supported provider.
 - [x] Switch A → B → A and authenticate through the selected provider each time.
 - [x] The login label, endpoint behavior, auth method, and error messages match the selected provider.
 - [x] Catalog, details, covers, progress, reader state, filters, and selections do not leak across profiles.

@@ -71,7 +71,7 @@ class DownloadBackgroundPolicyTest {
         )
         assertTrue(
             downloadUniqueWorkName("https://one.example", "scope-a", "file-1")
-                .contains("bookorbit-download")
+                .contains("tomeward-download")
         )
     }
 
@@ -271,7 +271,7 @@ class DownloadBackgroundPolicyTest {
         val storageScopeId = "account-scope"
         val fileId = "file-1"
         assertEquals(
-            "bookorbit-download:$serverUrl:$storageScopeId:$fileId",
+            "tomeward-download:$serverUrl:$storageScopeId:$fileId",
             downloadUniqueWorkName(serverUrl, storageScopeId, fileId)
         )
         assertEquals("com.treypage.tomeward.CANCEL_DOWNLOAD", DOWNLOAD_NOTIFICATION_CANCEL_ACTION)

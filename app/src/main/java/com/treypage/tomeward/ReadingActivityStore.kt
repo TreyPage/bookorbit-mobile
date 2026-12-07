@@ -44,7 +44,7 @@ internal fun nextReadingActivityOrder(
     return maxOf(observedAtMillis, if (latest == Long.MAX_VALUE) latest else latest + 1)
 }
 
-internal suspend fun BookOrbitDataSource.loadProviderReadingActivity(
+internal suspend fun TomeWardDataSource.loadProviderReadingActivity(
     context: Context,
     serverUrl: String
 ): Map<ReadingActivityKey, Long> {
@@ -53,7 +53,7 @@ internal suspend fun BookOrbitDataSource.loadProviderReadingActivity(
     return ReadingActivityStore(context).read(epubReaderPersistenceScopePrefix(scope))
 }
 
-internal suspend fun BookOrbitDataSource.recordProviderReadingActivity(
+internal suspend fun TomeWardDataSource.recordProviderReadingActivity(
     context: Context,
     serverUrl: String,
     key: ReadingActivityKey,
@@ -72,7 +72,7 @@ internal suspend fun BookOrbitDataSource.recordProviderReadingActivity(
     store.record(storageKey, key, orderingAt)
 }
 
-internal suspend fun BookOrbitDataSource.recordBackgroundReadingActivity(
+internal suspend fun TomeWardDataSource.recordBackgroundReadingActivity(
     serverUrl: String,
     key: ReadingActivityKey,
     observedAtMillis: Long

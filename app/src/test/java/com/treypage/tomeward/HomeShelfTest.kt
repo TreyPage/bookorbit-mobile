@@ -267,7 +267,7 @@ class HomeShelfTest {
     }
 
     @Test
-    fun `BookOrbit recently added series uses import sequence instead of configurable file date`() {
+    fun `TomeWard recently added series uses import sequence instead of configurable file date`() {
         val earlyImportedSeries = listOf(
             seriesBook("100", 1.0, addedAt = 5_000L),
             seriesBook("200", 2.0, addedAt = 6_000L)
@@ -286,7 +286,7 @@ class HomeShelfTest {
             homeSeriesSummaries(
                 books = books,
                 useUpdatedAt = false,
-                preferBookOrbitImportSequence = true
+                preferTomeWardImportSequence = true
             ).map { it.id }
         )
         assertEquals(
@@ -295,13 +295,13 @@ class HomeShelfTest {
                 series = serverSeries,
                 books = books,
                 limit = Int.MAX_VALUE,
-                preferBookOrbitImportSequence = true
+                preferTomeWardImportSequence = true
             ).map { it.id }
         )
     }
 
     @Test
-    fun `later BookOrbit volume does not promote an old series`() {
+    fun `later TomeWard volume does not promote an old series`() {
         val oldSeries = listOf(
             seriesBook("100", 1.0, addedAt = 100L),
             seriesBook("1200", 2.0, addedAt = 3_000L)
@@ -315,7 +315,7 @@ class HomeShelfTest {
             homeSeriesSummaries(
                 books = oldSeries + newSeries,
                 useUpdatedAt = false,
-                preferBookOrbitImportSequence = true
+                preferTomeWardImportSequence = true
             ).map { it.id }
         )
     }
@@ -338,7 +338,7 @@ class HomeShelfTest {
                 series = serverSeries,
                 books = listOf(selectedLibraryBook),
                 limit = Int.MAX_VALUE,
-                preferBookOrbitImportSequence = true
+                preferTomeWardImportSequence = true
             ).map { it.id }
         )
     }
@@ -361,7 +361,7 @@ class HomeShelfTest {
             homeSeriesSummaries(
                 books = listOf(older, newer),
                 useUpdatedAt = false,
-                preferBookOrbitImportSequence = true
+                preferTomeWardImportSequence = true
             ).map { it.id }
         )
         assertEquals(
@@ -369,7 +369,7 @@ class HomeShelfTest {
             homeSeriesSummaries(
                 books = listOf(older, newer),
                 useUpdatedAt = true,
-                preferBookOrbitImportSequence = true
+                preferTomeWardImportSequence = true
             ).map { it.id }
         )
     }

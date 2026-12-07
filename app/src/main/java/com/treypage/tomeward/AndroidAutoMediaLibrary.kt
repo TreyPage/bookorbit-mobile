@@ -1207,12 +1207,12 @@ internal class AndroidAutoCatalogBridge private constructor(
 
     private fun currentRepository(
         activeProfile: ServerProfile? = ServerProfileStore(application).active()
-    ): BookOrbitDataSource {
+    ): TomeWardDataSource {
         val serverUrl = activeProfile?.serverUrl
         return if (!serverUrl.isNullOrBlank()) {
             resolveProviderRepository(application, serverUrl)
         } else {
-            BookOrbitRepository(application)
+            TomeWardRepository(application)
         }
     }
 
@@ -1307,7 +1307,7 @@ internal class AndroidAutoCatalogBridge private constructor(
         withContext(Dispatchers.IO) {
             val parsed = AndroidAutoMediaId.parse(parentId) ?: return@withContext emptyList()
             val snapshot = loadSnapshot()
-            val controller = (application as? BookOrbitApplication)?.audioPlaybackController
+            val controller = (application as? TomeWardApplication)?.audioPlaybackController
             val liveSessionBook = runCatching {
                 controller?.session()?.value?.activeBookSummary()
             }.getOrNull()
@@ -1541,7 +1541,7 @@ internal class AndroidAutoCatalogBridge private constructor(
         playWhenReady: Boolean = true
     ): Boolean = mutex.withLock {
         withContext(Dispatchers.IO) {
-            val controller = (application as? BookOrbitApplication)?.audioPlaybackController
+            val controller = (application as? TomeWardApplication)?.audioPlaybackController
                 ?: return@withContext false
             val snapshot = loadSnapshot()
             val baseBook = findBook(bookId, preferredFileId, snapshot) ?: return@withContext false

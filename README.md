@@ -2,12 +2,12 @@
 
 **Your library. Under your control.**
 
-An offline-first native Android reader and audiobook player, forked from [Tomeward Reader](https://github.com/treypage/tomeward-reader) and developed as the mobile companion to the TomeWard server. Existing BookOrbit, Komga, Kavita and Grimmory provider support is retained. Native request submission and AI/library tools are available on compatible TomeWard servers.
+An offline-first native Android reader and audiobook player, forked from [Tomeward Reader](https://github.com/treypage/tomeward-reader) and developed as the mobile companion to the TomeWard server. Existing TomeWard, Komga, Kavita and Grimmory provider support is retained. Native request submission and AI/library tools are available on compatible TomeWard servers.
 
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
 [![Build](https://img.shields.io/github/actions/workflow/status/TreyPage/tomeward-mobile/android-debug.yml?branch=main&label=build)](https://github.com/TreyPage/tomeward-mobile/actions/workflows/android-debug.yml)
 
-This is an unofficial modified version of Tomeward Reader, not an official Tomeward or BookOrbit release. Original copyright and license notices are retained. Screenshots and detailed provider documentation below originate from the upstream project and may show its branding. Report fork-specific issues in the [TomeWard Mobile issue tracker](https://github.com/TreyPage/tomeward-mobile/issues).
+This is an unofficial modified version of Tomeward Reader, not an official Tomeward or TomeWard release. Original copyright and license notices are retained. Screenshots and detailed provider documentation below originate from the upstream project and may show its branding. Report fork-specific issues in the [TomeWard Mobile issue tracker](https://github.com/TreyPage/tomeward-mobile/issues).
 
 ## Screenshots
 
@@ -46,20 +46,20 @@ The following screenshots show the main reading and library experience. More scr
 
 Use TomeWard Mobile if you have:
 
-- access to a BookOrbit, Komga, or Kavita server and an account on that server;
+- access to a TomeWard, Komga, or Kavita server and an account on that server;
 - an Android phone or tablet running Android 8.0 (API 26) or newer;
 - books, comics, PDFs, or audiobooks that you want available away from the server.
 
-TomeWard Mobile is not a standalone ebook reader and does not provide a BookOrbit, Komga, or Kavita server. If you do not already have server access, start with the [BookOrbit project](https://github.com/BookOrbit), [Komga](https://komga.org/), or [Kavita](https://www.kavitareader.com/).
+TomeWard Mobile is not a standalone ebook reader and does not provide a TomeWard, Komga, or Kavita server. If you do not already have server access, start with the [TomeWard project](https://github.com/TomeWard), [Komga](https://komga.org/), or [Kavita](https://www.kavitareader.com/).
 
 ## Get started
 
 1. Install the signed universal APK from [TomeWard Mobile releases](https://github.com/TreyPage/tomeward-mobile/releases/latest).
-2. Open the app and choose BookOrbit, Komga, or Kavita, then enter your server URL. Prefer HTTPS, especially outside your home network.
+2. Open the app and choose TomeWard, Komga, or Kavita, then enter your server URL. Prefer HTTPS, especially outside your home network.
 3. Sign in with the account provided by your server administrator.
 4. Browse your libraries, open a book, or download content from Book Detail for offline use.
 
-The current sign-in flow supports BookOrbit username/password and server-hosted OIDC sign-in in a WebView, Komga Basic Auth and server-hosted OAuth2/OIDC sign-in in a WebView, and Kavita username/password plus server-hosted OIDC sign-in in a WebView. Native OIDC/AppAuth is not implemented. See [BookOrbit OIDC / SSO Authentication](docs/providers/bookorbit/oidc-authentication.md), [Komga integration](docs/providers/komga/integration.md), and [Kavita integration](docs/providers/kavita/integration.md).
+The current sign-in flow supports TomeWard username/password and server-hosted OIDC sign-in in a WebView, Komga Basic Auth and server-hosted OAuth2/OIDC sign-in in a WebView, and Kavita username/password plus server-hosted OIDC sign-in in a WebView. Native OIDC/AppAuth is not implemented. See [TomeWard OIDC / SSO Authentication](docs/providers/tomeward/oidc-authentication.md), [Komga integration](docs/providers/komga/integration.md), and [Kavita integration](docs/providers/kavita/integration.md).
 
 ## How the client works
 
@@ -72,7 +72,7 @@ The important boundary is simple: the configured provider stays authoritative, w
 - **Offline-first library:** browse cached books and reopen downloaded EPUB, PDF, CBZ, and supported audiobook files without a connection.
 - **Two-way sync:** send supported local reading/listening progress to the configured provider, receive supported server-side progress and status changes, and replay queued offline progress after reconnecting.
 - **EPUB reading:** paginated chapters, themes, text size, independent margins, chapter/page navigation, exact resume, keep-awake mode, per-library font selection through grouped normal/accessibility menus, one imported custom `.ttf`/`.otf` font, read-along narration for local EPUB 3 media overlays, and service-owned Android text to speech with sentence highlighting, preset or custom 0.5×–2× speed and pitch, optional speed-scaled punctuation pauses, uninterrupted rotation/screen-lock playback, media controls, background progress persistence, and separate **Listen from here**/**Keep listening** actions.
-- **EPUB bookmarks:** BookOrbit CFI bookmarks support list/add/open/edit/delete; Kavita PToC text bookmarks support list/add/open/delete with structural location mapping and no title/note editing. Komga does not expose this capability.
+- **EPUB bookmarks:** TomeWard CFI bookmarks support list/add/open/edit/delete; Kavita PToC text bookmarks support list/add/open/delete with structural location mapping and no title/note editing. Komga does not expose this capability.
 - **PDF and comic reading:** Readium-powered PDF and image readers with fullscreen controls, page navigation, Preview isolation, and CBZ/online CBR support.
 - **Audiobook playback:** compact and full players with seeking, chapter selection, previous/next chapter controls, playback speed, sleep timer, resume, responsive portrait/landscape layouts, session history, read-along support, and optional pausing/resuming when Android reports competing audio focus (enabled by default).
 - **Library discovery:** Home, libraries, series, authors, search, achievements, local books, filters, sorting, and series navigation.
@@ -87,15 +87,15 @@ The important boundary is simple: the configured provider stays authoritative, w
 | PDF | Yes | Yes | Readium PDF reader with page navigation and resume. |
 | CBZ | Yes | Yes | Image-based comic reader. |
 | CBR / CB7 | Yes | Yes | Online page extraction is supported; offline reading uses client-side RAR4/RAR5/7z extraction into a cached CBZ. User-confirmed offline opening works. |
-| Audiobooks supported by BookOrbit | Yes | Yes | Readium audio playback with chapters, speed control, seeking, and resume. |
+| Audiobooks supported by TomeWard | Yes | Yes | Readium audio playback with chapters, speed control, seeking, and resume. |
 
 The following ebook formats are intentionally not supported at this time: MOBI, AZW, AZW3, and FB2. Conversion may be considered later. Audiobook and unusual comic files still benefit from broader device testing.
 
 ## Supported providers
 
-The inherited upstream implementation supports BookOrbit, Komga, Kavita, and Grimmory. Each provider has different capabilities, authentication methods, and offline behavior. See the provider documentation for details:
+The inherited upstream implementation supports TomeWard, Komga, Kavita, and Grimmory. Each provider has different capabilities, authentication methods, and offline behavior. See the provider documentation for details:
 
-- [BookOrbit](docs/providers/bookorbit/)
+- [TomeWard](docs/providers/tomeward/)
 - [Komga](docs/providers/komga/)
 - [Kavita](docs/providers/kavita/)
 - [Grimmory](docs/providers/grimmory/)
@@ -117,19 +117,19 @@ Provider-specific validation is tracked in the [provider function matrix](docs/p
 
 Progress uploads are queued and throttled rather than sent immediately, and can be delayed by connectivity; a clean reader/player close attempts a best-effort flush of the pending queue but is not guaranteed to complete before the app fully closes offline.
 
-For BookOrbit, Currently Reading uses locally recorded reading-activity ordering values for books read on this device to keep shelf order stable after refreshes, restarts, and switching between server profiles. A local read is ordered ahead of activity already visible on the shelf even if the device clock is behind. Equal timestamps retain the previously established order; both activity and tie order are isolated by profile and authenticated account. When available, the catalog's explicit `lastReadAt` takes precedence over progress or status update times.
+For TomeWard, Currently Reading uses locally recorded reading-activity ordering values for books read on this device to keep shelf order stable after refreshes, restarts, and switching between server profiles. A local read is ordered ahead of activity already visible on the shelf even if the device clock is behind. Equal timestamps retain the previously established order; both activity and tie order are isolated by profile and authenticated account. When available, the catalog's explicit `lastReadAt` takes precedence over progress or status update times.
 
-BookOrbit's existing progress-write response does not identify the resulting last-read value, so the app cannot safely treat a refresh as an acknowledgment. For Currently Reading books, it uses the catalog's explicit last-read value or reads the server's file progress records. When that value is at least one minute newer than the stored local ordering value and no progress is pending, it updates the ordering value; this heuristic is not an acknowledgment and cannot account for clock skew greater than one minute or distinguish a delayed local write from a remote read. If the server omits or cannot provide last-read activity, the local value is retained. Server progress and reading status still sync independently. Explicit local status changes, progress resets, and signing out clear the affected local ordering values.
+TomeWard's existing progress-write response does not identify the resulting last-read value, so the app cannot safely treat a refresh as an acknowledgment. For Currently Reading books, it uses the catalog's explicit last-read value or reads the server's file progress records. When that value is at least one minute newer than the stored local ordering value and no progress is pending, it updates the ordering value; this heuristic is not an acknowledgment and cannot account for clock skew greater than one minute or distinguish a delayed local write from a remote read. If the server omits or cannot provide last-read activity, the local value is retained. Server progress and reading status still sync independently. Explicit local status changes, progress resets, and signing out clear the affected local ordering values.
 
 ## Server reading sessions
 
-TomeWard Mobile separately records active reading/listening intervals through BookOrbit's file-scoped `POST /api/v1/books/files/{fileId}/sessions` endpoint. Sessions are authenticated, stored in a durable offline queue, retried in the background, and deduplicated with a stable session ID. The server source is `web`, which BookOrbit reports in its native `BookOrbit` source bucket.
+TomeWard Mobile separately records active reading/listening intervals through TomeWard's file-scoped `POST /api/v1/books/files/{fileId}/sessions` endpoint. Sessions are authenticated, stored in a durable offline queue, retried in the background, and deduplicated with a stable session ID. The server source is `web`, which TomeWard reports in its native `TomeWard` source bucket.
 
 | Format | Session starts | Pause/close behavior | Progress and timing |
 | --- | --- | --- | --- |
 | EPUB / KEPUB | When usable publication content opens | Ordinary backgrounding pauses the interval unless foreground TTS is actively reading; pausing TTS or closing the reader finalizes it | Percentage/chapter fallback; visible reading plus active foreground-service TTS time |
 | PDF | When usable pages open | Same pause/resume and close behavior as EPUB | Page-based percentage; active foreground time only |
-| CBZ / CBR / CB7 | When usable comic pages open | Same pause/resume and close behavior as EPUB | Page-based percentage; CBR/CB7 may be normalized to a cached CBZ locally, while the original BookOrbit file ID is retained |
+| CBZ / CBR / CB7 | When usable comic pages open | Same pause/resume and close behavior as EPUB | Page-based percentage; CBR/CB7 may be normalized to a cached CBZ locally, while the original TomeWard file ID is retained |
 | Audiobooks | When actual playback begins | Tapping pause finalizes the active listening interval; play starts a new interval; player close also finalizes it | Wall-clock active listening duration and periodic position/percentage; playback speed does not multiply session duration |
 
 Preview sessions are excluded. Sessions shorter than 10 seconds are discarded by the client. Paused, background, and idle time is not counted. Server sessions support analytics and reading history; exact local audiobook seeking remains backed by TomeWard Mobile's local session history.
@@ -166,7 +166,7 @@ The app does not request location, contacts, camera, microphone, phone, SMS, `MA
 Remaining follow-up work includes but is not limited to:
 
 - Support for additional book formats; MOBI, AZW, AZW3, and FB2 remain unsupported.
-- Implemented the explicit BookOrbit OIDC WebView flow and retained the generic Open server sign-in fallback. Real-provider/device validation remains required; native AppAuth is separate follow-up work.
+- Implemented the explicit TomeWard OIDC WebView flow and retained the generic Open server sign-in fallback. Real-provider/device validation remains required; native AppAuth is separate follow-up work.
 - Broader bulk actions for Local books beyond the implemented multi-select `Delete local` flow.
 
 More details are in the [Roadmap](docs/roadmap.md)
@@ -222,4 +222,4 @@ TomeWard Mobile is licensed under the [GNU General Public License, version 3](LI
 
 Third-party libraries and embedded assets remain under their respective licenses. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the dependency and attribution inventory. See [`docs/privacy.md`](docs/privacy.md) for the app's local-data and network behavior.
 
-Thank you to the BookOrbit maintainers and contributors for the server and library experience that inspired this app, to the Readium Foundation and open-source library authors whose work makes the reader possible, and to everyone who tests TomeWard Mobile and reports issues.
+Thank you to the TomeWard maintainers and contributors for the server and library experience that inspired this app, to the Readium Foundation and open-source library authors whose work makes the reader possible, and to everyone who tests TomeWard Mobile and reports issues.

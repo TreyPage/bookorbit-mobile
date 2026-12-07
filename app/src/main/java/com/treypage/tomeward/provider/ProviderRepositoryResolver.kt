@@ -14,13 +14,13 @@ class ProviderRepositoryResolver(private val context: Context) {
     suspend fun resolve(
         _serverUrl: String,
         providerId: String,
-        fallback: BookOrbitDataSource
-    ): BookOrbitDataSource {
+        fallback: TomeWardDataSource
+    ): TomeWardDataSource {
         return when (providerId) {
             PROVIDER_KOMGA -> KomgaRepository(context)
             PROVIDER_KAVITA -> KavitaRepository(context)
             PROVIDER_GRIMMORY -> GrimmoryRepository(context)
-            PROVIDER_TOMEWARD, PROVIDER_BOOKORBIT -> BookOrbitRepository(context)
+            PROVIDER_TOMEWARD, PROVIDER_BOOKORBIT -> TomeWardRepository(context)
             else -> fallback
         }
     }

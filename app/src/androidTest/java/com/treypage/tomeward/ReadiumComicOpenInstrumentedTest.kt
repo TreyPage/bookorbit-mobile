@@ -56,7 +56,7 @@ class ReadiumComicOpenInstrumentedTest {
 
     @Test
     fun connectedComicPreparationLoadsOnlyMetadataAndFirstPage() = runBlocking {
-        val pagesUrl = "https://bookorbit.test/api/v1/cbz/files/file/pages"
+        val pagesUrl = "https://tomeward.test/api/v1/cbz/files/file/pages"
         val firstPage = pageBytes(Color.MAGENTA)
         val requested = mutableListOf<String>()
 

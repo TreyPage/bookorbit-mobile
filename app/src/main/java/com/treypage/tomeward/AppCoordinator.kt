@@ -52,7 +52,7 @@ import com.treypage.tomeward.core.CacheModule
 import com.treypage.tomeward.core.ProviderFeatureAvailability
 import com.treypage.tomeward.core.ProviderSessionModule
 import com.treypage.tomeward.provider.*
-import com.treypage.tomeward.provider.bookorbit.BookOrbitOidcModule
+import com.treypage.tomeward.provider.tomeward.TomeWardOidcModule
 import com.treypage.tomeward.epubtts.EpubTtsModuleImpl
 
 private const val HOME_LIBRARY_REFRESH_CONCURRENCY = 3
@@ -109,40 +109,40 @@ enum class ReleaseCheckStatus {
 }
 
 class AppCoordinator internal constructor(
-    private var repository: BookOrbitDataSource,
+    private var repository: TomeWardDataSource,
     dispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
     private val releaseChecker: suspend (String) -> ReleaseUpdate? = { null },
     private val readIgnoredReleaseTag: () -> String? = { null },
     private val saveIgnoredReleaseTag: (String) -> Unit = {},
     private val schedulerOverride: DownloadScheduler? = null,
     private val serverProfileStore: ServerProfileStore? = null,
-    private val repositoryResolver: (suspend (String, String, BookOrbitDataSource) -> BookOrbitDataSource)? = null,
+    private val repositoryResolver: (suspend (String, String, TomeWardDataSource) -> TomeWardDataSource)? = null,
     private val readerLifecycleModule: ReaderLifecycleModule? = null,
-    private val downloadModuleResolver: ((BookOrbitDataSource) -> DownloadModule)? = null,
-    private val localBooksModuleResolver: ((BookOrbitDataSource) -> LocalBooksModule)? = null
-    , private val readingStatusModuleResolver: ((BookOrbitDataSource) -> ReadingStatusModule)? = null,
-    private val readingProgressModuleResolver: ((BookOrbitDataSource) -> ReadingProgressModule)? = null
-    , private val readingSessionModuleResolver: ((BookOrbitDataSource) -> ReadingSessionModule)? = null
-    , private val annotationModuleResolver: ((BookOrbitDataSource) -> AnnotationModule)? = null
-    , private val achievementModuleResolver: ((BookOrbitDataSource) -> AchievementModule)? = null
-    , private val statisticsModuleResolver: ((BookOrbitDataSource) -> StatisticsModule)? = null
-    , private val smartScopeModuleResolver: ((BookOrbitDataSource) -> SmartScopeModule)? = null
-    , private val collectionCatalogModuleResolver: ((BookOrbitDataSource) -> CollectionCatalogModule)? = null
-    , private val authorModuleResolver: ((BookOrbitDataSource) -> AuthorModule)? = null
-    , private val bookDetailModuleResolver: ((BookOrbitDataSource) -> BookDetailModule)? = null
-    , private val bookCoverModuleResolver: ((BookOrbitDataSource) -> BookCoverModule)? = null
-    , private val bookCatalogModuleResolver: ((BookOrbitDataSource) -> BookCatalogModule)? = null
-    , private val homeShelfModuleResolver: ((BookOrbitDataSource) -> HomeShelfModule)? = null
-    , private val libraryModuleResolver: ((BookOrbitDataSource) -> LibraryModule)? = null
-    , private val loginModuleResolver: ((BookOrbitDataSource) -> LoginModule)? = null
-    , private val serverDetectionModuleResolver: ((BookOrbitDataSource) -> ServerDetectionModule)? = null
-    , private val readerModuleResolver: ((BookOrbitDataSource) -> ReaderModule)? = null
-    , private val seriesCatalogModuleResolver: ((BookOrbitDataSource) -> SeriesCatalogModule)? = null
-    , private val serverSelectionModuleResolver: ((BookOrbitDataSource) -> ServerSelectionModule)? = null
-    , private val cacheModuleResolver: ((BookOrbitDataSource) -> CacheModule)? = null
-    , private val featureAvailabilityResolver: ((BookOrbitDataSource) -> ProviderFeatureAvailability)? = null
-    , private val providerSessionModuleResolver: ((BookOrbitDataSource) -> ProviderSessionModule)? = null
-    , private val bookOrbitOidcModuleResolver: ((BookOrbitDataSource) -> BookOrbitOidcModule?)? = null
+    private val downloadModuleResolver: ((TomeWardDataSource) -> DownloadModule)? = null,
+    private val localBooksModuleResolver: ((TomeWardDataSource) -> LocalBooksModule)? = null
+    , private val readingStatusModuleResolver: ((TomeWardDataSource) -> ReadingStatusModule)? = null,
+    private val readingProgressModuleResolver: ((TomeWardDataSource) -> ReadingProgressModule)? = null
+    , private val readingSessionModuleResolver: ((TomeWardDataSource) -> ReadingSessionModule)? = null
+    , private val annotationModuleResolver: ((TomeWardDataSource) -> AnnotationModule)? = null
+    , private val achievementModuleResolver: ((TomeWardDataSource) -> AchievementModule)? = null
+    , private val statisticsModuleResolver: ((TomeWardDataSource) -> StatisticsModule)? = null
+    , private val smartScopeModuleResolver: ((TomeWardDataSource) -> SmartScopeModule)? = null
+    , private val collectionCatalogModuleResolver: ((TomeWardDataSource) -> CollectionCatalogModule)? = null
+    , private val authorModuleResolver: ((TomeWardDataSource) -> AuthorModule)? = null
+    , private val bookDetailModuleResolver: ((TomeWardDataSource) -> BookDetailModule)? = null
+    , private val bookCoverModuleResolver: ((TomeWardDataSource) -> BookCoverModule)? = null
+    , private val bookCatalogModuleResolver: ((TomeWardDataSource) -> BookCatalogModule)? = null
+    , private val homeShelfModuleResolver: ((TomeWardDataSource) -> HomeShelfModule)? = null
+    , private val libraryModuleResolver: ((TomeWardDataSource) -> LibraryModule)? = null
+    , private val loginModuleResolver: ((TomeWardDataSource) -> LoginModule)? = null
+    , private val serverDetectionModuleResolver: ((TomeWardDataSource) -> ServerDetectionModule)? = null
+    , private val readerModuleResolver: ((TomeWardDataSource) -> ReaderModule)? = null
+    , private val seriesCatalogModuleResolver: ((TomeWardDataSource) -> SeriesCatalogModule)? = null
+    , private val serverSelectionModuleResolver: ((TomeWardDataSource) -> ServerSelectionModule)? = null
+    , private val cacheModuleResolver: ((TomeWardDataSource) -> CacheModule)? = null
+    , private val featureAvailabilityResolver: ((TomeWardDataSource) -> ProviderFeatureAvailability)? = null
+    , private val providerSessionModuleResolver: ((TomeWardDataSource) -> ProviderSessionModule)? = null
+    , private val bookOrbitOidcModuleResolver: ((TomeWardDataSource) -> TomeWardOidcModule?)? = null
     , private val uiContext: Context? = null
     , private val savedLoginCredentialsStore: SavedLoginCredentialsRepository? = null
     , private val activeProfileIdProvider: (() -> String?)? = null
@@ -181,7 +181,7 @@ class AppCoordinator internal constructor(
     private fun featureAvailability(): ProviderFeatureAvailability =
         featureAvailabilityResolver?.invoke(repository) ?: ProviderFeatureAvailability()
     internal fun streamNativeMetadata(path: String): kotlinx.coroutines.flow.Flow<String> = kotlinx.coroutines.flow.flow {
-        val source = repository as? BookOrbitRepository ?: error("Unsupported provider for metadata search")
+        val source = repository as? TomeWardRepository ?: error("Unsupported provider for metadata search")
         try { emitAll(source.streamNativeMetadata(path)) }
         catch (failure: AuthenticationRequiredException) {
             recoverExpiredSession()
@@ -189,10 +189,10 @@ class AppCoordinator internal constructor(
         }
     }
 
-    internal fun nativeServerFeaturesAvailable(): Boolean = repository is BookOrbitRepository
+    internal fun nativeServerFeaturesAvailable(): Boolean = repository is TomeWardRepository
 
     internal suspend fun executeNativeServerRequest(path: String, method: String, body: String?): String {
-        val source = repository as? BookOrbitRepository ?: error("Unsupported provider for native server tools")
+        val source = repository as? TomeWardRepository ?: error("Unsupported provider for native server tools")
         return try {
             source.executeAuthenticatedJsonRequest(path, method, body)
         } catch (failure: AuthenticationRequiredException) {
@@ -204,7 +204,7 @@ class AppCoordinator internal constructor(
     fun libraryBookCatalogAvailable(): Boolean = featureAvailability().libraryBookCatalog
     fun seriesCatalogAvailable(): Boolean = featureAvailability().seriesCatalog
     private fun providerSessionModule(): ProviderSessionModule? = providerSessionModuleResolver?.invoke(repository)
-    private fun bookOrbitOidcModule(): BookOrbitOidcModule? = bookOrbitOidcModuleResolver?.invoke(repository)
+    private fun bookOrbitOidcModule(): TomeWardOidcModule? = bookOrbitOidcModuleResolver?.invoke(repository)
     fun achievementsAvailable(): Boolean = featureAvailability().achievements
     fun statisticsAvailable(): Boolean = featureAvailability().statistics
     fun smartScopesAvailable(): Boolean = featureAvailability().smartScopes
@@ -598,7 +598,7 @@ class AppCoordinator internal constructor(
     private var allowCachedLoginFallback = true
     private var acceptAudioProgress = true
     private var audioPlaybackOpener: (suspend (ReaderState, Boolean) -> Boolean)? = null
-    private var audioPlaybackReconfigurer: ((BookOrbitDataSource) -> Unit)? = null
+    private var audioPlaybackReconfigurer: ((TomeWardDataSource) -> Unit)? = null
     private var audioPlaybackCloser: (suspend () -> Unit)? = null
     private var epubTtsPlaybackCloser: (suspend () -> Unit)? = null
     private var audioSessionHistoryOpener: ((BookSummary, Long) -> Unit)? = null
@@ -634,7 +634,7 @@ class AppCoordinator internal constructor(
         audioPlaybackOpener = opener
     }
 
-    internal fun setAudioPlaybackReconfigurer(reconfigurer: (BookOrbitDataSource) -> Unit) {
+    internal fun setAudioPlaybackReconfigurer(reconfigurer: (TomeWardDataSource) -> Unit) {
         audioPlaybackReconfigurer = reconfigurer
     }
 
@@ -948,7 +948,7 @@ class AppCoordinator internal constructor(
             }
             acceptAudioProgress = false
             // Give the current provider one last authenticated request before its
-            // profile session is persisted. BookOrbit can renew an expired access
+            // profile session is persisted. TomeWard can renew an expired access
             // token from this request; saving first would preserve the stale token
             // while the user is using another provider.
             runCatching { repository.getSessionState() }
@@ -1309,7 +1309,7 @@ class AppCoordinator internal constructor(
         _screen.value = current.copy(oidcSignIn = null)
     }
 
-    fun selectOidcProvider(provider: BookOrbitOidcProvider) {
+    fun selectOidcProvider(provider: TomeWardOidcProvider) {
         val current = _screen.value as? AppScreen.Login ?: return
         val state = current.oidcSignIn ?: return
         if (state.isLoading || state.isExchanging) return
@@ -1324,11 +1324,11 @@ class AppCoordinator internal constructor(
                     ?: throw UserFacingException(
                         uiText(R.string.error_sso_unavailable, "SSO is not available for this provider.")
                     )
-                val transaction = BookOrbitOidc.buildTransaction(
+                val transaction = TomeWardOidc.buildTransaction(
                     provider = provider,
                     serverUrl = serverUrl,
                     state = serverState
-                ) ?: throw BookOrbitOidcException(
+                ) ?: throw TomeWardOidcException(
                     uiText(
                         R.string.error_sso_missing_authorization_endpoint,
                         "The SSO server did not provide an authorization endpoint."
@@ -1363,7 +1363,7 @@ class AppCoordinator internal constructor(
         )
         oidcJob = scope.launch {
             try {
-                val callback = BookOrbitOidc.parseAndValidateCallback(
+                val callback = TomeWardOidc.parseAndValidateCallback(
                     callbackUrl = callbackUrl,
                     expectedRedirectUri = transaction.redirectUri,
                     expectedState = transaction.state
@@ -2038,7 +2038,7 @@ class AppCoordinator internal constructor(
 
     /**
      * Persists a note/color/style edit through the existing durable update-mutation queue
-     * (see [BookOrbitDataSource.updateAnnotation]), so the change survives offline use.
+     * (see [TomeWardDataSource.updateAnnotation]), so the change survives offline use.
      */
     suspend fun updateAnnotation(
         annotation: BookAnnotation,
@@ -2076,7 +2076,7 @@ class AppCoordinator internal constructor(
     }
 
     /**
-     * Restores a trashed annotation. This is online-only: [BookOrbitDataSource.restoreAnnotation]
+     * Restores a trashed annotation. This is online-only: [TomeWardDataSource.restoreAnnotation]
      * is not queued, so a failure here is surfaced as `false` instead of a fake success.
      */
     suspend fun restoreAnnotation(annotation: BookAnnotation): Boolean = try {
@@ -3044,7 +3044,7 @@ class AppCoordinator internal constructor(
                     )
                     // Parser errors are produced without a Context; localize them here, where
                     // the coordinator's UI context is available, keeping the English fallback.
-                    message == "BookOrbit returned no audiobook asset identity." -> uiText(
+                    message == "TomeWard returned no audiobook asset identity." -> uiText(
                         R.string.perror_audiobook_asset_identity_missing,
                         message
                     )

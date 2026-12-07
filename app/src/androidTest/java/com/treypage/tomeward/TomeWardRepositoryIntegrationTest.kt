@@ -36,10 +36,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class BookOrbitRepositoryIntegrationTest {
+class TomeWardRepositoryIntegrationTest {
     private lateinit var context: Context
     private lateinit var server: MockWebServer
-    private lateinit var repository: BookOrbitRepository
+    private lateinit var repository: TomeWardRepository
 
     @Before
     fun setUp() = runBlocking {
@@ -52,7 +52,7 @@ class BookOrbitRepositoryIntegrationTest {
         LastSyncedProgressStore(context).clear()
         clearDownloads()
         File(context.cacheDir, "reader-cache").deleteRecursively()
-        repository = BookOrbitRepository(context)
+        repository = TomeWardRepository(context)
         repository.clearServer()
         server = MockWebServer().apply { start() }
         repository.setServerUrl(server.url("/").toString().trimEnd('/'))
@@ -95,7 +95,7 @@ class BookOrbitRepositoryIntegrationTest {
     }
 
     @Test
-    fun onDeckShelfUsesBookOrbitUpNextEndpoint() = runBlocking {
+    fun onDeckShelfUsesTomeWardUpNextEndpoint() = runBlocking {
         server.enqueue(
             jsonResponse(
                 """{"books":[{"id":"next-1","libraryId":"library-1","title":"Next","files":[{"id":"file-1","format":"epub"}]}],"total":null}"""
@@ -188,7 +188,7 @@ class BookOrbitRepositoryIntegrationTest {
         try {
             server.enqueue(
                 jsonResponse("""{"accessToken":"catalog-token"}""")
-                    .setHeader("Set-Cookie", "bookorbit_session=private; Path=/")
+                    .setHeader("Set-Cookie", "tomeward_session=private; Path=/")
             )
             repository.login("reader", "secret")
             server.takeRequest(5, TimeUnit.SECONDS)!!
@@ -204,7 +204,7 @@ class BookOrbitRepositoryIntegrationTest {
             assertEquals("Bearer catalog-token", sameOriginRequest.getHeader("Authorization"))
             assertTrue(
                 sameOriginRequest.getHeader("Cookie").orEmpty()
-                    .contains("bookorbit_session=private")
+                    .contains("tomeward_session=private")
             )
 
             external.enqueue(MockResponse().setBody("external-image"))
@@ -262,7 +262,7 @@ class BookOrbitRepositoryIntegrationTest {
         try {
             server.enqueue(
                 jsonResponse("""{"accessToken":"catalog-token"}""")
-                    .setHeader("Set-Cookie", "bookorbit_session=private; Path=/")
+                    .setHeader("Set-Cookie", "tomeward_session=private; Path=/")
             )
             repository.login("reader", "secret")
             server.takeRequest(5, TimeUnit.SECONDS)!!
@@ -322,7 +322,7 @@ class BookOrbitRepositoryIntegrationTest {
         try {
             server.enqueue(
                 jsonResponse("""{"accessToken":"catalog-token"}""")
-                    .setHeader("Set-Cookie", "bookorbit_session=private; Path=/")
+                    .setHeader("Set-Cookie", "tomeward_session=private; Path=/")
             )
             repository.login("reader", "secret")
             server.takeRequest(5, TimeUnit.SECONDS)!!
@@ -395,7 +395,7 @@ class BookOrbitRepositoryIntegrationTest {
 
     @Test
     fun concurrentCoverMissesShareOneNetworkRequest() = runBlocking {
-        val workerRepository = BookOrbitRepository(context)
+        val workerRepository = TomeWardRepository(context)
         val coverUrl = server.url("/api/v1/books/book-1/thumbnail").toString()
         val book = BookSummary("library-1", "book-1", null, "Book", coverUrl = coverUrl)
         server.enqueue(MockResponse().setBody("shared-cover"))
@@ -417,7 +417,7 @@ class BookOrbitRepositoryIntegrationTest {
 
     @Test
     fun coverCacheDoesNotCrossAccountsOnTheSameServer() = runBlocking {
-        val secondRepository = BookOrbitRepository(context)
+        val secondRepository = TomeWardRepository(context)
         val coverUrl = server.url("/api/v1/books/book-1/thumbnail").toString()
         val book = BookSummary("library-1", "book-1", null, "Book", coverUrl = coverUrl)
         server.enqueue(jsonResponse("""{"accessToken":"account-a"}"""))
@@ -441,7 +441,7 @@ class BookOrbitRepositoryIntegrationTest {
 
     @Test
     fun sameServerAccountSwitchDuringImage401CannotRetryWithTheNewToken() = runBlocking {
-        val secondRepository = BookOrbitRepository(context)
+        val secondRepository = TomeWardRepository(context)
         val imageEntered = CountDownLatch(1)
         val releaseImage = CountDownLatch(1)
         val imageRequests = AtomicInteger(0)
@@ -484,7 +484,7 @@ class BookOrbitRepositoryIntegrationTest {
 
     @Test
     fun staleImageResponseCannotRestoreThePreviousAccountsCookie() = runBlocking {
-        val secondRepository = BookOrbitRepository(context)
+        val secondRepository = TomeWardRepository(context)
         val imageEntered = CountDownLatch(1)
         val releaseImage = CountDownLatch(1)
         server.enqueue(
@@ -537,7 +537,7 @@ class BookOrbitRepositoryIntegrationTest {
 
     @Test
     fun cacheClearRejectsAndDoesNotStoreADelayedCoverResponse() = runBlocking {
-        val workerRepository = BookOrbitRepository(context)
+        val workerRepository = TomeWardRepository(context)
         val imageEntered = CountDownLatch(1)
         val releaseImage = CountDownLatch(1)
         val imageRequests = AtomicInteger(0)
@@ -1171,7 +1171,7 @@ class BookOrbitRepositoryIntegrationTest {
         try {
             // Iterate the real AppLocale catalog instead of hard-coding English/Chinese, so a
             // future AppLanguage entry is covered here automatically. The synthetic future-locale
-            // cases for the pure mapping live in BookOrbitAcceptLanguageTest.
+            // cases for the pure mapping live in TomeWardAcceptLanguageTest.
             val cases = AppLocale.languages.mapNotNull { language ->
                 language.localeOverride?.let { locale -> language.tag to locale }
             }
@@ -1242,6 +1242,6 @@ class BookOrbitRepositoryIntegrationTest {
     }
 
     private companion object {
-        const val PROGRESS_SYNC_WORK_NAME = "bookorbit-progress-sync"
+        const val PROGRESS_SYNC_WORK_NAME = "tomeward-progress-sync"
     }
 }

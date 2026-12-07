@@ -8,7 +8,7 @@ import org.junit.Test
 class AchievementPayloadParserTest {
     @Test
     fun `parseAchievements flattens categories and keeps unlock progress`() {
-        val catalogue = BookOrbitPayloadParser.parseAchievements(
+        val catalogue = TomeWardPayloadParser.parseAchievements(
             """
                 {
                   "categories": [
@@ -69,7 +69,7 @@ class AchievementPayloadParserTest {
 
     @Test
     fun `parseAchievements preserves censored secret achievement fields`() {
-        val catalogue = BookOrbitPayloadParser.parseAchievements(
+        val catalogue = TomeWardPayloadParser.parseAchievements(
             """
                 {
                   "categories": [{

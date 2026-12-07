@@ -3,24 +3,24 @@
     <!-- Provider and repository layer: user-facing errors surfaced through
          AppCoordinator.userMessage() for UserFacingException. Keep the English values
          byte-for-byte identical to the original literals (tests may rely on them). -->
-    <!-- BookOrbit repository -->
-    <string name="perror_bookorbit_library_changed_refresh">Библиотека изменилась во время обновления. Потяните вниз, чтобы обновить её снова.</string>
-    <string name="perror_bookorbit_annotation_syncing">Аннотация ещё синхронизируется. Повторите попытку после синхронизации.</string>
-    <string name="perror_bookorbit_rating_rejected">BookOrbit не принял оценку. Возможно, оценку нельзя изменить в метаданных.</string>
-    <string name="perror_bookorbit_reset_progress_no_file">Не удалось сбросить прогресс: у файла книги нет действительного идентификатора.</string>
-    <string name="perror_bookorbit_missing_download_file">У этой книги нет файла для загрузки.</string>
-    <string name="perror_bookorbit_download_storage_prepare">Не удалось подготовить локальное хранилище для загрузки.</string>
+    <!-- TomeWard repository -->
+    <string name="perror_tomeward_library_changed_refresh">Библиотека изменилась во время обновления. Потяните вниз, чтобы обновить её снова.</string>
+    <string name="perror_tomeward_annotation_syncing">Аннотация ещё синхронизируется. Повторите попытку после синхронизации.</string>
+    <string name="perror_tomeward_rating_rejected">TomeWard не принял оценку. Возможно, оценку нельзя изменить в метаданных.</string>
+    <string name="perror_tomeward_reset_progress_no_file">Не удалось сбросить прогресс: у файла книги нет действительного идентификатора.</string>
+    <string name="perror_tomeward_missing_download_file">У этой книги нет файла для загрузки.</string>
+    <string name="perror_tomeward_download_storage_prepare">Не удалось подготовить локальное хранилище для загрузки.</string>
     <string name="perror_download_stage_replace">Не удалось заменить временный файл прерванной загрузки.</string>
-    <string name="perror_bookorbit_empty_download">Сервер вернул пустой файл.</string>
-    <string name="perror_bookorbit_local_storage_save">Не удалось сохранить загрузку на устройстве. Проверьте свободное место и доступ к файлам, затем повторите попытку.</string>
+    <string name="perror_tomeward_empty_download">Сервер вернул пустой файл.</string>
+    <string name="perror_tomeward_local_storage_save">Не удалось сохранить загрузку на устройстве. Проверьте свободное место и доступ к файлам, затем повторите попытку.</string>
     <string name="perror_download_integrity">Скачанный файл не прошёл проверку целостности.</string>
     <string name="perror_download_integrity_kept">Скачанный файл не прошёл проверку целостности. Предыдущая копия сохранена.</string>
-    <string name="perror_bookorbit_remove_missing_file">У этой книги нет локального файла, который можно удалить.</string>
-    <string name="perror_bookorbit_remove_failed">Не удалось удалить локальную копию этой книги.</string>
-    <string name="perror_bookorbit_reader_integrity">Файл для чтения не прошёл проверку целостности.</string>
-    <string name="perror_bookorbit_local_reader_integrity">Локальный файл для чтения не прошёл проверку целостности.</string>
-    <string name="perror_bookorbit_empty_reader_file">Сервер вернул пустой файл для чтения.</string>
-    <string name="perror_bookorbit_no_server">Сервер BookOrbit не настроен.</string>
+    <string name="perror_tomeward_remove_missing_file">У этой книги нет локального файла, который можно удалить.</string>
+    <string name="perror_tomeward_remove_failed">Не удалось удалить локальную копию этой книги.</string>
+    <string name="perror_tomeward_reader_integrity">Файл для чтения не прошёл проверку целостности.</string>
+    <string name="perror_tomeward_local_reader_integrity">Локальный файл для чтения не прошёл проверку целостности.</string>
+    <string name="perror_tomeward_empty_reader_file">Сервер вернул пустой файл для чтения.</string>
+    <string name="perror_tomeward_no_server">Сервер TomeWard не настроен.</string>
     <!-- Komga -->
     <string name="perror_komga_server_url">Введите действительный URL сервера Komga.</string>
     <string name="perror_komga_server_url_first">Сначала введите URL сервера Komga.</string>
@@ -87,10 +87,10 @@
     <string name="perror_kavita_reader_unavailable">Чтение глав в формате %1$s недоступно для Kavita.</string>
     <!-- malformed data / bounded responses -->
     <string name="perror_malformed_data">Сервер вернул данные в неверном формате.</string>
-    <string name="perror_audiobook_asset_identity_missing">BookOrbit не вернул идентификатор файла аудиокниги.</string>
+    <string name="perror_audiobook_asset_identity_missing">TomeWard не вернул идентификатор файла аудиокниги.</string>
     <string name="perror_catalog_image_too_large">Сервер вернул слишком большое изображение.</string>
     <!-- comic archive extraction -->
-    <string name="perror_comic_encrypted">Архив комикса защищён паролем. BookOrbit пока не открывает зашифрованные архивы комиксов.</string>
+    <string name="perror_comic_encrypted">Архив комикса защищён паролем. TomeWard пока не открывает зашифрованные архивы комиксов.</string>
     <string name="perror_comic_unsupported_format">В архиве комикса используется формат сжатия, который пока не поддерживается.</string>
     <string name="perror_comic_invalid_archive">Не удалось прочитать архив комикса. Возможно, он повреждён.</string>
     <string name="perror_comic_no_supported_images">В архиве нет изображений страниц в поддерживаемых форматах.</string>

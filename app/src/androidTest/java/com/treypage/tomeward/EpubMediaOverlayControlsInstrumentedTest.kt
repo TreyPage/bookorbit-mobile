@@ -34,7 +34,7 @@ class EpubMediaOverlayControlsInstrumentedTest {
         val closeCount = mutableIntStateOf(0)
         val speed = mutableFloatStateOf(1f)
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 Box(Modifier.fillMaxSize().testTag("readalong-controls-root")) {
                     EpubMediaOverlayControls(
                         speed = speed.floatValue,
@@ -69,7 +69,7 @@ class EpubMediaOverlayControlsInstrumentedTest {
     fun readAlongSettingsApplyAdjustmentStepsImmediatelyWithoutPresetsOrApply() {
         val speed = mutableFloatStateOf(1f)
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 EpubMediaOverlayControls(
                     speed = speed.floatValue,
                     isPlaying = false,
@@ -96,7 +96,7 @@ class EpubMediaOverlayControlsInstrumentedTest {
     fun ttsSpeedAndPitchApplyImmediatelyAndPunctuationIsConditional() {
         val settings = mutableStateOf(EpubTtsSettings())
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 EpubTtsControls(
                     settings = settings.value,
                     isPlaying = false,
@@ -139,7 +139,7 @@ class EpubMediaOverlayControlsInstrumentedTest {
             pageCount = 5
         )
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 Box(Modifier.width(320.dp).height(30.dp).testTag("epub-progress-footer-test-root")) {
                     EpubReaderProgressFooter(
                         status = status,

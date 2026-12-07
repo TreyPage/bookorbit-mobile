@@ -43,7 +43,7 @@ function loadGestureScript({ images, text = '', interactive = false }) {
         fs.readFileSync('app/src/main/assets/epub-image-gesture.js', 'utf8'),
         context
     );
-    return { api: window.__bookorbitImageZoomTestApi, listeners, window };
+    return { api: window.__tomewardImageZoomTestApi, listeners, window };
 }
 
 const image = new FakeElement('img');
@@ -121,9 +121,9 @@ const interceptedImageClick = clickEvent(linkedImage);
 internalLinkHarness.listeners.get('click')(interceptedImageClick);
 assert.equal(interceptedImageClick.prevented, true, 'internal linked-image click must wait for confirmation');
 assert.equal(interceptedImageClick.stopped, true);
-assert.deepEqual(JSON.parse(internalLinkHarness.window.__bookorbitImageLink), { gesture: 'image_link', footnote: false });
+assert.deepEqual(JSON.parse(internalLinkHarness.window.__tomewardImageLink), { gesture: 'image_link', footnote: false });
 assert.equal(internalAnchor.clicks, 0, 'link must not open before confirmation');
-assert.equal(internalLinkHarness.window.__bookorbitResumeImageLinkClick(), true);
+assert.equal(internalLinkHarness.window.__tomewardResumeImageLinkClick(), true);
 assert.equal(internalAnchor.clicks, 1, 'confirmed action must resume the original image link');
 
 const footnoteImage = new FakeElement('img');
@@ -143,9 +143,9 @@ footnoteImage.anchor = footnoteAnchor;
 const footnoteClick = clickEvent(footnoteImage);
 footnoteHarness.listeners.get('click')(footnoteClick);
 assert.equal(footnoteClick.prevented, true, 'footnote image link must be intercepted once');
-assert.deepEqual(JSON.parse(footnoteHarness.window.__bookorbitImageLink), { gesture: 'image_link', footnote: true });
+assert.deepEqual(JSON.parse(footnoteHarness.window.__tomewardImageLink), { gesture: 'image_link', footnote: true });
 assert.equal(footnoteAnchor.clicks, 0, 'footnote image link waits for native handoff');
-assert.equal(footnoteHarness.window.__bookorbitResumeImageLinkClick(), true);
+assert.equal(footnoteHarness.window.__tomewardResumeImageLinkClick(), true);
 assert.equal(footnoteAnchor.clicks, 1, 'footnote image link opens without confirmation');
 
 const cancelledImage = new FakeElement('img');
@@ -158,8 +158,8 @@ const cancelledAnchor = {
 };
 cancelledImage.anchor = cancelledAnchor;
 cancelledHarness.listeners.get('click')(clickEvent(cancelledImage));
-cancelledHarness.window.__bookorbitCancelImageLinkClick();
-assert.equal(cancelledHarness.window.__bookorbitResumeImageLinkClick(), false);
+cancelledHarness.window.__tomewardCancelImageLinkClick();
+assert.equal(cancelledHarness.window.__tomewardResumeImageLinkClick(), false);
 assert.equal(cancelledAnchor.clicks, 0, 'cancelled image link must remain on the current page');
 
 const externalImage = new FakeElement('img');

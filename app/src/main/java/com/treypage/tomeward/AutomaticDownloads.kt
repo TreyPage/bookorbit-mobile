@@ -57,7 +57,7 @@ internal fun automaticDownloadSessionDisposition(
 }
 
 private suspend fun resolveAutomaticDownloadSession(
-    repository: BookOrbitDataSource
+    repository: TomeWardDataSource
 ): SessionState {
     val loginModule = resolveProviderLoginModule(repository)
     val current = loginModule.getSessionState()

@@ -1,4 +1,4 @@
-package com.treypage.tomeward.provider.bookorbit
+package com.treypage.tomeward.provider.tomeward
 
 import com.treypage.tomeward.EpubBookmark
 import com.treypage.tomeward.EpubBookmarkPosition
@@ -12,14 +12,14 @@ import org.json.JSONTokener
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
-internal class BookOrbitEpubBookmarkModule(
-    private val requestExecutor: BookOrbitAuthenticatedJsonRequestExecutor?
+internal class TomeWardEpubBookmarkModule(
+    private val requestExecutor: TomeWardAuthenticatedJsonRequestExecutor?
 ) : EpubBookmarkModule {
     override val isAvailable: Boolean get() = requestExecutor != null
 
     override suspend fun loadBookmarks(bookId: String, readerFileId: String): List<EpubBookmark> = withContext(Dispatchers.IO) {
         val payload = execute(bookOrbitBookmarksPath(bookId, readerFileId), "GET", null)
-        parseBookOrbitBookmarks(payload)
+        parseTomeWardBookmarks(payload)
     }
 
     override suspend fun createBookmark(
@@ -28,15 +28,15 @@ internal class BookOrbitEpubBookmarkModule(
         position: EpubBookmarkPosition,
         title: String
     ): EpubBookmark = withContext(Dispatchers.IO) {
-        val payload = buildBookOrbitCreateBookmarkPayload(position.cfi, bookFileId, title)
-        parseBookOrbitBookmark(
+        val payload = buildTomeWardCreateBookmarkPayload(position.cfi, bookFileId, title)
+        parseTomeWardBookmark(
             execute(bookOrbitCreateBookmarkPath(bookId), "POST", payload.toString())
         )
     }
 
     override suspend fun updateBookmark(bookId: String, bookmarkId: String, title: String?, note: String?) =
         withContext(Dispatchers.IO) {
-            val payload = buildBookOrbitUpdateBookmarkPayload(title, note)
+            val payload = buildTomeWardUpdateBookmarkPayload(title, note)
             execute(bookOrbitBookmarkPath(bookId, bookmarkId), "PATCH", payload.toString())
             Unit
         }
@@ -50,24 +50,24 @@ internal class BookOrbitEpubBookmarkModule(
         (requestExecutor ?: unavailable()).executeAuthenticatedJsonRequest(path, method, jsonBody)
 
     private fun unavailable(): Nothing =
-        throw UserFacingException("BookOrbit bookmarks are unavailable.")
+        throw UserFacingException("TomeWard bookmarks are unavailable.")
 }
 
 internal fun bookOrbitBookmarksPath(bookId: String, readerFileId: String): String =
-    "/api/v1/books/${encodeBookOrbitPathSegment(bookId)}/bookmarks?readerFileId=${encodeBookOrbitPathSegment(readerFileId)}"
+    "/api/v1/books/${encodeTomeWardPathSegment(bookId)}/bookmarks?readerFileId=${encodeTomeWardPathSegment(readerFileId)}"
 
 internal fun bookOrbitCreateBookmarkPath(bookId: String): String =
-    "/api/v1/books/${encodeBookOrbitPathSegment(bookId)}/bookmarks"
+    "/api/v1/books/${encodeTomeWardPathSegment(bookId)}/bookmarks"
 
 internal fun bookOrbitBookmarkPath(bookId: String, bookmarkId: String): String =
-    "/api/v1/books/${encodeBookOrbitPathSegment(bookId)}/bookmarks/${encodeBookOrbitPathSegment(bookmarkId)}"
+    "/api/v1/books/${encodeTomeWardPathSegment(bookId)}/bookmarks/${encodeTomeWardPathSegment(bookmarkId)}"
 
-private fun encodeBookOrbitPathSegment(value: String): String =
+private fun encodeTomeWardPathSegment(value: String): String =
     URLEncoder.encode(value, StandardCharsets.UTF_8.name()).replace("+", "%20")
 
-internal fun buildBookOrbitCreateBookmarkPayload(cfi: String, bookFileId: String, title: String): JSONObject {
+internal fun buildTomeWardCreateBookmarkPayload(cfi: String, bookFileId: String, title: String): JSONObject {
     val numericBookFileId = bookFileId.toIntOrNull()?.takeIf { it > 0 }
-        ?: throw IllegalArgumentException("A positive BookOrbit file id is required to create a bookmark.")
+        ?: throw IllegalArgumentException("A positive TomeWard file id is required to create a bookmark.")
     require(cfi.length in 1..2_000) { "Bookmark CFI must contain 1 to 2,000 characters." }
     require(cfi.startsWith("epubcfi(") && cfi.endsWith(")")) { "Bookmark CFI must be a complete EPUB CFI." }
     require(title.isNotBlank() && title.length <= 500) { "Bookmark title must contain 1 to 500 characters." }
@@ -78,7 +78,7 @@ internal fun buildBookOrbitCreateBookmarkPayload(cfi: String, bookFileId: String
     }
 }
 
-internal fun buildBookOrbitUpdateBookmarkPayload(title: String?, note: String?): JSONObject {
+internal fun buildTomeWardUpdateBookmarkPayload(title: String?, note: String?): JSONObject {
     require(title == null || title.isNotBlank() && title.length <= 500) {
         "Bookmark title must contain 1 to 500 characters."
     }
@@ -89,8 +89,8 @@ internal fun buildBookOrbitUpdateBookmarkPayload(title: String?, note: String?):
     }
 }
 
-internal fun parseBookOrbitBookmarks(payload: String): List<EpubBookmark> {
-    val value = parseBookOrbitJson(payload)
+internal fun parseTomeWardBookmarks(payload: String): List<EpubBookmark> {
+    val value = parseTomeWardJson(payload)
     val array = when (value) {
         is JSONArray -> value
         is JSONObject -> listOf("data", "items", "bookmarks", "results")
@@ -123,8 +123,8 @@ internal fun parseBookOrbitBookmarks(payload: String): List<EpubBookmark> {
     }
 }
 
-internal fun parseBookOrbitBookmark(payload: String): EpubBookmark {
-    val root = parseBookOrbitJson(payload) as? JSONObject
+internal fun parseTomeWardBookmark(payload: String): EpubBookmark {
+    val root = parseTomeWardJson(payload) as? JSONObject
         ?: throw UserFacingException("The server response was missing a bookmark.")
     val item = root.optJSONObject("data") ?: root
     val id = item.bookmarkString("id", "_id")
@@ -144,7 +144,7 @@ internal fun parseBookOrbitBookmark(payload: String): EpubBookmark {
     )
 }
 
-private fun parseBookOrbitJson(payload: String): Any = runCatching {
+private fun parseTomeWardJson(payload: String): Any = runCatching {
     JSONTokener(payload).nextValue()
 }.getOrElse {
     throw UserFacingException("The server returned malformed bookmark data.")

@@ -21,7 +21,7 @@
     </queries>
 
     <application
-        android:name=".BookOrbitApplication"
+        android:name=".TomeWardApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -31,7 +31,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.BookOrbit"
+        android:theme="@style/Theme.TomeWard"
         android:usesCleartextTraffic="true">
 
         <meta-data
@@ -41,20 +41,20 @@
         <activity
             android:name=".ReadiumEpubReaderActivity"
             android:exported="false"
-            android:theme="@style/Theme.BookOrbit.Reader" />
+            android:theme="@style/Theme.TomeWard.Reader" />
         <activity
             android:name=".SoftwareRenderedEpubReaderActivity"
             android:exported="false"
             android:hardwareAccelerated="false"
-            android:theme="@style/Theme.BookOrbit.Reader" />
+            android:theme="@style/Theme.TomeWard.Reader" />
         <activity
             android:name=".ReadiumComicReaderActivity"
             android:exported="false"
-            android:theme="@style/Theme.BookOrbit.Reader" />
+            android:theme="@style/Theme.TomeWard.Reader" />
         <activity
             android:name=".ReadiumPdfReaderActivity"
             android:exported="false"
-            android:theme="@style/Theme.BookOrbit.Reader" />
+            android:theme="@style/Theme.TomeWard.Reader" />
 
         <service
             android:name=".ReadiumAudioPlaybackService"

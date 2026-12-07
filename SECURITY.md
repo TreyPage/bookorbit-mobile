@@ -13,7 +13,7 @@ No security contact is currently published for this repository. Please use GitHu
 Include, where safe to share:
 
 - a clear description of the issue and its security impact;
-- affected app version, Android version, and BookOrbit/server context;
+- affected app version, Android version, and TomeWard/server context;
 - reproducible steps or a minimal proof of concept;
 - relevant logs, screenshots, traces, or sample requests with sensitive values removed.
 
@@ -27,4 +27,4 @@ The maintainer will review reports, may request clarification or a minimal repro
 
 The app stores cookies/session data and downloaded content locally, so reports should explain the affected storage or access boundary where relevant. The app recommends HTTPS, does not bypass TLS errors in its interim server-hosted WebView sign-in flow, and keeps authentication-origin, TLS, cookie, token, and redirect checks separate. These safeguards do not make every deployment or network secure.
 
-Issues in a BookOrbit server or an identity provider may require reporting to the relevant upstream maintainer or provider as well as, or instead of, this repository. Please avoid including another party's confidential information in a report here.
+Issues in a TomeWard server or an identity provider may require reporting to the relevant upstream maintainer or provider as well as, or instead of, this repository. Please avoid including another party's confidential information in a report here.

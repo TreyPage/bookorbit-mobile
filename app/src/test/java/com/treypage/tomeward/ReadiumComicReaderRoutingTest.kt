@@ -31,7 +31,7 @@ class ReadiumComicReaderRoutingTest {
             shouldUseReadiumComicReader(
                 book = book,
                 localFile = File("unavailable.cbr"),
-                pagesUrl = "https://bookorbit.test/api/v1/cbz/files/1/pages"
+                pagesUrl = "https://tomeward.test/api/v1/cbz/files/1/pages"
             )
         )
         assertFalse(shouldUseReadiumComicReader(book, localFile = null, pagesUrl = null))
@@ -43,7 +43,7 @@ class ReadiumComicReaderRoutingTest {
             shouldUseReadiumComicReader(
                 comicBook(format = "cbz"),
                 localFile = null,
-                pagesUrl = "https://bookorbit.test/pages"
+                pagesUrl = "https://tomeward.test/pages"
             )
         )
     }
@@ -54,14 +54,14 @@ class ReadiumComicReaderRoutingTest {
             shouldUseReadiumComicReader(
                 comicBook(format = "cb7"),
                 localFile = null,
-                pagesUrl = "https://bookorbit.test/pages"
+                pagesUrl = "https://tomeward.test/pages"
             )
         )
         assertFalse(
             shouldUseReadiumComicReader(
                 comicBook(format = "epub").copy(mediaKind = MediaKind.EPUB),
                 localFile = null,
-                pagesUrl = "https://bookorbit.test/pages"
+                pagesUrl = "https://tomeward.test/pages"
             )
         )
     }

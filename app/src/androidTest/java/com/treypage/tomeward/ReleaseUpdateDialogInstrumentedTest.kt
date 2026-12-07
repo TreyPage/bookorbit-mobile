@@ -22,7 +22,7 @@ class ReleaseUpdateDialogInstrumentedTest {
         val downloadCount = AtomicInteger()
         val releasePageCount = AtomicInteger()
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 ReleaseUpdateDialog(
                     update = releaseUpdate(),
                     downloadState = ReleaseDownloadState(
@@ -53,7 +53,7 @@ class ReleaseUpdateDialogInstrumentedTest {
         val downloadCount = AtomicInteger()
         val releasePageCount = AtomicInteger()
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 ReleaseUpdateDialog(
                     update = releaseUpdate(),
                     downloadState = ReleaseDownloadState(
@@ -81,7 +81,7 @@ class ReleaseUpdateDialogInstrumentedTest {
         val downloadCount = AtomicInteger()
         val releasePageCount = AtomicInteger()
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 ReleaseUpdateDialog(
                     update = releaseUpdate(),
                     downloadState = ReleaseDownloadState(apkVerificationFailed = true),

@@ -15,7 +15,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import com.treypage.tomeward.core.ActiveReaderSession
 import com.treypage.tomeward.core.ComicReaderSourcePreferenceModule
-import com.treypage.tomeward.provider.bookorbit.BookOrbitAuthenticatedJsonRequestExecutor
+import com.treypage.tomeward.provider.tomeward.TomeWardAuthenticatedJsonRequestExecutor
 import androidx.work.WorkManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
@@ -76,7 +76,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.roundToLong
 import javax.net.ssl.SSLException
-import com.treypage.tomeward.provider.bookorbit.BookOrbitModuleSet
+import com.treypage.tomeward.provider.tomeward.TomeWardModuleSet
 
 private val Context.dataStore by preferencesDataStore(name = "tomeward_prefs")
 private const val LIBRARY_PAGE_SIZE = 100
@@ -92,11 +92,11 @@ private val readingSessionSyncMutex = Mutex()
 private val annotationSyncMutex = Mutex()
 
 internal fun loadBookLastReadAt(bookId: String, request: (String) -> String): Long? {
-    val fileIds = BookOrbitPayloadParser.parseReadingActivityFileIds(
+    val fileIds = TomeWardPayloadParser.parseReadingActivityFileIds(
         request("/api/v1/books/$bookId/progress")
     )
     return fileIds.mapNotNull { fileId ->
-        BookOrbitPayloadParser.parseFileLastReadAt(
+        TomeWardPayloadParser.parseFileLastReadAt(
             request("/api/v1/books/files/$fileId/progress")
         )
     }.maxOrNull()
@@ -404,7 +404,7 @@ internal fun extractAccessToken(payload: String): String? {
         ?: tokenFrom(root.optJSONObject("result"))
 }
 
-interface BookOrbitDataSource {
+interface TomeWardDataSource {
     val supportsLocalReadingActivity: Boolean get() = false
     /** An interactive sign-in (server sign-in page) is starting; its account is not known yet. */
     suspend fun beginInteractiveSignIn() {}
@@ -420,15 +420,15 @@ interface BookOrbitDataSource {
     suspend fun setSelectedLibraryId(libraryId: String)
     suspend fun getSessionState(): SessionState
     suspend fun login(username: String, password: String)
-    suspend fun loadOidcProviders(): List<BookOrbitOidcProvider> = emptyList()
-    suspend fun requestOidcState(providerSlug: String): BookOrbitOidcState {
-        throw BookOrbitOidcException("SSO is not available on this server.")
+    suspend fun loadOidcProviders(): List<TomeWardOidcProvider> = emptyList()
+    suspend fun requestOidcState(providerSlug: String): TomeWardOidcState {
+        throw TomeWardOidcException("SSO is not available on this server.")
     }
     suspend fun exchangeOidcCallback(
-        transaction: BookOrbitOidcTransaction,
-        callback: BookOrbitOidcCallback
+        transaction: TomeWardOidcTransaction,
+        callback: TomeWardOidcCallback
     ) {
-        throw BookOrbitOidcException("SSO is not available on this server.")
+        throw TomeWardOidcException("SSO is not available on this server.")
     }
     suspend fun loadLibraries(): List<LibrarySummary>
     suspend fun loadBooks(libraryId: String): List<BookSummary>
@@ -626,14 +626,14 @@ internal fun bookOrbitAuthenticatedPrincipal(payload: String): AuthenticatedAcco
         )
     )
 
-class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, ProfileSessionAware, BookOrbitAuthenticatedJsonRequestExecutor, ComicReaderSourcePreferenceModule {
+class TomeWardRepository(private val context: Context) : TomeWardDataSource, ProfileSessionAware, TomeWardAuthenticatedJsonRequestExecutor, ComicReaderSourcePreferenceModule {
     override val supportsLocalReadingActivity: Boolean = true
     /**
-     * Feature modules are composed around the existing BookOrbit implementation.
+     * Feature modules are composed around the existing TomeWard implementation.
      * The legacy data-source surface remains temporarily for compatibility while
      * callers migrate one feature boundary at a time.
      */
-    internal val featureModules by lazy { BookOrbitModuleSet(this).modules }
+    internal val featureModules by lazy { TomeWardModuleSet(this).modules }
 
     private val queueStore = ProgressQueueStore(context)
     private val readingSessionQueueStore = ReadingSessionQueueStore(context)
@@ -656,7 +656,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
     private val client = OkHttpClient.Builder()
         .cookieJar(WebViewCookieJar())
         .addInterceptor { chain ->
-            // BookOrbit localizes server-owned text (for example achievements) from this header.
+            // TomeWard localizes server-owned text (for example achievements) from this header.
             chain.proceed(
                 chain.request().newBuilder()
                     .header("Accept-Language", context.bookOrbitAcceptLanguage())
@@ -971,7 +971,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         runCatching {
             AutomaticDownloadScheduler.pauseForInactiveProfile(context, policy)
         }.onFailure { error ->
-            Log.w("BookOrbitRepository", "Unable to pause automatic downloads for inactive profile", error)
+            Log.w("TomeWardRepository", "Unable to pause automatic downloads for inactive profile", error)
         }
     }
 
@@ -999,9 +999,9 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
 
         val workManager = WorkManager.getInstance(context)
         bestEffortRuntimeCleanup("cancel account work") {
-            workManager.cancelUniqueWork("bookorbit-progress-sync")
-            workManager.cancelUniqueWork("bookorbit-reading-session-sync")
-            workManager.cancelUniqueWork("bookorbit-annotation-sync")
+            workManager.cancelUniqueWork("tomeward-progress-sync")
+            workManager.cancelUniqueWork("tomeward-reading-session-sync")
+            workManager.cancelUniqueWork("tomeward-annotation-sync")
             OfflineCacheSyncWorker.cancel(context)
         }
         // DownloadStore is device-shared local content; do not remove completed files on logout.
@@ -1043,7 +1043,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         try {
             cleanup()
         } catch (error: Exception) {
-            Log.w("BookOrbitRepository", "Unable to $action during session cleanup", error)
+            Log.w("TomeWardRepository", "Unable to $action during session cleanup", error)
         }
     }
 
@@ -1171,25 +1171,25 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         }
     }
 
-    override suspend fun loadOidcProviders(): List<BookOrbitOidcProvider> = withContext(Dispatchers.IO) {
+    override suspend fun loadOidcProviders(): List<TomeWardOidcProvider> = withContext(Dispatchers.IO) {
         val payload = requestUnauthenticated("/api/v1/app-settings/oidc/providers/public", "GET", null)
-        BookOrbitOidc.parseProviders(payload).filter { it.enabled }
+        TomeWardOidc.parseProviders(payload).filter { it.enabled }
     }
 
-    override suspend fun requestOidcState(providerSlug: String): BookOrbitOidcState = withContext(Dispatchers.IO) {
-        if (providerSlug.isBlank()) throw BookOrbitOidcException("The SSO provider is invalid.")
+    override suspend fun requestOidcState(providerSlug: String): TomeWardOidcState = withContext(Dispatchers.IO) {
+        if (providerSlug.isBlank()) throw TomeWardOidcException("The SSO provider is invalid.")
         val payload = requestUnauthenticated(
             path = buildOidcProviderStatePath(providerSlug),
             method = "POST",
             body = ByteArray(0).toRequestBody(JSON)
         )
-        BookOrbitOidc.parseState(payload)
-            ?: throw BookOrbitOidcException("The SSO server returned an invalid state.")
+        TomeWardOidc.parseState(payload)
+            ?: throw TomeWardOidcException("The SSO server returned an invalid state.")
     }
 
     override suspend fun exchangeOidcCallback(
-        transaction: BookOrbitOidcTransaction,
-        callback: BookOrbitOidcCallback
+        transaction: TomeWardOidcTransaction,
+        callback: TomeWardOidcCallback
     ): Unit = withContext(Dispatchers.IO) {
         val body = JSONObject()
             .put("code", callback.code)
@@ -1221,7 +1221,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
             CatalogImageCoordinator.interactiveSignInProfileKey = null
         }
         if (!rememberAuthenticatedAccount()) {
-            throw BookOrbitOidcException(
+            throw TomeWardOidcException(
                 "Sign-in succeeded, but the server did not provide a stable account identity."
             )
         }
@@ -1251,7 +1251,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
 
     override suspend fun loadAchievements(): AchievementCatalogue = withContext(Dispatchers.IO) {
         try {
-            BookOrbitPayloadParser.parseAchievements(
+            TomeWardPayloadParser.parseAchievements(
                 request("/api/v1/achievements", "GET", null)
             )
         } catch (error: HttpRequestException) {
@@ -1266,10 +1266,10 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
     override suspend fun loadUserStatistics(): UserStatistics = withContext(Dispatchers.IO) {
         try {
             UserStatistics(
-                summary = BookOrbitPayloadParser.parseUserStatisticsSummary(
+                summary = TomeWardPayloadParser.parseUserStatisticsSummary(
                     request("/api/v1/user-statistics/summary", "GET", null)
                 ),
-                dailyReading = BookOrbitPayloadParser.parseUserDailyReading(
+                dailyReading = TomeWardPayloadParser.parseUserDailyReading(
                     request("/api/v1/user-statistics/daily-reading?days=30", "GET", null)
                 )
             )
@@ -1285,7 +1285,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         pageSize: Int
     ): BookReadingSessionsResult = withContext(Dispatchers.IO) {
         try {
-            BookOrbitPayloadParser.parseBookReadingSessions(
+            TomeWardPayloadParser.parseBookReadingSessions(
                 request(bookReadingSessionsPath(bookId, page, pageSize), "GET", null)
             )
         } catch (error: HttpRequestException) {
@@ -1303,7 +1303,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         pageSize: Int
     ): ReadingAttemptsResult = withContext(Dispatchers.IO) {
         try {
-            BookOrbitPayloadParser.parseReadingAttempts(
+            TomeWardPayloadParser.parseReadingAttempts(
                 request(bookReadingAttemptsPath(bookId, page, pageSize), "GET", null)
             )
         } catch (error: HttpRequestException) {
@@ -1316,7 +1316,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
     }
 
     override suspend fun loadLibraries(): List<LibrarySummary> = withContext(Dispatchers.IO) {
-        BookOrbitPayloadParser.parseLibraries(request("/api/v1/libraries", "GET", null)).also { libraries ->
+        TomeWardPayloadParser.parseLibraries(request("/api/v1/libraries", "GET", null)).also { libraries ->
             rememberLibraryCoverAspectRatios(libraries)
             browserSnapshotStore.saveLibraries(
                 serverUrl = getServerUrl().orEmpty(),
@@ -1449,7 +1449,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
 
     override suspend fun loadHomeShelfPreferences(): HomeShelfPreferences = withContext(Dispatchers.IO) {
         runCatching {
-            BookOrbitPayloadParser.parseHomeShelfPreferences(
+            TomeWardPayloadParser.parseHomeShelfPreferences(
                 request("/api/v1/auth/me", "GET", null)
             )
         }.onSuccess { lastHomeShelfPreferences = it }
@@ -1460,7 +1460,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         val serverUrl = getServerUrl().orEmpty()
         val downloads = downloadStore.readAll(serverUrl).associateBy { it.fileId }
         val onDeck = runCatching {
-            BookOrbitPayloadParser.parseBooks(
+            TomeWardPayloadParser.parseBooks(
                 libraryId = "",
                 payload = request(
                     "/api/v1/dashboard/scrollers/up-next-in-series?limit=50",
@@ -1502,7 +1502,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         }
         if (!libraryCatalogPagesAreStable(pages, books)) {
             throw UserFacingException(
-                providerErrorMessage(context, R.string.perror_bookorbit_library_changed_refresh, "The library changed while it was refreshing. Pull to refresh again.")
+                providerErrorMessage(context, R.string.perror_tomeward_library_changed_refresh, "The library changed while it was refreshing. Pull to refresh again.")
             )
         }
         books = enrichCurrentlyReadingActivity(books)
@@ -1584,7 +1584,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         filter: BookBrowseFilter,
         downloads: Map<String, DownloadRecord>
     ): LibraryBooksPage {
-        return BookOrbitPayloadParser.parseLibraryBooksPage(
+        return TomeWardPayloadParser.parseLibraryBooksPage(
             libraryId = libraryId,
             payload = request(
                 path = "/api/v1/libraries/$libraryId/books",
@@ -1600,7 +1600,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         libraryId: String,
         filter: BookBrowseFilter
     ): LibraryJumpBucketsResponse {
-        return BookOrbitPayloadParser.parseLibraryJumpBuckets(
+        return TomeWardPayloadParser.parseLibraryJumpBuckets(
             request(
                 path = "/api/v1/libraries/$libraryId/books/jump-buckets",
                 method = "POST",
@@ -1711,11 +1711,11 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         try {
             val payload = request(path, "GET", null)
             catalogSnapshotStore.saveSeries(serverUrl, filter.query, filter.toString(), page, payload)
-            BookOrbitPayloadParser.parseSeriesCatalogPage(payload, serverBase)
+            TomeWardPayloadParser.parseSeriesCatalogPage(payload, serverBase)
         } catch (error: Throwable) {
             if (error is AuthenticationRequiredException) throw error
             if (!filter.isActive) catalogSnapshotStore.readSeries(serverUrl, filter.query, filter.toString(), page)?.let { cached ->
-                return@withContext BookOrbitPayloadParser.parseSeriesCatalogPage(cached, serverBase)
+                return@withContext TomeWardPayloadParser.parseSeriesCatalogPage(cached, serverBase)
             }
             throw error
         }
@@ -1726,11 +1726,11 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         try {
             val payload = request("/api/v1/smart-scopes", "GET", null)
             catalogSnapshotStore.saveSmartScopes(serverUrl, payload)
-            BookOrbitPayloadParser.parseSmartScopes(payload)
+            TomeWardPayloadParser.parseSmartScopes(payload)
         } catch (error: Throwable) {
             if (error is AuthenticationRequiredException) throw error
             catalogSnapshotStore.readSmartScopes(serverUrl)?.let { cached ->
-                return@withContext BookOrbitPayloadParser.parseSmartScopes(cached)
+                return@withContext TomeWardPayloadParser.parseSmartScopes(cached)
             }
             throw error
         }
@@ -1739,7 +1739,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
     override suspend fun loadCollections(): List<BookCollection> = withContext(Dispatchers.IO) {
         val serverUrl = getServerUrl().orEmpty()
         val collections = try {
-            BookOrbitPayloadParser.parseCollections(
+            TomeWardPayloadParser.parseCollections(
                 request("/api/v1/collections", "GET", null)
             )
         } catch (error: Exception) {
@@ -1766,7 +1766,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
                     "GET",
                     null
                 )
-                val parsed = BookOrbitPayloadParser.parseLibraryBooksPage("", payload, downloads, serverUrl)
+                val parsed = TomeWardPayloadParser.parseLibraryBooksPage("", payload, downloads, serverUrl)
                     .withCoverAspectRatios(libraryCoverAspectRatios)
                 parsed.copy(
                     isComplete = parsed.total?.let {
@@ -1811,7 +1811,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
                     "POST",
                     body
                 )
-                val parsed = BookOrbitPayloadParser.parseSmartScopeBooksPage(scopeId, payload, downloads, serverBase)
+                val parsed = TomeWardPayloadParser.parseSmartScopeBooksPage(scopeId, payload, downloads, serverBase)
                 catalogSnapshotStore.saveScopedBooks(serverUrl, scopeId, page, payload)
                 LibraryBooksPage(
                     items = parsed.books.withCoverAspectRatios(libraryCoverAspectRatios),
@@ -1842,11 +1842,11 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         try {
             val payload = request(path, "GET", null)
             catalogSnapshotStore.saveAuthors(serverUrl, query, page, payload)
-            BookOrbitPayloadParser.parseAuthorCatalogPage(payload, serverBase)
+            TomeWardPayloadParser.parseAuthorCatalogPage(payload, serverBase)
         } catch (error: Throwable) {
             if (error is AuthenticationRequiredException) throw error
             catalogSnapshotStore.readAuthors(serverUrl, query, page)?.let { cached ->
-                return@withContext BookOrbitPayloadParser.parseAuthorCatalogPage(cached, serverBase)
+                return@withContext TomeWardPayloadParser.parseAuthorCatalogPage(cached, serverBase)
             }
             throw error
         }
@@ -1861,12 +1861,12 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         try {
             val payload = request(path, "GET", null)
             catalogSnapshotStore.saveAuthorBooks(serverUrl, authorId, page, payload)
-            BookOrbitPayloadParser.parseAuthorBooksPage(authorId, payload, downloads, serverBase)
+            TomeWardPayloadParser.parseAuthorBooksPage(authorId, payload, downloads, serverBase)
                 .withCoverAspectRatios(libraryCoverAspectRatios)
         } catch (error: Throwable) {
             if (error is AuthenticationRequiredException) throw error
             catalogSnapshotStore.readAuthorBooks(serverUrl, authorId, page)?.let { cached ->
-                return@withContext BookOrbitPayloadParser.parseAuthorBooksPage(
+                return@withContext TomeWardPayloadParser.parseAuthorBooksPage(
                     authorId,
                     cached,
                     downloads,
@@ -1929,7 +1929,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         page: Int,
         pageSize: Int
     ): BookAnnotationsPage = withContext(Dispatchers.IO) {
-        val responsePage = BookOrbitPayloadParser.parseAnnotations(
+        val responsePage = TomeWardPayloadParser.parseAnnotations(
             request(annotationsPath(filter, page, pageSize), "GET", null)
         )
         val serverUrl = getServerUrl().orEmpty()
@@ -2030,7 +2030,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         if (serverUrl.isBlank()) throw AuthenticationRequiredException()
         val resolvedAnnotationId = annotationLocalIdMappingStore.resolve(annotationId)
         if (resolvedAnnotationId.startsWith(LOCAL_ANNOTATION_ID_PREFIX)) {
-            throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_annotation_syncing, "This annotation has not finished syncing yet. Try again once it syncs."))
+            throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_annotation_syncing, "This annotation has not finished syncing yet. Try again once it syncs."))
         }
         request(annotationRestorePath(resolvedAnnotationId), "POST", JSONObject().toString().toRequestBody(JSON))
         Unit
@@ -2041,7 +2041,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         if (serverUrl.isBlank()) throw AuthenticationRequiredException()
         val resolvedAnnotationId = annotationLocalIdMappingStore.resolve(annotationId)
         if (resolvedAnnotationId.startsWith(LOCAL_ANNOTATION_ID_PREFIX)) {
-            throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_annotation_syncing, "This annotation has not finished syncing yet. Try again once it syncs."))
+            throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_annotation_syncing, "This annotation has not finished syncing yet. Try again once it syncs."))
         }
         request(annotationPurgePath(resolvedAnnotationId), "DELETE", null)
         Unit
@@ -2096,7 +2096,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
             })
         }.toString().toRequestBody(JSON)
         val downloads = downloadStore.readAll(serverUrl).associateBy { it.fileId }
-        BookOrbitPayloadParser.parseBooks(
+        TomeWardPayloadParser.parseBooks(
             libraryId = getSelectedLibraryId().orEmpty(),
             payload = request("/api/v1/books/query", "POST", body),
             downloads = downloads,
@@ -2381,12 +2381,12 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         if (book.fileId == null) return@withContext book
         if (book.mediaKind == MediaKind.AUDIO) {
             val manifest = runCatching {
-                BookOrbitPayloadParser.parseAudiobookManifest(
+                TomeWardPayloadParser.parseAudiobookManifest(
                     request("/api/v1/audiobooks/${book.id}/manifest", "GET", null)
                 )
             }.getOrNull() ?: return@withContext book
             val state = try {
-                BookOrbitPayloadParser.parseAudiobookPlaybackState(
+                TomeWardPayloadParser.parseAudiobookPlaybackState(
                     request("/api/v1/audiobooks/${book.id}/playback-state", "GET", null)
                 )
             } catch (error: HttpRequestException) {
@@ -2412,12 +2412,12 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
             if (error.code == 404) return@withContext book
             throw error
         }
-        BookOrbitPayloadParser.parseReaderProgress(book, payload, availableFiles)
+        TomeWardPayloadParser.parseReaderProgress(book, payload, availableFiles)
     }
 
     private suspend fun fetchAuthoritativeBookDetail(book: BookSummary): BookDetailInfo {
         val serverUrl = getServerUrl().orEmpty()
-        val parsedDetail = BookOrbitPayloadParser.parseBookDetail(
+        val parsedDetail = TomeWardPayloadParser.parseBookDetail(
             fallback = book,
             payload = request("/api/v1/books/${book.id}", "GET", null),
             downloads = downloadStore.readAll(serverUrl).associateBy { it.fileId },
@@ -2427,7 +2427,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
             runCatching {
                 applyAudiobookManifest(
                     detail = parsedDetail,
-                    manifest = BookOrbitPayloadParser.parseAudiobookManifest(
+                    manifest = TomeWardPayloadParser.parseAudiobookManifest(
                         request("/api/v1/audiobooks/${book.id}/manifest", "GET", null)
                     ),
                     serverBase = serverBase()
@@ -2493,7 +2493,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         val detail = fetchAuthoritativeBookDetail(book)
         if (detail.userRating != rating) {
             throw UserFacingException(
-                providerErrorMessage(context, R.string.perror_bookorbit_rating_rejected, "BookOrbit did not accept the rating; rating metadata may be locked.")
+                providerErrorMessage(context, R.string.perror_tomeward_rating_rejected, "TomeWard did not accept the rating; rating metadata may be locked.")
             )
         }
         detail
@@ -2503,7 +2503,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         val serverUrl = getServerUrl().orEmpty()
         val downloads = downloadStore.readAll(serverUrl).associateBy { it.fileId }
         val pages = loadCompleteSeriesPages { page ->
-            BookOrbitPayloadParser.parseSeriesBooksPage(
+            TomeWardPayloadParser.parseSeriesBooksPage(
                 seriesId = seriesId,
                 payload = request(
                     "/api/v1/series/$seriesId/books?page=$page&size=100&sort=seriesIndex&order=asc",
@@ -2514,14 +2514,14 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
                 serverBase = serverBase()
             )
         }
-        val libraries = BookOrbitPayloadParser.parseLibraries(
+        val libraries = TomeWardPayloadParser.parseLibraries(
             request("/api/v1/libraries", "GET", null)
         )
         rememberLibraryCoverAspectRatios(libraries)
         val libraryBooks = libraries.flatMap { library ->
             val encodedLibraryId = java.net.URLEncoder.encode(library.id, Charsets.UTF_8.name())
             loadCompleteSeriesPages { page ->
-                BookOrbitPayloadParser.parseSeriesBooksPage(
+                TomeWardPayloadParser.parseSeriesBooksPage(
                     seriesId = seriesId,
                     payload = request(
                         "/api/v1/series/$seriesId/books?page=$page&size=100&sort=seriesIndex&order=asc&libraryId=$encodedLibraryId",
@@ -2541,7 +2541,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         val isDebuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         if (isDebuggable && responseTotal != null && metadataBookCount != null && responseTotal != metadataBookCount) {
             Log.d(
-                "BookOrbit",
+                "TomeWard",
                 "Series $seriesId reports total=$responseTotal but seriesInfo.bookCount=$metadataBookCount"
             )
         }
@@ -2556,7 +2556,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         completeDetail.copy(
             firstBook = completeDetail.books.firstOrNull()?.let { first ->
                 runCatching {
-                    BookOrbitPayloadParser.parseBookDetail(
+                    TomeWardPayloadParser.parseBookDetail(
                         fallback = first,
                         payload = request("/api/v1/books/${first.id}", "GET", null),
                         downloads = downloads,
@@ -2832,12 +2832,12 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         val serverUrl = getServerUrl().orEmpty()
         if (serverUrl.isBlank()) throw AuthenticationRequiredException()
         val progressResetRequest = buildProgressResetRequest(book)
-            ?: throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_reset_progress_no_file, "Unable to reset progress because this book has no valid file ID."))
+            ?: throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_reset_progress_no_file, "Unable to reset progress because this book has no valid file ID."))
 
         // A worker may already be replaying an older progress event. Serialize the clear
         // behind that replay, then remove every queued/acknowledged marker before another
         // worker can put the title back into Reading. These endpoints are available to
-        // ordinary users; BookOrbit's full reset-reading-state endpoint is metadata-admin only.
+        // ordinary users; TomeWard's full reset-reading-state endpoint is metadata-admin only.
         progressSyncMutex.withLock {
             request(
                 progressResetRequest.path,
@@ -3050,7 +3050,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         val fileId = book.fileId ?: throw UserFacingException(
             providerErrorMessage(
                 context,
-                R.string.perror_bookorbit_missing_download_file,
+                R.string.perror_tomeward_missing_download_file,
                 "This title is missing a downloadable file."
             )
         )
@@ -3102,7 +3102,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
                         ?: throw UserFacingException(
                             providerErrorMessage(
                                 context,
-                                R.string.perror_bookorbit_empty_download,
+                                R.string.perror_tomeward_empty_download,
                                 "The server returned an empty download."
                             )
                         )
@@ -3169,7 +3169,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
             val parent = target.parentFile
             parent?.mkdirs()
             if (parent != null && !parent.exists()) {
-                throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_download_storage_prepare, "Unable to prepare local storage for this download."))
+                throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_download_storage_prepare, "Unable to prepare local storage for this download."))
             }
             val stagingId = scheduledAttempt?.requestId?.takeIf(String::isNotBlank)
                 ?: UUID.randomUUID().toString()
@@ -3203,7 +3203,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
                     action = "download this title"
                 ) { response ->
                     val body = response.body
-                        ?: throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_empty_download, "The server returned an empty download."))
+                        ?: throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_empty_download, "The server returned an empty download."))
                     val input = body.byteStream()
                     val totalBytes = body.contentLength().takeIf { it > 0L }
                     if (totalBytes != null) {
@@ -3306,13 +3306,13 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
                         }
                     } catch (error: IOException) {
                         if (error.isLikelyLocalStorageFailure()) {
-                            throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_local_storage_save, "Local storage could not save this download. Check free space and file access, then try again."))
+                            throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_local_storage_save, "Local storage could not save this download. Check free space and file access, then try again."))
                         }
                         throw error
                     }
                     ensureNonEmptyFile(
                         target = staged,
-                        message = providerErrorMessage(context, R.string.perror_bookorbit_empty_download, "The server returned an empty download.")
+                        message = providerErrorMessage(context, R.string.perror_tomeward_empty_download, "The server returned an empty download.")
                     )
                     if (!downloadedFilePassesIntegrity(book, staged)) {
                         val suffix = if (hadUsableExisting) " The previous local copy was kept." else ""
@@ -3432,11 +3432,11 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
     }
 
     override suspend fun deleteLocalCopy(book: BookSummary) = withContext(Dispatchers.IO) {
-        val fileId = book.fileId ?: throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_remove_missing_file, "This title does not have a removable local file."))
+        val fileId = book.fileId ?: throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_remove_missing_file, "This title does not have a removable local file."))
         val serverUrl = getServerUrl().orEmpty()
         val deleted = downloadStore.delete(serverUrl, fileId)
         if (!deleted) {
-            throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_remove_failed, "Unable to remove the local copy for this title."))
+            throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_remove_failed, "Unable to remove the local copy for this title."))
         }
         libraryCatalogStore.updateLocalPath(serverUrl, book.id, null)
         browserSnapshotStore.updateLocalPath(serverUrl, book.id, null)
@@ -3706,7 +3706,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
                 return@withContext progressResult
             }
         }
-        // BookOrbit's dashboard widget is status-backed, and some server versions can
+        // TomeWard's dashboard widget is status-backed, and some server versions can
         // accept file progress even when their automatic status update fails. Treat the
         // progress and status writes as one queued operation so a failed status write is
         // retried instead of silently leaving Currently Reading empty.
@@ -3724,7 +3724,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         val manifestRevision = item.audioManifestRevision
             ?: throw IllegalStateException("Audiobook progress is missing its manifest revision")
         val state = try {
-            BookOrbitPayloadParser.parseAudiobookPlaybackState(
+            TomeWardPayloadParser.parseAudiobookPlaybackState(
                 request("/api/v1/audiobooks/${item.bookId}/playback-state", "GET", null)
             )
         } catch (error: HttpRequestException) {
@@ -3751,7 +3751,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
             try {
                 when (item.op) {
                     AnnotationMutationOp.CREATE -> {
-                        val created = BookOrbitPayloadParser.parseAnnotation(
+                        val created = TomeWardPayloadParser.parseAnnotation(
                             request(annotationsPath(item.bookId), "POST", buildCreateAnnotationPayload(item).toString().toRequestBody(JSON))
                         )
                         annotationLocalIdMappingStore.remember(item.annotationId, created.id)
@@ -3779,7 +3779,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
             .setInitialDelay(2, TimeUnit.SECONDS)
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork("bookorbit-annotation-sync", ExistingWorkPolicy.KEEP, request)
+        WorkManager.getInstance(context).enqueueUniqueWork("tomeward-annotation-sync", ExistingWorkPolicy.KEEP, request)
     }
 
     private fun postFileProgressWithRemap(
@@ -3796,7 +3796,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         }
 
         val currentFileId = try {
-            BookOrbitPayloadParser.parsePrimaryFileId(
+            TomeWardPayloadParser.parsePrimaryFileId(
                 request("/api/v1/books/${item.bookId}", "GET", null)
             )
         } catch (error: HttpRequestException) {
@@ -3856,7 +3856,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
             .setInitialDelay(2, TimeUnit.SECONDS)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
-            "bookorbit-progress-sync",
+            "tomeward-progress-sync",
             ExistingWorkPolicy.REPLACE,
             request
         )
@@ -3877,7 +3877,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
             .setInitialDelay(2, TimeUnit.SECONDS)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
-            "bookorbit-reading-session-sync",
+            "tomeward-reading-session-sync",
             ExistingWorkPolicy.KEEP,
             request
         )
@@ -3900,7 +3900,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         if (direct != null && !direct.isReadableLocalReaderFile(book)) {
             return LocalReaderResolution(
                 file = null,
-                localFileError = providerErrorMessage(context, R.string.perror_bookorbit_local_reader_integrity, "The local reader file failed integrity checks.")
+                localFileError = providerErrorMessage(context, R.string.perror_tomeward_local_reader_integrity, "The local reader file failed integrity checks.")
             )
         }
         if (direct != null) {
@@ -3915,7 +3915,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
         if (downloaded != null && !downloaded.isReadableLocalReaderFile(book)) {
             return LocalReaderResolution(
                 file = null,
-                localFileError = providerErrorMessage(context, R.string.perror_bookorbit_local_reader_integrity, "The local reader file failed integrity checks.")
+                localFileError = providerErrorMessage(context, R.string.perror_tomeward_local_reader_integrity, "The local reader file failed integrity checks.")
             )
         }
         if (downloaded != null) {
@@ -3926,7 +3926,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
             book.mediaKind in setOf(MediaKind.AUDIO, MediaKind.COMIC) &&
             !legacyFullMediaCachesPruned
         ) {
-            val shouldPrune = synchronized(this@BookOrbitRepository) {
+            val shouldPrune = synchronized(this@TomeWardRepository) {
                 if (!legacyFullMediaCachesPruned) {
                     legacyFullMediaCachesPruned = true
                     true
@@ -4105,9 +4105,9 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
                 true
             }
             if (!fetched) return null
-            ensureNonEmptyFile(staged, providerErrorMessage(context, R.string.perror_bookorbit_empty_reader_file, "The server returned an empty reader file."))
+            ensureNonEmptyFile(staged, providerErrorMessage(context, R.string.perror_tomeward_empty_reader_file, "The server returned an empty reader file."))
             if (!ReaderFileValidator.isReadable(book.mediaKind, staged)) {
-                throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_reader_integrity, "The reader file did not pass integrity checks."))
+                throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_reader_integrity, "The reader file did not pass integrity checks."))
             }
             atomicReplaceDownloadedFile(staged, target)
             target
@@ -4168,7 +4168,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
     }
 
     private fun request(path: String, method: String, body: RequestBody?): String {
-        val base = serverBase().ifBlank { throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_no_server, "No BookOrbit server is configured.")) }
+        val base = serverBase().ifBlank { throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_no_server, "No TomeWard server is configured.")) }
         return executeAuthenticated(
             requestFactory = {
                 Request.Builder()
@@ -4185,7 +4185,7 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
     }
 
     private suspend fun requestLogin(body: RequestBody) {
-        val base = serverBase().ifBlank { throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_no_server, "No BookOrbit server is configured.")) }
+        val base = serverBase().ifBlank { throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_no_server, "No TomeWard server is configured.")) }
         val request = Request.Builder()
             .url(base.trimEnd('/') + "/api/v1/auth/login")
             .post(body)
@@ -4214,13 +4214,13 @@ class BookOrbitRepository(private val context: Context) : BookOrbitDataSource, P
 
     private fun buildOidcProviderStatePath(providerSlug: String): String {
         if (!providerSlug.matches(Regex("^[A-Za-z0-9._~-]+$"))) {
-            throw BookOrbitOidcException("The SSO provider is invalid.")
+            throw TomeWardOidcException("The SSO provider is invalid.")
         }
         return "/api/v1/auth/oidc/$providerSlug/state"
     }
 
     private fun requestUnauthenticated(path: String, method: String, body: RequestBody?): String {
-        val base = serverBase().ifBlank { throw UserFacingException(providerErrorMessage(context, R.string.perror_bookorbit_no_server, "No BookOrbit server is configured.")) }
+        val base = serverBase().ifBlank { throw UserFacingException(providerErrorMessage(context, R.string.perror_tomeward_no_server, "No TomeWard server is configured.")) }
         val request = Request.Builder()
             .url(base.trimEnd('/') + path)
             .method(method, body)
@@ -4549,7 +4549,7 @@ private class WebViewCookieJar : CookieJar {
     }
 }
 
-internal object BookOrbitPayloadParser {
+internal object TomeWardPayloadParser {
     fun parseHomeShelfPreferences(payload: String): HomeShelfPreferences {
         val root = runCatching { JSONObject(payload) }.getOrNull() ?: return HomeShelfPreferences()
         val user = root.optJSONObject("user") ?: root
@@ -4994,7 +4994,7 @@ internal object BookOrbitPayloadParser {
         val root = extractObject(payload, "load audiobook playback state")
         return AudiobookPlaybackState(
             assetId = root.stringValue("assetId", "asset_id")
-                ?: throw UserFacingException("BookOrbit returned no audiobook asset identity."),
+                ?: throw UserFacingException("TomeWard returned no audiobook asset identity."),
             positionMs = root.numberValue("positionMs", "position_ms")?.toLong() ?: 0L,
             percentage = root.numberValue("percentage")?.toFloat()?.coerceIn(0f, 100f),
             revision = root.numberValue("revision")?.toInt() ?: 0,
@@ -6504,7 +6504,7 @@ internal fun catalogImageResponseLimit(url: String, serverUrl: String): Long {
     val parsed = url.toHttpUrlOrNull() ?: return MAX_COVER_IMAGE_RESPONSE_BYTES
     if (!sameHttpOrigin(url, serverUrl)) return MAX_COVER_IMAGE_RESPONSE_BYTES
     val path = parsed.pathSegments
-    val isBookOrbitComicPage = path.size == 7 &&
+    val isTomeWardComicPage = path.size == 7 &&
         path.take(4) == listOf("api", "v1", "cbz", "files") &&
         path[4].isNotBlank() &&
         path[5] == "pages" &&
@@ -6514,7 +6514,7 @@ internal fun catalogImageResponseLimit(url: String, serverUrl: String): Long {
         path[3].isNotBlank() &&
         path[4] == "pages" &&
         path[5].toIntOrNull()?.let { it >= 0 } == true
-    return if (isBookOrbitComicPage || isKomgaComicPage) {
+    return if (isTomeWardComicPage || isKomgaComicPage) {
         MAX_COMIC_PAGE_IMAGE_RESPONSE_BYTES
     } else {
         MAX_COVER_IMAGE_RESPONSE_BYTES

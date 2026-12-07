@@ -274,7 +274,7 @@ class LibraryReaderPreferencesTest {
 
     @Test
     fun `custom font metadata is stored per library`() {
-        val custom = CustomFontRecord("custom-font.ttf", "Atkinson.ttf", "bookorbit-custom-atkinson")
+        val custom = CustomFontRecord("custom-font.ttf", "Atkinson.ttf", "tomeward-custom-atkinson")
         val decoded = libraryReaderPreferencesFromStorage(
             libraryReaderPreferencesStorageValue(
                 mapOf("library" to LibraryReaderPreferences(
@@ -759,7 +759,7 @@ class LibraryReaderPreferencesTest {
     @Test
     fun `v5 key round trips owner and library without delimiter ambiguity`() {
         val owner = ReaderPreferenceOwner(
-            providerId = "bookorbit",
+            providerId = "tomeward",
             serverUrl = "http://[::1]:2000",
             accountScope = "account:with:colons"
         )
@@ -782,7 +782,7 @@ class LibraryReaderPreferencesTest {
 
     @Test
     fun `v5 storage round trip preserves owner key`() {
-        val owner = ReaderPreferenceOwner("bookorbit", "http://server:2000", "account-a")
+        val owner = ReaderPreferenceOwner("tomeward", "http://server:2000", "account-a")
         val settings = LibraryReaderPreferences(theme = EpubReaderTheme.Dark)
         val raw = libraryReaderPreferencesStorageValue(
             mapOf(readerPreferencesStorageKey(owner, "6") to settings)
@@ -802,7 +802,7 @@ class LibraryReaderPreferencesTest {
         val profile = ServerProfile(
             id = "profile-a",
             serverUrl = "http://server:2000",
-            providerId = "bookorbit"
+            providerId = "tomeward"
         )
         val owner = readerPreferenceOwner(profile, "account-a")!!
         val settings = LibraryReaderPreferences(theme = EpubReaderTheme.Dark)
@@ -878,7 +878,7 @@ class LibraryReaderPreferencesTest {
 
     @Test
     fun `apply all libraries only updates the matching v5 owner`() {
-        val owner = ReaderPreferenceOwner("bookorbit", "http://server:2000", "account-a")
+        val owner = ReaderPreferenceOwner("tomeward", "http://server:2000", "account-a")
         val other = ReaderPreferenceOwner("komga", "http://other:25600", "account-b")
         val settings = LibraryReaderPreferences(theme = EpubReaderTheme.Dark)
         val updated = AppPreferences()

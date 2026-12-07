@@ -5,18 +5,18 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-/** A configured BookOrbit server. Credentials remain in the server session, not here. */
+/** A configured TomeWard server. Credentials remain in the server session, not here. */
 data class ServerProfile(
     val id: String,
     val serverUrl: String,
-    val providerId: String = "bookorbit",
+    val providerId: String = "tomeward",
     val displayName: String = serverUrl,
     val selectedLibraryId: String? = null,
     val lastUsedAtMillis: Long = 0L
 )
 
 const val PROVIDER_TOMEWARD = "tomeward"
-const val PROVIDER_BOOKORBIT = "bookorbit"
+const val PROVIDER_BOOKORBIT = "tomeward"
 const val PROVIDER_KOMGA = "komga"
 const val PROVIDER_KAVITA = "kavita"
 const val PROVIDER_GRIMMORY = "grimmory"
@@ -26,7 +26,7 @@ fun serverProviderDisplayName(providerId: String): String = when (providerId) {
     PROVIDER_KAVITA -> "Kavita"
     PROVIDER_GRIMMORY -> "Grimmory"
     PROVIDER_TOMEWARD -> "TomeWard"
-    PROVIDER_BOOKORBIT -> "BookOrbit"
+    PROVIDER_BOOKORBIT -> "TomeWard"
     else -> "server"
 }
 
@@ -94,7 +94,7 @@ class ServerProfileStore(context: Context) {
         return ServerProfile(
             id = id,
             serverUrl = url,
-            providerId = optString("providerId", "bookorbit"),
+            providerId = optString("providerId", "tomeward"),
             displayName = optString("displayName", url).ifBlank { url },
             selectedLibraryId = optString("selectedLibraryId").takeIf { it.isNotBlank() },
             lastUsedAtMillis = optLong("lastUsedAtMillis", 0L)

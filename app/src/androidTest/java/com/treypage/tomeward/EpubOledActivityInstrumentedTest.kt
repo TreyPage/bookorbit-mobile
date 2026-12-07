@@ -105,7 +105,7 @@ class EpubOledActivityInstrumentedTest {
                 // Wait for the bridge loop to install its own image style, then check OLED is absent.
                 awaitJavascript(
                     scenario,
-                    "document.getElementById('bookorbit-readium-epub-image-color-preservation') !== null"
+                    "document.getElementById('tomeward-readium-epub-image-color-preservation') !== null"
                 ) { it == "true" }
                 assertEquals(
                     "false",
@@ -131,7 +131,7 @@ class EpubOledActivityInstrumentedTest {
                 awaitEpubReady(scenario, readerKey)
                 awaitJavascript(
                     scenario,
-                    "document.getElementById('bookorbit-readium-epub-image-color-preservation') !== null"
+                    "document.getElementById('tomeward-readium-epub-image-color-preservation') !== null"
                 ) { it == "true" }
                 assertEquals(
                     "false",

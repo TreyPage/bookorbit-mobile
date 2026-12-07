@@ -392,7 +392,7 @@ internal fun cachedSmartScopeBooksPage(
 ): LibraryBooksPage? {
     val page = requestedPage.coerceAtLeast(0)
     for ((index, payload) in cachedPayloads.withIndex()) {
-        val parsed = BookOrbitPayloadParser.parseSmartScopeBooksPage(scopeId, payload, downloads, serverBase)
+        val parsed = TomeWardPayloadParser.parseSmartScopeBooksPage(scopeId, payload, downloads, serverBase)
         val cachedPage = parsed.page ?: index
         if (cachedPage == page) {
             val size = parsed.size

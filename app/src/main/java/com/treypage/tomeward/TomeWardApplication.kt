@@ -4,7 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.webkit.CookieManager
 
-class BookOrbitApplication : Application() {
+class TomeWardApplication : Application() {
     lateinit var audioPlaybackController: ReadiumAudioPlaybackController
         private set
 

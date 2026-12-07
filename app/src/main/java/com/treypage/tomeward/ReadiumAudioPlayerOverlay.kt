@@ -16,14 +16,14 @@ internal fun FragmentActivity.addReadiumAudioPlayerOverlay(
     readerViewport: View,
     bindViewportSpace: Boolean = true
 ): View {
-    val controller = (application as BookOrbitApplication).audioPlaybackController
+    val controller = (application as TomeWardApplication).audioPlaybackController
     val preferenceStore = AppPreferencesStore(this)
     val storedPreferences = preferenceStore.read()
     val themeMode = storedPreferences.themeMode
     val playerView = ComposeView(this).apply {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
-            BookOrbitTheme(themeMode = themeMode) {
+            TomeWardTheme(themeMode = themeMode) {
                 ReadiumCompactAudioPlayer(
                     controller = controller,
                     confirmAudiobookSeek = storedPreferences.confirmAudiobookSeek,

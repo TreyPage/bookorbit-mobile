@@ -22,7 +22,7 @@ class CoverAspectLayoutTest {
         val portrait = BookSummary("books", "portrait", null, "Portrait")
         val square = BookSummary("audio", "square", null, "Square", coverAspectRatio = CoverAspectRatio.SQUARE)
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 Column {
                     Row {
                         Box(Modifier.width(100.dp)) { BookCardCoverSlot(portrait, { null }) }

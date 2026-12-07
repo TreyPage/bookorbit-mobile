@@ -20,8 +20,8 @@ This folder contains focused public engineering documentation for Tomeward Reade
 - [UI/UX Workstream](./ui-ux.md) — current interaction contracts, design rules, and unresolved UX decisions.
 - [Roadmap](./roadmap.md) — current priorities and deferred work.
 - [Translation Guide](../TRANSLATIONS.md) — Crowdin workflow and translator contribution rules.
-- [Achievement Text Localization](./achievement-localization.md) — server-owned achievement copy, `Accept-Language`, and the current BookOrbit limitation.
-- BookOrbit OIDC / SSO authentication is documented in [Provider documentation](./providers/bookorbit/oidc-authentication.md).
+- [Achievement Text Localization](./achievement-localization.md) — server-owned achievement copy, `Accept-Language`, and the current TomeWard limitation.
+- TomeWard OIDC / SSO authentication is documented in [Provider documentation](./providers/tomeward/oidc-authentication.md).
 - [Security Policy](../SECURITY.md) — responsible-disclosure guidance for security reports.
 
 ## Local operator documents
@@ -30,7 +30,7 @@ The session handover and historical operator archives (`docs/checklist-archive.m
 
 ## Current status
 
-Tomeward 2.1.0 is the current release target. The application supports authenticated BookOrbit, Komga, and Kavita browsing, provider-scoped offline caching and downloads, EPUB/PDF/comic reading, EPUB annotations and narration, Preview mode, audiobook playback where supported, progress synchronization where the provider supports it, account isolation on logout, server-missing catalog state, pull-to-refresh, reader font selection, server reading sessions, indexed book navigation, Smart Scopes where available, grouped download notifications, and server-hosted sign-in WebViews. Kavita support is capability-gated and does not expose unsupported authors, annotations, statistics, achievements, Smart Scopes, audiobook downloads, or server reading-session history.
+Tomeward 2.1.0 is the current release target. The application supports authenticated TomeWard, Komga, and Kavita browsing, provider-scoped offline caching and downloads, EPUB/PDF/comic reading, EPUB annotations and narration, Preview mode, audiobook playback where supported, progress synchronization where the provider supports it, account isolation on logout, server-missing catalog state, pull-to-refresh, reader font selection, server reading sessions, indexed book navigation, Smart Scopes where available, grouped download notifications, and server-hosted sign-in WebViews. Kavita support is capability-gated and does not expose unsupported authors, annotations, statistics, achievements, Smart Scopes, audiobook downloads, or server reading-session history.
 
 The Grimmory native integration is implemented in issue #422's branch; successful live token refresh and device behavior remain unverified. Keep it out of published-release support claims until those checks are complete.
 

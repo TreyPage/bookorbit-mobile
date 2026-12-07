@@ -74,7 +74,7 @@ internal object AppLocale {
 }
 
 /**
- * `Accept-Language` value for BookOrbit requests. The server localizes some of its own text
+ * `Accept-Language` value for TomeWard requests. The server localizes some of its own text
  * (achievement names/descriptions/category labels) using this header.
  *
  * The value follows the app UI locale, not the device locale alone:
@@ -83,7 +83,7 @@ internal object AppLocale {
  * - unsupported system languages fall back to English, matching the current UI resource fallback.
  *
  * The app does not need a per-language branch here: adding an [AppLanguage] entry makes its tag
- * eligible for both explicit selection and system matching. BookOrbit matches the tag against its
+ * eligible for both explicit selection and system matching. TomeWard matches the tag against its
  * own supported locales and falls back to English when it has no matching catalog.
  */
 internal fun bookOrbitAcceptLanguage(

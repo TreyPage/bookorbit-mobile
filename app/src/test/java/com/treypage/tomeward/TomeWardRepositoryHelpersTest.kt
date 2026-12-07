@@ -11,10 +11,10 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class BookOrbitRepositoryHelpersTest {
+class TomeWardRepositoryHelpersTest {
     @Test
     fun `audiobook manifest preserves asset ordering and metadata`() {
-        val manifest = BookOrbitPayloadParser.parseAudiobookManifest(
+        val manifest = TomeWardPayloadParser.parseAudiobookManifest(
             """{
                 "revision":"rev-1",
                 "assets":[
@@ -36,13 +36,13 @@ class BookOrbitRepositoryHelpersTest {
     @Test
     fun `audiobook content URL uses opaque asset identity`() {
         assertEquals(
-            "https://bookorbit.example/api/v1/audiobooks/36463/assets/aud_public/content",
-            buildAudiobookAssetUrl("https://bookorbit.example/", "36463", "aud_public")
+            "https://tomeward.example/api/v1/audiobooks/36463/assets/aud_public/content",
+            buildAudiobookAssetUrl("https://tomeward.example/", "36463", "aud_public")
         )
     }
 
     @Test
-    fun `reading session payload matches the BookOrbit file session contract`() {
+    fun `reading session payload matches the TomeWard file session contract`() {
         val payload = ReadingSessionPayload(
             sessionId = "session-1",
             fileId = "file/1",
@@ -77,7 +77,7 @@ class BookOrbitRepositoryHelpersTest {
     fun `server url comparison ignores normalization-only differences`() {
         assertTrue(serverUrlsMatch("https://books.example.test/", "BOOKS.EXAMPLE.TEST"))
         assertFalse(serverUrlsMatch("https://books.example.test", "https://other.example.test"))
-        assertFalse(serverUrlsMatch("https://books.example.test/BookOrbit", "https://books.example.test/bookorbit"))
+        assertFalse(serverUrlsMatch("https://books.example.test/TomeWard", "https://books.example.test/tomeward"))
     }
 
     @Test
@@ -96,25 +96,25 @@ class BookOrbitRepositoryHelpersTest {
 
     @Test
     fun `inferMediaKind recognizes ebook and audio format hints`() {
-        assertEquals(MediaKind.EPUB, BookOrbitPayloadParser.inferMediaKind("application/epub+zip", null))
-        assertEquals(MediaKind.EPUB, BookOrbitPayloadParser.inferMediaKind("kepub", "Novel.kepub.epub"))
-        assertEquals(MediaKind.EPUB, BookOrbitPayloadParser.inferMediaKind("application/octet-stream", "Novel.epub"))
-        assertEquals(MediaKind.PDF, BookOrbitPayloadParser.inferMediaKind("application/pdf", null))
-        assertEquals(MediaKind.AUDIO, BookOrbitPayloadParser.inferMediaKind("audio/x-m4b", null))
-        assertEquals(MediaKind.COMIC, BookOrbitPayloadParser.inferMediaKind(null, "Issue_01.cbz"))
-        assertEquals(MediaKind.COMIC, BookOrbitPayloadParser.inferMediaKind("cbz", "Issue 01"))
-        assertEquals(MediaKind.COMIC, BookOrbitPayloadParser.inferMediaKind("cbr", "Issue 02"))
-        assertEquals(MediaKind.COMIC, BookOrbitPayloadParser.inferMediaKind("cb7", "Issue 03"))
+        assertEquals(MediaKind.EPUB, TomeWardPayloadParser.inferMediaKind("application/epub+zip", null))
+        assertEquals(MediaKind.EPUB, TomeWardPayloadParser.inferMediaKind("kepub", "Novel.kepub.epub"))
+        assertEquals(MediaKind.EPUB, TomeWardPayloadParser.inferMediaKind("application/octet-stream", "Novel.epub"))
+        assertEquals(MediaKind.PDF, TomeWardPayloadParser.inferMediaKind("application/pdf", null))
+        assertEquals(MediaKind.AUDIO, TomeWardPayloadParser.inferMediaKind("audio/x-m4b", null))
+        assertEquals(MediaKind.COMIC, TomeWardPayloadParser.inferMediaKind(null, "Issue_01.cbz"))
+        assertEquals(MediaKind.COMIC, TomeWardPayloadParser.inferMediaKind("cbz", "Issue 01"))
+        assertEquals(MediaKind.COMIC, TomeWardPayloadParser.inferMediaKind("cbr", "Issue 02"))
+        assertEquals(MediaKind.COMIC, TomeWardPayloadParser.inferMediaKind("cb7", "Issue 03"))
     }
 
     @Test
     fun `inferMediaKind falls back to unknown for unsupported tokens`() {
-        assertEquals(MediaKind.UNKNOWN, BookOrbitPayloadParser.inferMediaKind(null, "Novel.mobi"))
-        assertEquals(MediaKind.UNKNOWN, BookOrbitPayloadParser.inferMediaKind(null, "Novel.azw"))
-        assertEquals(MediaKind.UNKNOWN, BookOrbitPayloadParser.inferMediaKind(null, "Novel.azw3"))
-        assertEquals(MediaKind.UNKNOWN, BookOrbitPayloadParser.inferMediaKind(null, "Novel.fb2"))
-        assertEquals(MediaKind.UNKNOWN, BookOrbitPayloadParser.inferMediaKind("application/octet-stream", "mystery.bin"))
-        assertEquals(MediaKind.UNKNOWN, BookOrbitPayloadParser.inferMediaKind(null, null))
+        assertEquals(MediaKind.UNKNOWN, TomeWardPayloadParser.inferMediaKind(null, "Novel.mobi"))
+        assertEquals(MediaKind.UNKNOWN, TomeWardPayloadParser.inferMediaKind(null, "Novel.azw"))
+        assertEquals(MediaKind.UNKNOWN, TomeWardPayloadParser.inferMediaKind(null, "Novel.azw3"))
+        assertEquals(MediaKind.UNKNOWN, TomeWardPayloadParser.inferMediaKind(null, "Novel.fb2"))
+        assertEquals(MediaKind.UNKNOWN, TomeWardPayloadParser.inferMediaKind("application/octet-stream", "mystery.bin"))
+        assertEquals(MediaKind.UNKNOWN, TomeWardPayloadParser.inferMediaKind(null, null))
     }
 
     @Test
@@ -466,7 +466,7 @@ class BookOrbitRepositoryHelpersTest {
     }
 
     @Test
-    fun `buildComicPagesUrl targets BookOrbit comic page endpoints only when online`() {
+    fun `buildComicPagesUrl targets TomeWard comic page endpoints only when online`() {
         assertNull(
             buildComicPagesUrl(
                 fileId = "42",
@@ -523,7 +523,7 @@ class BookOrbitRepositoryHelpersTest {
     }
 
     @Test
-    fun `coverThumbnailUrl uses BookOrbit thumbnail endpoint and preserves external urls`() {
+    fun `coverThumbnailUrl uses TomeWard thumbnail endpoint and preserves external urls`() {
         assertEquals(
             "https://example.test/api/v1/books/book-1/thumbnail",
             coverThumbnailUrl("https://example.test/api/v1/books/book-1/cover")

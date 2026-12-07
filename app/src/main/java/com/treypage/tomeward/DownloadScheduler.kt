@@ -98,7 +98,7 @@ internal interface DownloadScheduler {
 internal class InProcessDownloadScheduler(
     private val downloadModule: DownloadModule
 ) : DownloadScheduler {
-    constructor(repository: BookOrbitDataSource) : this(resolveProviderDownloadModule(repository))
+    constructor(repository: TomeWardDataSource) : this(resolveProviderDownloadModule(repository))
 
     private data class PendingDownload(
         val serverUrl: String,

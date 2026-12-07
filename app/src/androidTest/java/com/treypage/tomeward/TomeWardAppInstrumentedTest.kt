@@ -46,7 +46,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-class BookOrbitAppInstrumentedTest {
+class TomeWardAppInstrumentedTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -87,7 +87,7 @@ class BookOrbitAppInstrumentedTest {
         )
 
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 HomeSectionScreen(
                     section = HomeSection.ON_DECK,
                     books = screenState.value.books,
@@ -147,10 +147,10 @@ class BookOrbitAppInstrumentedTest {
     }
 
     @Test
-    fun unsynchronizedBookOrbitShelfOffersLocalOnDeckSetting() {
+    fun unsynchronizedTomeWardShelfOffersLocalOnDeckSetting() {
         val preferences = mutableStateOf(AppPreferences())
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 OptionsScreen(
                     preferences = preferences.value,
                     homeShelfPreferences = HomeShelfPreferences(
@@ -169,9 +169,9 @@ class BookOrbitAppInstrumentedTest {
     }
 
     @Test
-    fun synchronizedBookOrbitShelfDoesNotOfferLocalOnDeckOverride() {
+    fun synchronizedTomeWardShelfDoesNotOfferLocalOnDeckOverride() {
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 OptionsScreen(
                     preferences = AppPreferences(),
                     homeShelfPreferences = HomeShelfPreferences(
@@ -195,8 +195,8 @@ class BookOrbitAppInstrumentedTest {
     @Test
     fun serverSetupRejectsUnsupportedScheme() {
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.ServerSetup(),
                     coordinator = AppCoordinator(InstrumentedFakeDataSource(), Dispatchers.Main)
                 )
@@ -205,7 +205,7 @@ class BookOrbitAppInstrumentedTest {
 
         composeRule.onNodeWithText("Server URL").performTextInput("httpx://books.example.test")
         composeRule.onNodeWithText("Select server type").performClick()
-        composeRule.onNodeWithText("BookOrbit").performClick()
+        composeRule.onNodeWithText("TomeWard").performClick()
         composeRule.onNodeWithText("Continue").performClick()
 
         composeRule.onNodeWithText(invalidServerUrlMessage()).assertIsDisplayed()
@@ -215,8 +215,8 @@ class BookOrbitAppInstrumentedTest {
     fun serverSetupAcceptsExplicitRemoteHttpUrl() {
         val dataSource = InstrumentedFakeDataSource()
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.ServerSetup(),
                     coordinator = AppCoordinator(dataSource, Dispatchers.Main)
                 )
@@ -225,7 +225,7 @@ class BookOrbitAppInstrumentedTest {
 
         composeRule.onNodeWithText("Server URL").performTextInput("http://books.example.test:8080")
         composeRule.onNodeWithText("Select server type").performClick()
-        composeRule.onNodeWithText("BookOrbit").performClick()
+        composeRule.onNodeWithText("TomeWard").performClick()
         composeRule.onNodeWithText("Continue").performClick()
 
         composeRule.waitUntil { dataSource.savedServerUrls == listOf("http://books.example.test:8080") }
@@ -235,8 +235,8 @@ class BookOrbitAppInstrumentedTest {
     fun serverSetupRequiresProviderSelection() {
         val dataSource = InstrumentedFakeDataSource()
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.ServerSetup(),
                     coordinator = AppCoordinator(dataSource, Dispatchers.Main)
                 )
@@ -253,8 +253,8 @@ class BookOrbitAppInstrumentedTest {
     @Test
     fun serverSetupDropdownShowsAndSelectsProviders() {
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.ServerSetup(),
                     coordinator = AppCoordinator(InstrumentedFakeDataSource(), Dispatchers.Main)
                 )
@@ -269,8 +269,8 @@ class BookOrbitAppInstrumentedTest {
     @Test
     fun startupLoadingStateUsesBrandedMarkInsteadOfSpinner() {
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Loading,
                     coordinator = AppCoordinator(InstrumentedFakeDataSource(), Dispatchers.Main)
                 )
@@ -292,8 +292,8 @@ class BookOrbitAppInstrumentedTest {
         )
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -320,8 +320,8 @@ class BookOrbitAppInstrumentedTest {
         val dataSource = InstrumentedFakeDataSource()
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Login(
                         serverUrl = "about:blank",
                         message = "Sign in again to continue browsing."
@@ -344,8 +344,8 @@ class BookOrbitAppInstrumentedTest {
         val dataSource = InstrumentedFakeDataSource().apply { serverUrl = currentServer }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = currentServer,
@@ -429,8 +429,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -471,8 +471,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -553,8 +553,8 @@ class BookOrbitAppInstrumentedTest {
         )
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = browserScreen.value,
                     coordinator = AppCoordinator(dataSource, Dispatchers.Main)
                 )
@@ -631,8 +631,8 @@ class BookOrbitAppInstrumentedTest {
         val restorationTester = StateRestorationTester(composeRule)
 
         restorationTester.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -688,8 +688,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -831,8 +831,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -880,8 +880,8 @@ class BookOrbitAppInstrumentedTest {
         val dataSource = InstrumentedFakeDataSource()
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -961,8 +961,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1027,8 +1027,8 @@ class BookOrbitAppInstrumentedTest {
         val preferences = mutableStateOf(AppPreferences())
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1104,8 +1104,8 @@ class BookOrbitAppInstrumentedTest {
         val dataSource = InstrumentedFakeDataSource()
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1152,8 +1152,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1197,8 +1197,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1236,8 +1236,8 @@ class BookOrbitAppInstrumentedTest {
         )
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1278,8 +1278,8 @@ class BookOrbitAppInstrumentedTest {
         val dataSource = InstrumentedFakeDataSource()
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1303,7 +1303,7 @@ class BookOrbitAppInstrumentedTest {
         val isRefreshing = mutableStateOf(false)
 
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 PullToRefreshLayout(
                     isRefreshing = isRefreshing.value,
                     onRefresh = { isRefreshing.value = true },
@@ -1367,8 +1367,8 @@ class BookOrbitAppInstrumentedTest {
             localBooksResult = listOf(mainLocal, mangaLocal, unreadLocal, finishedLocal)
         }
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1427,8 +1427,8 @@ class BookOrbitAppInstrumentedTest {
         )
         val dataSource = InstrumentedFakeDataSource()
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1478,8 +1478,8 @@ class BookOrbitAppInstrumentedTest {
     fun localBooksHidesDownloadSectionWhenNoTransfersExist() {
         val dataSource = InstrumentedFakeDataSource()
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1532,8 +1532,8 @@ class BookOrbitAppInstrumentedTest {
             )
         }
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1587,7 +1587,7 @@ class BookOrbitAppInstrumentedTest {
         val showCloseMessage = mutableStateOf(true)
         val showSwipeMessage = mutableStateOf(true)
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 Column {
                     if (showCloseMessage.value) {
                         OrbitMessage("Close this message", onDismiss = { showCloseMessage.value = false })
@@ -1627,8 +1627,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1654,8 +1654,8 @@ class BookOrbitAppInstrumentedTest {
     @Test
     fun homeSearchProfileAndMoreActionsOpenNativeLayers() {
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -1672,7 +1672,7 @@ class BookOrbitAppInstrumentedTest {
         composeRule.onNodeWithContentDescription("Search").performClick()
         composeRule.onNodeWithText("Search your library").assertIsDisplayed()
         composeRule.onNodeWithText("Back").performClick()
-        composeRule.onAllNodesWithText("a BookOrbit reader").assertCountEquals(0)
+        composeRule.onAllNodesWithText("a TomeWard reader").assertCountEquals(0)
         composeRule.onNodeWithContentDescription("User profile").performClick()
         composeRule.onNodeWithContentDescription("Options icon").assertIsDisplayed()
         composeRule.onNodeWithTag("profile-session-divider").assertIsDisplayed()
@@ -1699,11 +1699,11 @@ class BookOrbitAppInstrumentedTest {
         composeRule.onNodeWithText("About").performClick()
         composeRule.onNodeWithText("Tomeward Reader").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "An independent Android app for reading and listening to books hosted on BookOrbit."
+            "An independent Android app for reading and listening to books hosted on TomeWard."
         ).assertIsDisplayed()
         composeRule.onNodeWithText("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             .assertIsDisplayed()
-        composeRule.onNodeWithText("Not an official BookOrbit application")
+        composeRule.onNodeWithText("Not an official TomeWard application")
             .assertIsDisplayed()
         composeRule.onNodeWithText("Acknowledgements").assertIsDisplayed()
         composeRule.onNodeWithText("Project links").assertIsDisplayed()
@@ -1728,7 +1728,7 @@ class BookOrbitAppInstrumentedTest {
     @Test
     fun optionsPresentApplicationSettingCategories() {
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 OptionsScreen(
                     preferences = AppPreferences(),
                     onPreferencesChange = {}
@@ -1756,7 +1756,7 @@ class BookOrbitAppInstrumentedTest {
         )
         var saves = 0
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     AutomaticBookDownloadConfiguration(
                         policy = policy.value,
@@ -1809,7 +1809,7 @@ class BookOrbitAppInstrumentedTest {
         )
         var saves = 0
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     AutomaticBookDownloadConfiguration(
                         policy = policy.value,
@@ -1852,7 +1852,7 @@ class BookOrbitAppInstrumentedTest {
         )
         var saves = 0
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     AutomaticBookDownloadConfiguration(
                         policy = policy.value,
@@ -1889,7 +1889,7 @@ class BookOrbitAppInstrumentedTest {
         val liveOwner = mutableStateOf(policy.value.ownerKey())
         var saves = 0
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     AutomaticBookDownloadConfiguration(
                         policy = policy.value,
@@ -1934,7 +1934,7 @@ class BookOrbitAppInstrumentedTest {
         val liveOwner = mutableStateOf(policy.value.ownerKey())
         var saves = 0
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     AutomaticBookDownloadConfiguration(
                         policy = policy.value,
@@ -1976,7 +1976,7 @@ class BookOrbitAppInstrumentedTest {
             )
         )
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     AutomaticBookDownloadConfiguration(
                         policy = policy.value,
@@ -2004,7 +2004,7 @@ class BookOrbitAppInstrumentedTest {
     @Test
     fun optionsCategoryNavigationShowsControlsAndBackReturnsToRoot() {
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 OptionsScreen(preferences = AppPreferences(), onPreferencesChange = {})
             }
         }
@@ -2023,7 +2023,7 @@ class BookOrbitAppInstrumentedTest {
     fun optionsExposePersistableInterfaceControls() {
         val preferences = mutableStateOf(AppPreferences())
         composeRule.setContent {
-            BookOrbitTheme(themeMode = preferences.value.themeMode) {
+            TomeWardTheme(themeMode = preferences.value.themeMode) {
                 OptionsScreen(
                     preferences = preferences.value,
                     onPreferencesChange = { preferences.value = it }
@@ -2080,7 +2080,7 @@ class BookOrbitAppInstrumentedTest {
         var offlineUpdateCount = 0
         var offlineClearCount = 0
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 OptionsScreen(
                     preferences = preferences.value,
                     libraries = listOf(LibrarySummary("library-1", "Primary")),
@@ -2151,8 +2151,8 @@ class BookOrbitAppInstrumentedTest {
             bookDetailResult = BookDetailInfo(downloadedBook)
         }
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2198,8 +2198,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2243,8 +2243,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2292,8 +2292,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2333,8 +2333,8 @@ class BookOrbitAppInstrumentedTest {
         )
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2386,8 +2386,8 @@ class BookOrbitAppInstrumentedTest {
         )
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2425,8 +2425,8 @@ class BookOrbitAppInstrumentedTest {
         val dataSource = InstrumentedFakeDataSource().apply { loadBooksResult = listOf(first, second) }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2465,8 +2465,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2515,8 +2515,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2561,8 +2561,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2612,8 +2612,8 @@ class BookOrbitAppInstrumentedTest {
         }
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2638,8 +2638,8 @@ class BookOrbitAppInstrumentedTest {
     @Test
     fun browserLoadingStateDisablesRefreshAndLibrarySelection() {
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Browser(
                         BrowserState(
                             serverUrl = "https://books.example.test",
@@ -2667,7 +2667,7 @@ class BookOrbitAppInstrumentedTest {
         """.trimIndent()
 
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 ExpandableDescription(title = "Synopsis", body = description)
             }
         }
@@ -2680,7 +2680,7 @@ class BookOrbitAppInstrumentedTest {
     }
 
     @Test
-    fun remoteComicUsesBookOrbitPageEndpoints() {
+    fun remoteComicUsesTomeWardPageEndpoints() {
         val pagesUrl = "https://books.example.test/api/v1/cbz/files/42/pages"
         val pageBytes = ByteArrayOutputStream().use { output ->
             Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).apply {
@@ -2705,8 +2705,8 @@ class BookOrbitAppInstrumentedTest {
         )
 
         composeRule.setContent {
-            BookOrbitTheme {
-                BookOrbitApp(
+            TomeWardTheme {
+                TomeWardApp(
                     screen = AppScreen.Reader(
                         ReaderState(book = comic, comicPagesUrl = pagesUrl)
                     ),
@@ -2739,7 +2739,7 @@ class BookOrbitAppInstrumentedTest {
             LibrarySummary(id = "manga", name = "Manga")
         )
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 OptionsScreen(
                     preferences = preferences.value,
                     libraries = libraries,
@@ -2798,7 +2798,7 @@ class BookOrbitAppInstrumentedTest {
 
 }
 
-internal class InstrumentedFakeDataSource : BookOrbitDataSource {
+internal class InstrumentedFakeDataSource : TomeWardDataSource {
     var serverUrl: String? = null
     var sessionState: SessionState = SessionState.Unauthenticated
     var selectedLibraryId: String? = null

@@ -55,7 +55,7 @@ class ProgressPercentNormalizationTest {
     }
 
     @Test
-    fun `unfinished progress explicitly marks the BookOrbit book as reading`() {
+    fun `unfinished progress explicitly marks the TomeWard book as reading`() {
         val payload = buildReadStatusPayload(
             update(
                 mediaKind = MediaKind.EPUB,
@@ -68,7 +68,7 @@ class ProgressPercentNormalizationTest {
     }
 
     @Test
-    fun `zero progress still marks an opened BookOrbit book as reading`() {
+    fun `zero progress still marks an opened TomeWard book as reading`() {
         val payload = buildReadStatusPayload(
             update(
                 mediaKind = MediaKind.EPUB,
@@ -81,7 +81,7 @@ class ProgressPercentNormalizationTest {
     }
 
     @Test
-    fun `completion threshold explicitly marks the BookOrbit book as read`() {
+    fun `completion threshold explicitly marks the TomeWard book as read`() {
         val payload = buildReadStatusPayload(
             update(
                 mediaKind = MediaKind.EPUB,

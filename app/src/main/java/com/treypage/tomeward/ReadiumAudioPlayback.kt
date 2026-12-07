@@ -595,7 +595,7 @@ internal class AudiobookMediaSessionCallback(
 }
 
 @OptIn(ExperimentalReadiumApi::class)
-internal typealias BookOrbitAudioNavigator = AudioNavigator<ExoPlayerSettings, ExoPlayerPreferences>
+internal typealias TomeWardAudioNavigator = AudioNavigator<ExoPlayerSettings, ExoPlayerPreferences>
 
 internal data class AudiobookMediaItemSpec(
     val fileId: String,
@@ -1078,7 +1078,7 @@ internal sealed interface AudioPlaybackEngine {
 
     data class Readium(
         val publication: Publication,
-        val navigator: BookOrbitAudioNavigator,
+        val navigator: TomeWardAudioNavigator,
         override val player: Player
     ) : AudioPlaybackEngine {
         override fun close() {

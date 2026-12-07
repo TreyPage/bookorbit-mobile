@@ -32,7 +32,7 @@ ALLOWED_EXACT = {
     "tomeward",
     "tomeward reader",
     "android auto",
-    "bookorbit",
+    "tomeward",
     "komga",
     "kavita",
     "gb",

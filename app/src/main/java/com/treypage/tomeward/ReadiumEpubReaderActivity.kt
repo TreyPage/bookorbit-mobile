@@ -1626,11 +1626,11 @@ internal fun epubProgressResultDuringRecovery(
 
 internal const val DEFAULT_HIGHLIGHT_COLOR = "yellow"
 internal const val DEFAULT_HIGHLIGHT_STYLE = "highlight"
-internal const val HIGHLIGHT_DECORATION_GROUP = "bookorbit-highlights"
+internal const val HIGHLIGHT_DECORATION_GROUP = "tomeward-highlights"
 
 internal fun readiumEpubImageColorOverrideScript(): String = """
     (function() {
-      const styleId = 'bookorbit-readium-epub-image-color-preservation';
+      const styleId = 'tomeward-readium-epub-image-color-preservation';
       if (document.getElementById(styleId)) return 'already-installed';
       const style = document.createElement('style');
       style.id = styleId;
@@ -1656,11 +1656,11 @@ internal fun readiumEpubImageColorOverrideScript(): String = """
  */
 internal fun readiumEpubImageLayoutScript(): String = """
     (function() {
-      const flag = '__bookorbitImageLayoutInstalled';
+      const flag = '__tomewardImageLayoutInstalled';
       if (window[flag]) return 'already-installed';
       if (window.readium && window.readium.isFixedLayout) return 'fixed-layout';
       window[flag] = true;
-      const footnoteStyleId = 'bookorbit-readium-epub-footnote-markers';
+      const footnoteStyleId = 'tomeward-readium-epub-footnote-markers';
       if (!document.getElementById(footnoteStyleId)) {
         const footnoteStyle = document.createElement('style');
         footnoteStyle.id = footnoteStyleId;
@@ -1724,17 +1724,17 @@ internal fun epubFootnoteNoteContent(context: HyperlinkNavigator.LinkContext?): 
 
 private const val EPUB_IMAGE_GESTURE_ASSET = "epub-image-gesture.js"
 private const val EPUB_IMAGE_GESTURE_PROBE_SCRIPT =
-    "(function(){const k='__bookorbitImageGesture';const v=window[k]||null;window[k]=null;return v;})()"
+    "(function(){const k='__tomewardImageGesture';const v=window[k]||null;window[k]=null;return v;})()"
 private const val EPUB_IMAGE_LINK_PROBE_SCRIPT =
-    "(function(){const k='__bookorbitImageLink';const v=window[k]||null;window[k]=null;return v;})()"
+    "(function(){const k='__tomewardImageLink';const v=window[k]||null;window[k]=null;return v;})()"
 private const val EPUB_IMAGE_LINK_RESUME_SCRIPT =
-    "window.__bookorbitResumeImageLinkClick && window.__bookorbitResumeImageLinkClick()"
+    "window.__tomewardResumeImageLinkClick && window.__tomewardResumeImageLinkClick()"
 private const val EPUB_IMAGE_LINK_CANCEL_SCRIPT =
-    "window.__bookorbitCancelImageLinkClick && window.__bookorbitCancelImageLinkClick()"
+    "window.__tomewardCancelImageLinkClick && window.__tomewardCancelImageLinkClick()"
 internal const val EPUB_CONTINUOUS_CHAPTER_BOUNDARY_MARKER =
-    "bookorbit-continuous-chapter-boundary"
+    "tomeward-continuous-chapter-boundary"
 private const val EPUB_CONTINUOUS_CHAPTER_BOUNDARY_PROBE_SCRIPT =
-    "(function(){const k='__bookorbitContinuousChapterBoundary';const v=window[k]||null;window[k]=null;return v;})()"
+    "(function(){const k='__tomewardContinuousChapterBoundary';const v=window[k]||null;window[k]=null;return v;})()"
 
 internal const val CONTINUOUS_CHAPTER_PULL_THRESHOLD_PX = 160f
 internal const val CONTINUOUS_CHAPTER_TRANSITION_MIN_DWELL_MILLIS = 75L
@@ -1785,8 +1785,8 @@ internal fun shouldCommitContinuousChapterTransition(
 internal fun epubContinuousChapterBoundaryGestureScript(): String = """
     (function() {
       const marker = '$EPUB_CONTINUOUS_CHAPTER_BOUNDARY_MARKER';
-      const stateKey = '__bookorbitContinuousChapterBoundaryState';
-      const eventKey = '__bookorbitContinuousChapterBoundary';
+      const stateKey = '__tomewardContinuousChapterBoundaryState';
+      const eventKey = '__tomewardContinuousChapterBoundary';
       const threshold = $CONTINUOUS_CHAPTER_PULL_THRESHOLD_PX;
       const state = window[stateKey] || { installed: false };
       state.enabled = true;
@@ -1899,8 +1899,8 @@ internal fun epubCurrentDocumentInstallScript(
         append("\n")
         append(epubContinuousChapterBoundaryGestureScript())
     } else if (continuousScroll == false) {
-        append("\nwindow.__bookorbitContinuousChapterBoundaryState && " +
-            "(window.__bookorbitContinuousChapterBoundaryState.enabled = false);")
+        append("\nwindow.__tomewardContinuousChapterBoundaryState && " +
+            "(window.__tomewardContinuousChapterBoundaryState.enabled = false);")
     }
 }
 
@@ -2532,7 +2532,7 @@ open class ReadiumEpubReaderActivity : FragmentActivity() {
             reverse = readerPreferences.reverseVolumeButtonNavigation
         )
         val audioPlaybackController =
-            (application as BookOrbitApplication).audioPlaybackController
+            (application as TomeWardApplication).audioPlaybackController
         val readAlongSessionActive = mediaOverlayPlayback.player != null
         if (hasActiveTtsSession() || action == null || !volumeButtonNavigationEnabled(
                 readerEnabled = readerPreferences.volumeButtonPageNavigation,
@@ -3828,7 +3828,7 @@ open class ReadiumEpubReaderActivity : FragmentActivity() {
             EpubListenChoice.TTS_FROM_HERE -> null
             EpubListenChoice.PUBLISHER_NARRATION -> null
         }
-        (application as BookOrbitApplication).audioPlaybackController.pause()
+        (application as TomeWardApplication).audioPlaybackController.pause()
         closeMediaOverlayPlayback()
         cancelPendingTtsStart()
         EpubTtsModuleImpl.stop(applicationContext, ttsOwnerToken)
@@ -4321,7 +4321,7 @@ open class ReadiumEpubReaderActivity : FragmentActivity() {
                 mediaKind = MediaKind.EPUB,
                 localPath = source.absolutePath
             )
-            val sessionBinder = (application as BookOrbitApplication)
+            val sessionBinder = (application as TomeWardApplication)
                 .audioPlaybackController
                 .openEpubMediaOverlaySession(sessionBook, player)
             if (sessionBinder == null) {
@@ -4333,7 +4333,7 @@ open class ReadiumEpubReaderActivity : FragmentActivity() {
                 ).show()
                 return@launch
             }
-            val playbackController = (application as BookOrbitApplication).audioPlaybackController
+            val playbackController = (application as TomeWardApplication).audioPlaybackController
             val savedSpeed = AppPreferencesStore(this@ReadiumEpubReaderActivity).readAudioPlaybackSpeed()
             playbackController.setPlaybackSpeed(player, savedSpeed)
             player.setMediaItems(
@@ -4436,7 +4436,7 @@ open class ReadiumEpubReaderActivity : FragmentActivity() {
 
     private fun setMediaOverlaySpeed(speed: Float) {
         val player = mediaOverlayPlayback.player ?: return
-        (application as BookOrbitApplication).audioPlaybackController.setPlaybackSpeed(player, speed)
+        (application as TomeWardApplication).audioPlaybackController.setPlaybackSpeed(player, speed)
         mediaOverlayPlayback.updateSpeed(player.playbackParameters.speed)
     }
 
@@ -6129,7 +6129,7 @@ open class ReadiumEpubReaderActivity : FragmentActivity() {
             withTimeoutOrNull(5_000L) {
                 decodeJavascriptString(
                     fragment.evaluateJavascript(
-                        "$script\nJSON.stringify(window.bookorbitResolveBookmarkCfi(${JSONObject.quote(cfi)}));"
+                        "$script\nJSON.stringify(window.tomewardResolveBookmarkCfi(${JSONObject.quote(cfi)}));"
                     )
                 )?.let { value -> runCatching { JSONObject(value) }.getOrNull() }
             }
@@ -6333,7 +6333,7 @@ open class ReadiumEpubReaderActivity : FragmentActivity() {
                             .bufferedReader()
                             .use { it.readText() }
                         val javascriptResult = activeNavigator.evaluateJavascript(
-                            "$script\nJSON.stringify(window.bookorbitResolveBookmarkCfi(${JSONObject.quote(cfi)}));"
+                            "$script\nJSON.stringify(window.tomewardResolveBookmarkCfi(${JSONObject.quote(cfi)}));"
                         )
                         decodeJavascriptString(javascriptResult)
                             ?.let { value -> runCatching { JSONObject(value) }.getOrNull() }

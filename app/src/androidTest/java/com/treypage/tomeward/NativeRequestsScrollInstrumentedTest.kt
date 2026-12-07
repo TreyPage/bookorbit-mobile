@@ -26,7 +26,7 @@ class NativeRequestsScrollInstrumentedTest {
             }
         }
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 NativeRequestsDialog(api, onClose = {})
             }
         }

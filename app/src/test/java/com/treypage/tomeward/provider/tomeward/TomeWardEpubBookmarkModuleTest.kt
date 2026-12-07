@@ -1,4 +1,4 @@
-package com.treypage.tomeward.provider.bookorbit
+package com.treypage.tomeward.provider.tomeward
 
 import com.treypage.tomeward.EpubBookmarkPosition
 import kotlinx.coroutines.runBlocking
@@ -7,9 +7,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class BookOrbitEpubBookmarkModuleTest {
+class TomeWardEpubBookmarkModuleTest {
     @Test
-    fun `bookmark CRUD routes and provider payloads stay in BookOrbit module`() = runBlocking {
+    fun `bookmark CRUD routes and provider payloads stay in TomeWard module`() = runBlocking {
         val transport = RecordingBookmarkTransport(
             responses = ArrayDeque(
                 listOf(
@@ -20,7 +20,7 @@ class BookOrbitEpubBookmarkModuleTest {
                 )
             )
         )
-        val module = BookOrbitEpubBookmarkModule(transport)
+        val module = TomeWardEpubBookmarkModule(transport)
 
         val listed = module.loadBookmarks("book one", "file one")
         val created = module.createBookmark(
@@ -50,20 +50,20 @@ class BookOrbitEpubBookmarkModuleTest {
 
     @Test
     fun `module without authenticated transport is unavailable`() = runBlocking {
-        val module = BookOrbitEpubBookmarkModule(null)
+        val module = TomeWardEpubBookmarkModule(null)
 
         assertFalse(module.isAvailable)
         try {
             module.loadBookmarks("12", "42")
             throw AssertionError("Expected unavailable operation to fail")
         } catch (error: com.treypage.tomeward.UserFacingException) {
-            assertEquals("BookOrbit bookmarks are unavailable.", error.message)
+            assertEquals("TomeWard bookmarks are unavailable.", error.message)
         }
     }
 
     private data class Call(val path: String, val method: String, val body: String?)
 
-    private class RecordingBookmarkTransport(responses: ArrayDeque<String>) : BookOrbitAuthenticatedJsonRequestExecutor {
+    private class RecordingBookmarkTransport(responses: ArrayDeque<String>) : TomeWardAuthenticatedJsonRequestExecutor {
         private val responses = responses.toMutableList()
         val calls = mutableListOf<Call>()
 

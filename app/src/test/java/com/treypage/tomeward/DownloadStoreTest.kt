@@ -218,7 +218,7 @@ class DownloadStoreTest {
     }
 
     @Test
-    fun `downloadTarget preserves all BookOrbit comic archive extensions`() {
+    fun `downloadTarget preserves all TomeWard comic archive extensions`() {
         val filesDir = Files.createTempDirectory("download-store-comic-target").toFile()
         val store = DownloadStore(filesDir)
 

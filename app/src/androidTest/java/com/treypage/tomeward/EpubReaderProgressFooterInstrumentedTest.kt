@@ -24,7 +24,7 @@ class EpubReaderProgressFooterInstrumentedTest {
         )
 
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 EpubReaderProgressFooter(
                     status = status,
                     theme = EpubReaderTheme.Sepia

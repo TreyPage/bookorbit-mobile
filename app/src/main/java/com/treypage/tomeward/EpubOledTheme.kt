@@ -85,7 +85,7 @@ internal fun EpubReaderMaterialTheme(
     theme: EpubReaderTheme,
     content: @Composable () -> Unit
 ) {
-    BookOrbitTheme {
+    TomeWardTheme {
         if (theme.isOled()) {
             MaterialTheme(
                 colorScheme = oledReaderColorScheme(),
@@ -129,7 +129,7 @@ internal fun epubReaderOledPanelColors(): CardColors =
 
 /** Android view theme for the EPUB reader activity; applied before the window is created. */
 internal fun epubReaderActivityThemeRes(theme: EpubReaderTheme): Int =
-    if (theme.isOled()) R.style.Theme_BookOrbit_Reader_Oled else R.style.Theme_BookOrbit_Reader
+    if (theme.isOled()) R.style.Theme_TomeWard_Reader_Oled else R.style.Theme_TomeWard_Reader
 
 /** Switching into or out of OLED changes the activity theme, which requires recreation. */
 internal fun epubReaderThemeChangeRequiresRecreate(

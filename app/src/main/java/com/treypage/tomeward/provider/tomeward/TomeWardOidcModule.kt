@@ -1,28 +1,28 @@
-package com.treypage.tomeward.provider.bookorbit
+package com.treypage.tomeward.provider.tomeward
 
-import com.treypage.tomeward.BookOrbitDataSource
-import com.treypage.tomeward.BookOrbitOidcCallback
-import com.treypage.tomeward.BookOrbitOidcProvider
-import com.treypage.tomeward.BookOrbitOidcState
-import com.treypage.tomeward.BookOrbitOidcTransaction
+import com.treypage.tomeward.TomeWardDataSource
+import com.treypage.tomeward.TomeWardOidcCallback
+import com.treypage.tomeward.TomeWardOidcProvider
+import com.treypage.tomeward.TomeWardOidcState
+import com.treypage.tomeward.TomeWardOidcTransaction
 
-internal interface BookOrbitOidcModule {
-    suspend fun loadProviders(): List<BookOrbitOidcProvider>
-    suspend fun requestState(providerSlug: String): BookOrbitOidcState
-    suspend fun exchangeCallback(transaction: BookOrbitOidcTransaction, callback: BookOrbitOidcCallback)
+internal interface TomeWardOidcModule {
+    suspend fun loadProviders(): List<TomeWardOidcProvider>
+    suspend fun requestState(providerSlug: String): TomeWardOidcState
+    suspend fun exchangeCallback(transaction: TomeWardOidcTransaction, callback: TomeWardOidcCallback)
 }
 
-internal class BookOrbitOidcModuleImpl(
-    private val repository: BookOrbitDataSource
-) : BookOrbitOidcModule {
-    override suspend fun loadProviders(): List<BookOrbitOidcProvider> = repository.loadOidcProviders()
+internal class TomeWardOidcModuleImpl(
+    private val repository: TomeWardDataSource
+) : TomeWardOidcModule {
+    override suspend fun loadProviders(): List<TomeWardOidcProvider> = repository.loadOidcProviders()
 
-    override suspend fun requestState(providerSlug: String): BookOrbitOidcState =
+    override suspend fun requestState(providerSlug: String): TomeWardOidcState =
         repository.requestOidcState(providerSlug)
 
     override suspend fun exchangeCallback(
-        transaction: BookOrbitOidcTransaction,
-        callback: BookOrbitOidcCallback
+        transaction: TomeWardOidcTransaction,
+        callback: TomeWardOidcCallback
     ) {
         repository.exchangeOidcCallback(transaction, callback)
     }

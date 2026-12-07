@@ -75,7 +75,7 @@ Komga authentication uses HTTP Basic Auth. A `401` or `403` library response is 
 
 ## Composition and selection
 
-`KomgaModuleSet` is the Komga composition root for the provider-neutral capability modules. It owns the supported and explicitly unsupported Komga adapters, including authentication, library, catalog, Series, detail, cover, reader, download, status, cache, session, and authenticated-media behavior. `KomgaRepository` remains a temporary compatibility adapter for the legacy data-source surface. `ProviderRepositoryResolver` creates it only when the active server profile has provider ID `komga`; it does not infer BookOrbit by falling back from a failed Komga probe.
+`KomgaModuleSet` is the Komga composition root for the provider-neutral capability modules. It owns the supported and explicitly unsupported Komga adapters, including authentication, library, catalog, Series, detail, cover, reader, download, status, cache, session, and authenticated-media behavior. `KomgaRepository` remains a temporary compatibility adapter for the legacy data-source surface. `ProviderRepositoryResolver` creates it only when the active server profile has provider ID `komga`; it does not infer TomeWard by falling back from a failed Komga probe.
 
 Active-reader session save/read/clear persistence and EPUB page-position persistence are supplied by the shared `ReaderLifecycleModuleImpl`, not by Komga. Komga is responsible for provider-dependent reader preparation and progress synchronization, including locator recovery after a rejected EPUB progression update.
 
@@ -85,13 +85,13 @@ The coordinator and WorkManager worker route Komga transfers and local-copy oper
 
 The coordinator resolves Komga local downloads through `LocalBooksModule`; unsupported provider-specific actions remain unavailable.
 
-Komga exposes only `Read` and `Unread` reading-status actions. The shared UI hides BookOrbit-only statuses while Komga is active, and successful mutations are sent to the authenticated Komga read-progress endpoints above.
+Komga exposes only `Read` and `Unread` reading-status actions. The shared UI hides TomeWard-only statuses while Komga is active, and successful mutations are sent to the authenticated Komga read-progress endpoints above.
 
 Komga `ReadingProgressModule` routes EPUB progress through the authenticated Readium `progression` endpoint when the reader supplies a serialized locator, and uses the page-based `read-progress` endpoint for other formats.
 
 Komga `ReadingSessionModule` operations explicitly report that reading-session history and synchronization are unavailable; session reporters do not queue successful no-op events.
 
-Komga `AnnotationModule` operations explicitly report that annotations are unavailable; the EPUB reader and annotation worker do not use a BookOrbit annotation repository while Komga is active.
+Komga `AnnotationModule` operations explicitly report that annotations are unavailable; the EPUB reader and annotation worker do not use a TomeWard annotation repository while Komga is active.
 
 Komga exposes no achievement module. `KomgaModuleSet` returns an unsupported catalogue and shared navigation hides the Achievements destination while Komga is active.
 Komga exposes no statistics module. `KomgaModuleSet` returns an explicit unsupported result and shared navigation hides the Statistics destination while Komga is active.
@@ -102,7 +102,7 @@ Komga exposes authenticated `BookCoverModule` loading for book covers, catalog i
 Komga exposes `BookCatalogModule` and `HomeShelfModule` adapters for library catalog retrieval and server-provided Home shelf access; shared UI owns shelf presentation and refresh orchestration, but does not calculate Komga shelf membership.
 Komga exposes `LibraryModule` for authenticated library discovery.
 Komga authentication and server probing are routed through provider `LoginModule` and `ServerDetectionModule` adapters backed by its Basic Auth/session implementation.
-BookOrbit-specific cover warming and offline-cache workers do not run while Komga is active.
+TomeWard-specific cover warming and offline-cache workers do not run while Komga is active.
 
 ## Unsupported capabilities
 
@@ -112,4 +112,4 @@ Collection contract tests exercise `GET /api/v1/collections`, `GET /api/v1/readl
 
 ## Compatibility boundary
 
-The Komga modules use Komga-specific endpoint paths and JSON fields. Do not route Komga requests through BookOrbit workers or parsers. In particular, Komga downloads must use the authenticated `KomgaDownloadModule`, not the generic worker path that constructs a `BookOrbitRepository`.
+The Komga modules use Komga-specific endpoint paths and JSON fields. Do not route Komga requests through TomeWard workers or parsers. In particular, Komga downloads must use the authenticated `KomgaDownloadModule`, not the generic worker path that constructs a `TomeWardRepository`.

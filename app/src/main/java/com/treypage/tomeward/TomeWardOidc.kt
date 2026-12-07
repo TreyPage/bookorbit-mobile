@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.security.SecureRandom
 
-data class BookOrbitOidcProvider(
+data class TomeWardOidcProvider(
     val slug: String,
     val enabled: Boolean,
     val label: String,
@@ -20,13 +20,13 @@ data class BookOrbitOidcProvider(
     val authorizationEndpoint: String?
 )
 
-data class BookOrbitOidcState(
+data class TomeWardOidcState(
     val state: String,
     val authorizationEndpoint: String?
 )
 
-data class BookOrbitOidcTransaction(
-    val provider: BookOrbitOidcProvider,
+data class TomeWardOidcTransaction(
+    val provider: TomeWardOidcProvider,
     val serverUrl: String,
     val redirectUri: String,
     val state: String,
@@ -36,20 +36,20 @@ data class BookOrbitOidcTransaction(
     val createdAtMillis: Long
 )
 
-data class BookOrbitOidcCallback(
+data class TomeWardOidcCallback(
     val code: String,
     val state: String,
     val nonce: String?
 )
 
-internal object BookOrbitOidc {
+internal object TomeWardOidc {
     private const val CALLBACK_PATH = "/oauth2-callback"
     private const val DEFAULT_SCOPES = "openid profile email"
     private const val NONCE_BYTES = 32
     private const val VERIFIER_BYTES = 32
     private val secureRandom = SecureRandom()
 
-    fun parseProviders(payload: String): List<BookOrbitOidcProvider> {
+    fun parseProviders(payload: String): List<TomeWardOidcProvider> {
         val array = when (val root = runCatching { org.json.JSONTokener(payload).nextValue() }.getOrNull()) {
             is JSONArray -> root
             is JSONObject -> root.optJSONArray("providers") ?: return emptyList()
@@ -65,7 +65,7 @@ internal object BookOrbitOidc {
                     .ifBlank { item.optString("name").trim() }
                     .ifBlank { slug }
                 add(
-                    BookOrbitOidcProvider(
+                    TomeWardOidcProvider(
                         slug = slug,
                         enabled = item.optBoolean("enabled", false),
                         label = label,
@@ -79,10 +79,10 @@ internal object BookOrbitOidc {
         }
     }
 
-    fun parseState(payload: String): BookOrbitOidcState? {
+    fun parseState(payload: String): TomeWardOidcState? {
         val root = runCatching { JSONObject(payload) }.getOrNull() ?: return null
         val state = root.optString("state").trim().takeIf { it.isNotBlank() } ?: return null
-        return BookOrbitOidcState(
+        return TomeWardOidcState(
             state = state,
             authorizationEndpoint = root.optString("authorizationEndpoint")
                 .trim().takeIf { it.isNotBlank() }
@@ -90,11 +90,11 @@ internal object BookOrbitOidc {
     }
 
     fun buildTransaction(
-        provider: BookOrbitOidcProvider,
+        provider: TomeWardOidcProvider,
         serverUrl: String,
-        state: BookOrbitOidcState,
+        state: TomeWardOidcState,
         nowMillis: Long = System.currentTimeMillis()
-    ): BookOrbitOidcTransaction? {
+    ): TomeWardOidcTransaction? {
         val redirectUri = callbackUri(serverUrl) ?: return null
         val authorizationEndpoint = state.authorizationEndpoint ?: provider.authorizationEndpoint ?: return null
         val nonce = randomUrlSafe(NONCE_BYTES)
@@ -115,7 +115,7 @@ internal object BookOrbitOidc {
         val authorizationUrl = authorizationEndpoint + separator + query.entries.joinToString("&") {
             "${encode(it.key)}=${encode(it.value)}"
         }
-        return BookOrbitOidcTransaction(
+        return TomeWardOidcTransaction(
             provider = provider,
             serverUrl = serverUrl,
             redirectUri = redirectUri,
@@ -136,28 +136,28 @@ internal object BookOrbitOidc {
         callbackUrl: String,
         expectedRedirectUri: String,
         expectedState: String
-    ): Result<BookOrbitOidcCallback> {
+    ): Result<TomeWardOidcCallback> {
         val callback = runCatching { URI(callbackUrl) }.getOrElse {
-            return Result.failure(BookOrbitOidcException("The sign-in callback was malformed."))
+            return Result.failure(TomeWardOidcException("The sign-in callback was malformed."))
         }
         val expected = runCatching { URI(expectedRedirectUri) }.getOrElse {
-            return Result.failure(BookOrbitOidcException("The sign-in callback target was invalid."))
+            return Result.failure(TomeWardOidcException("The sign-in callback target was invalid."))
         }
         if (!sameExactOriginAndPath(callback, expected) || !callback.rawFragment.isNullOrBlank()) {
-            return Result.failure(BookOrbitOidcException("The sign-in callback came from an unexpected location."))
+            return Result.failure(TomeWardOidcException("The sign-in callback came from an unexpected location."))
         }
         val params = parseQuery(callback.rawQuery.orEmpty())
         if (params["error"] != null) {
-            return Result.failure(BookOrbitOidcException("The identity provider cancelled sign-in."))
+            return Result.failure(TomeWardOidcException("The identity provider cancelled sign-in."))
         }
         val code = params["code"].orEmpty().takeIf { it.isNotBlank() }
-            ?: return Result.failure(BookOrbitOidcException("The identity provider did not return a sign-in code."))
+            ?: return Result.failure(TomeWardOidcException("The identity provider did not return a sign-in code."))
         val state = params["state"].orEmpty().takeIf { it.isNotBlank() }
-            ?: return Result.failure(BookOrbitOidcException("The sign-in response did not contain state."))
+            ?: return Result.failure(TomeWardOidcException("The sign-in response did not contain state."))
         if (state != expectedState) {
-            return Result.failure(BookOrbitOidcException("The sign-in response could not be verified."))
+            return Result.failure(TomeWardOidcException("The sign-in response could not be verified."))
         }
-        return Result.success(BookOrbitOidcCallback(code, state, params["nonce"]?.takeIf { it.isNotBlank() }))
+        return Result.success(TomeWardOidcCallback(code, state, params["nonce"]?.takeIf { it.isNotBlank() }))
     }
 
     fun isExactCallbackUrl(callbackUrl: String, expectedRedirectUri: String): Boolean {
@@ -227,4 +227,4 @@ internal object BookOrbitOidc {
     }.getOrDefault("")
 }
 
-class BookOrbitOidcException(message: String) : IOException(message)
+class TomeWardOidcException(message: String) : IOException(message)

@@ -104,7 +104,7 @@ internal fun ServerSignInDialog(
     ) {
         Scaffold(
             topBar = {
-                BookOrbitTopBar(
+                TomeWardTopBar(
                     title = stringResource(R.string.signin_server_title),
                     showBrand = false,
                     actions = { TextButton(onClick = onClose) { Text(stringResource(R.string.common_close)) } }
@@ -294,7 +294,7 @@ internal fun OidcSignInDialog(
     state: OidcSignInState,
     onClose: () -> Unit,
     onRetry: () -> Unit,
-    onProviderSelected: (BookOrbitOidcProvider) -> Unit,
+    onProviderSelected: (TomeWardOidcProvider) -> Unit,
     onCallback: (String) -> Unit
 ) {
     val transaction = state.transaction
@@ -308,7 +308,7 @@ internal fun OidcSignInDialog(
     ) {
         Scaffold(
             topBar = {
-                BookOrbitTopBar(
+                TomeWardTopBar(
                     title = stringResource(R.string.signin_sso_title),
                     showBrand = false,
                     actions = { TextButton(onClick = onClose) { Text(stringResource(R.string.common_close)) } }
@@ -371,7 +371,7 @@ internal fun OidcSignInDialog(
 
                             fun interceptCallback(url: String): Boolean {
                                 if (callbackHandled) return true
-                                if (!BookOrbitOidc.isExactCallbackUrl(url, transaction.redirectUri)) {
+                                if (!TomeWardOidc.isExactCallbackUrl(url, transaction.redirectUri)) {
                                     return false
                                 }
                                 callbackHandled = true

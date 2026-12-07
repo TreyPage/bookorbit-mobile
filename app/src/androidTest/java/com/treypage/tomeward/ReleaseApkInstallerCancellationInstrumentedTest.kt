@@ -99,7 +99,7 @@ class ReleaseApkInstallerCancellationInstrumentedTest {
 
             val dialogVisible = mutableStateOf(true)
             composeRule.setContent {
-                BookOrbitTheme {
+                TomeWardTheme {
                     if (dialogVisible.value) {
                         ReleaseUpdateDialog(
                             update = releaseUpdate(),

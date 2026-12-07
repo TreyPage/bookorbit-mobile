@@ -4,24 +4,24 @@
          AppCoordinator.userMessage() for UserFacingException. Keep the English values
          byte-for-byte identical to the original literals (tests may rely on them). -->
 
-    <!-- BookOrbit repository -->
-    <string name="perror_bookorbit_library_changed_refresh">The library changed while it was refreshing. Pull to refresh again.</string>
-    <string name="perror_bookorbit_annotation_syncing">This annotation has not finished syncing yet. Try again once it syncs.</string>
-    <string name="perror_bookorbit_rating_rejected">BookOrbit did not accept the rating; rating metadata may be locked.</string>
-    <string name="perror_bookorbit_reset_progress_no_file">Unable to reset progress because this book has no valid file ID.</string>
-    <string name="perror_bookorbit_missing_download_file">This title is missing a downloadable file.</string>
-    <string name="perror_bookorbit_download_storage_prepare">Unable to prepare local storage for this download.</string>
+    <!-- TomeWard repository -->
+    <string name="perror_tomeward_library_changed_refresh">The library changed while it was refreshing. Pull to refresh again.</string>
+    <string name="perror_tomeward_annotation_syncing">This annotation has not finished syncing yet. Try again once it syncs.</string>
+    <string name="perror_tomeward_rating_rejected">TomeWard did not accept the rating; rating metadata may be locked.</string>
+    <string name="perror_tomeward_reset_progress_no_file">Unable to reset progress because this book has no valid file ID.</string>
+    <string name="perror_tomeward_missing_download_file">This title is missing a downloadable file.</string>
+    <string name="perror_tomeward_download_storage_prepare">Unable to prepare local storage for this download.</string>
     <string name="perror_download_stage_replace">Unable to replace the interrupted download stage.</string>
-    <string name="perror_bookorbit_empty_download">The server returned an empty download.</string>
-    <string name="perror_bookorbit_local_storage_save">Local storage could not save this download. Check free space and file access, then try again.</string>
+    <string name="perror_tomeward_empty_download">The server returned an empty download.</string>
+    <string name="perror_tomeward_local_storage_save">Local storage could not save this download. Check free space and file access, then try again.</string>
     <string name="perror_download_integrity">The downloaded file did not pass integrity checks.</string>
     <string name="perror_download_integrity_kept">The downloaded file did not pass integrity checks. The previous local copy was kept.</string>
-    <string name="perror_bookorbit_remove_missing_file">This title does not have a removable local file.</string>
-    <string name="perror_bookorbit_remove_failed">Unable to remove the local copy for this title.</string>
-    <string name="perror_bookorbit_reader_integrity">The reader file did not pass integrity checks.</string>
-    <string name="perror_bookorbit_local_reader_integrity">The local reader file failed integrity checks.</string>
-    <string name="perror_bookorbit_empty_reader_file">The server returned an empty reader file.</string>
-    <string name="perror_bookorbit_no_server">No BookOrbit server is configured.</string>
+    <string name="perror_tomeward_remove_missing_file">This title does not have a removable local file.</string>
+    <string name="perror_tomeward_remove_failed">Unable to remove the local copy for this title.</string>
+    <string name="perror_tomeward_reader_integrity">The reader file did not pass integrity checks.</string>
+    <string name="perror_tomeward_local_reader_integrity">The local reader file failed integrity checks.</string>
+    <string name="perror_tomeward_empty_reader_file">The server returned an empty reader file.</string>
+    <string name="perror_tomeward_no_server">No TomeWard server is configured.</string>
 
     <!-- Komga -->
     <string name="perror_komga_server_url">Enter a valid Komga server URL.</string>
@@ -90,10 +90,10 @@
     <string name="perror_kavita_reader_unavailable">Kavita reader support is not available for %1$s chapters.</string>
     <!-- malformed data / bounded responses -->
     <string name="perror_malformed_data">The server returned malformed data.</string>
-    <string name="perror_audiobook_asset_identity_missing">BookOrbit returned no audiobook asset identity.</string>
+    <string name="perror_audiobook_asset_identity_missing">TomeWard returned no audiobook asset identity.</string>
     <string name="perror_catalog_image_too_large">The image response is too large.</string>
     <!-- comic archive extraction -->
-    <string name="perror_comic_encrypted">This comic archive is password-protected. BookOrbit cannot open encrypted comic archives yet.</string>
+    <string name="perror_comic_encrypted">This comic archive is password-protected. TomeWard cannot open encrypted comic archives yet.</string>
     <string name="perror_comic_unsupported_format">This comic archive uses a compression format that is not supported yet.</string>
     <string name="perror_comic_invalid_archive">This comic archive could not be read. It may be corrupt.</string>
     <string name="perror_comic_no_supported_images">This comic archive does not contain any supported comic page images.</string>
