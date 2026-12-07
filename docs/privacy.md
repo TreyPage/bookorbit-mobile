@@ -1,6 +1,6 @@
 # Privacy Notes
 
-`Lagrange Reader` stores a limited amount of user and configured server data locally so the app can reconnect, reopen content, and recover progress. The latest published release supports BookOrbit, Komga, and Kavita. The issue #422 branch adds a distinct Grimmory native `/api/v1` integration; its live token refresh and device behavior remain unverified. The provider determines which server requests, authentication/session data, catalog fields, and synchronization operations are available; the Android app applies the same local storage and offline-reader policies to all supported providers.
+`TomeWard Mobile` stores a limited amount of user and configured server data locally so the app can reconnect, reopen content, and recover progress. The app supports TomeWard/BookOrbit, Komga, Kavita and Grimmory. The provider determines which server requests, authentication/session data, catalog fields, and synchronization operations are available; the Android app applies the same local storage and offline-reader policies to all supported providers.
 
 ## Local data currently stored
 
@@ -39,3 +39,5 @@
 - there is no in-app privacy policy screen yet
 - there is no one-tap “wipe all local data” action yet
 - retention periods for cached browser snapshots and queued progress are not yet configurable
+
+Native Requests sends metadata searches and selected request details to the configured server. Native Tools retrieves job status and sends explicit job-start and review actions. The server performs the work. The signed updater contacts GitHub for release metadata and APK downloads.

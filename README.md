@@ -1,13 +1,13 @@
-# Tomeward Mobile
+# TomeWard Mobile
 
 **Your library. Under your control.**
 
-An offline-first native Android reader and audiobook player, forked from [Lagrange Reader](https://github.com/van-geaux/lagrange-reader) and developed as the mobile companion to the planned Tomeward server. Existing BookOrbit, Komga, Kavita and Grimmory provider support is retained. Tomeward-specific server management is planned, not implemented.
+An offline-first native Android reader and audiobook player, forked from [Lagrange Reader](https://github.com/van-geaux/lagrange-reader) and developed as the mobile companion to the TomeWard server. Existing BookOrbit, Komga, Kavita and Grimmory provider support is retained. Native request submission and AI/library tools are available on compatible TomeWard servers.
 
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
 [![Build](https://img.shields.io/github/actions/workflow/status/TreyPage/tomeward-mobile/android-debug.yml?branch=main&label=build)](https://github.com/TreyPage/tomeward-mobile/actions/workflows/android-debug.yml)
 
-This is an unofficial modified version of Lagrange Reader, not an official Lagrange or BookOrbit release. Original copyright and license notices are retained. Screenshots and detailed provider documentation below originate from the upstream project and may show its branding. Report fork-specific issues in the [Tomeward Mobile issue tracker](https://github.com/TreyPage/tomeward-mobile/issues).
+This is an unofficial modified version of Lagrange Reader, not an official Lagrange or BookOrbit release. Original copyright and license notices are retained. Screenshots and detailed provider documentation below originate from the upstream project and may show its branding. Report fork-specific issues in the [TomeWard Mobile issue tracker](https://github.com/TreyPage/tomeward-mobile/issues).
 
 ## Screenshots
 
@@ -16,7 +16,7 @@ The following screenshots show the main reading and library experience. More scr
 
 ![home, reader, and audiobook player](screenshots/03-05-09-combined.jpg)
 <!-- <p align="center">
-  <img src="screenshots/03-home-screen.jpg" alt="Tomeward Mobile home screen" width="220">
+  <img src="screenshots/03-home-screen.jpg" alt="TomeWard Mobile home screen" width="220">
   <img src="screenshots/05-reader-options.jpg" alt="Reader options" width="220">
   <img src="screenshots/09-audiobook-player.jpg" alt="Audiobook player" width="220">
 </p> -->
@@ -44,17 +44,17 @@ The following screenshots show the main reading and library experience. More scr
 
 ## Who this is for
 
-Use Tomeward Mobile if you have:
+Use TomeWard Mobile if you have:
 
 - access to a BookOrbit, Komga, or Kavita server and an account on that server;
 - an Android phone or tablet running Android 8.0 (API 26) or newer;
 - books, comics, PDFs, or audiobooks that you want available away from the server.
 
-Tomeward Mobile is not a standalone ebook reader and does not provide a BookOrbit, Komga, or Kavita server. If you do not already have server access, start with the [BookOrbit project](https://github.com/BookOrbit), [Komga](https://komga.org/), or [Kavita](https://www.kavitareader.com/).
+TomeWard Mobile is not a standalone ebook reader and does not provide a BookOrbit, Komga, or Kavita server. If you do not already have server access, start with the [BookOrbit project](https://github.com/BookOrbit), [Komga](https://komga.org/), or [Kavita](https://www.kavitareader.com/).
 
 ## Get started
 
-1. Install a debug APK from a successful [Tomeward Mobile CI run](https://github.com/TreyPage/tomeward-mobile/actions/workflows/android-debug.yml). Independent signed releases are not yet available.
+1. Install the signed universal APK from [TomeWard Mobile releases](https://github.com/TreyPage/tomeward-mobile/releases/latest).
 2. Open the app and choose BookOrbit, Komga, or Kavita, then enter your server URL. Prefer HTTPS, especially outside your home network.
 3. Sign in with the account provided by your server administrator.
 4. Browse your libraries, open a book, or download content from Book Detail for offline use.
@@ -63,9 +63,9 @@ The current sign-in flow supports BookOrbit username/password and server-hosted 
 
 ## How the client works
 
-Tomeward Mobile is a standalone native Android client, not a wrapper around any provider's web interface. It has its own Compose browsing experience, Room-backed local catalog and caches, durable offline downloads, background synchronization, Readium-based publication readers, and persistent Media3 audiobook playback. The configured provider supplies authenticated server and library data; Tomeward Mobile owns the Android interface, local state, reading, listening, and offline behavior.
+TomeWard Mobile is a standalone native Android client, not a wrapper around any provider's web interface. It has its own Compose browsing experience, Room-backed local catalog and caches, durable offline downloads, background synchronization, Readium-based publication readers, and persistent Media3 audiobook playback. The configured provider supplies authenticated server and library data; TomeWard Mobile owns the Android interface, local state, reading, listening, and offline behavior.
 
-The important boundary is simple: the configured provider stays authoritative, while Tomeward Mobile maintains useful local state so reading and listening can continue through unreliable connectivity. This also means Tomeward Mobile does not attempt to replace any provider's administration, integrations, or web interface.
+The important boundary is simple: the configured provider stays authoritative, while TomeWard Mobile maintains useful local state so reading and listening can continue through unreliable connectivity. This also means TomeWard Mobile does not attempt to replace any provider's administration, integrations, or web interface.
 
 ## Features
 
@@ -76,7 +76,7 @@ The important boundary is simple: the configured provider stays authoritative, w
 - **PDF and comic reading:** Readium-powered PDF and image readers with fullscreen controls, page navigation, Preview isolation, and CBZ/online CBR support.
 - **Audiobook playback:** compact and full players with seeking, chapter selection, previous/next chapter controls, playback speed, sleep timer, resume, responsive portrait/landscape layouts, session history, read-along support, and optional pausing/resuming when Android reports competing audio focus (enabled by default).
 - **Library discovery:** Home, libraries, series, authors, search, achievements, local books, filters, sorting, and series navigation.
-- **Reliable offline downloads:** progress, cancellation, retry/update flows, cache validation, and safe local replacement. Independent release updates are planned; do not use the inherited upstream updater to install Lagrange APKs over this fork.
+- **Reliable offline downloads:** progress, cancellation, retry/update flows, cache validation, and safe local replacement. Signed in-app updates use the TomeWard Mobile release repository.
 - **Personalized controls:** five app themes, reader themes, orientation lock, reduce motion, cellular download policy, cache management, and background-network controls.
 
 ## Supported formats
@@ -123,7 +123,7 @@ BookOrbit's existing progress-write response does not identify the resulting las
 
 ## Server reading sessions
 
-Tomeward Mobile separately records active reading/listening intervals through BookOrbit's file-scoped `POST /api/v1/books/files/{fileId}/sessions` endpoint. Sessions are authenticated, stored in a durable offline queue, retried in the background, and deduplicated with a stable session ID. The server source is `web`, which BookOrbit reports in its native `BookOrbit` source bucket.
+TomeWard Mobile separately records active reading/listening intervals through BookOrbit's file-scoped `POST /api/v1/books/files/{fileId}/sessions` endpoint. Sessions are authenticated, stored in a durable offline queue, retried in the background, and deduplicated with a stable session ID. The server source is `web`, which BookOrbit reports in its native `BookOrbit` source bucket.
 
 | Format | Session starts | Pause/close behavior | Progress and timing |
 | --- | --- | --- | --- |
@@ -132,23 +132,23 @@ Tomeward Mobile separately records active reading/listening intervals through Bo
 | CBZ / CBR / CB7 | When usable comic pages open | Same pause/resume and close behavior as EPUB | Page-based percentage; CBR/CB7 may be normalized to a cached CBZ locally, while the original BookOrbit file ID is retained |
 | Audiobooks | When actual playback begins | Tapping pause finalizes the active listening interval; play starts a new interval; player close also finalizes it | Wall-clock active listening duration and periodic position/percentage; playback speed does not multiply session duration |
 
-Preview sessions are excluded. Sessions shorter than 10 seconds are discarded by the client. Paused, background, and idle time is not counted. Server sessions support analytics and reading history; exact local audiobook seeking remains backed by Tomeward Mobile's local session history.
+Preview sessions are excluded. Sessions shorter than 10 seconds are discarded by the client. Paused, background, and idle time is not counted. Server sessions support analytics and reading history; exact local audiobook seeking remains backed by TomeWard Mobile's local session history.
 
 ## Privacy, telemetry, and data
 
-Tomeward Mobile does not include behavioral telemetry, advertising tracking, an analytics SDK, or a remote crash-reporting service. It does not collect usage events or device identifiers for the Tomeward Mobile project.
+TomeWard Mobile does not include behavioral telemetry, advertising tracking, an analytics SDK, or a remote crash-reporting service. It does not collect usage events or device identifiers for the TomeWard Mobile project.
 
 The app does send functional requests to the provider server that you configure. Depending on the provider and features you use, this includes authentication, library and book metadata, cover and media requests, reading/listening progress, reading-status changes, personal ratings, Statistics requests, and server reading-history requests. These requests are required for the app to browse, synchronize, read, listen, and recover progress.
 
-Tomeward Mobile stores app data locally in its private Android sandbox, including session cookies, cached catalog data, downloaded files, reader state, queued progress, preferences, and exact local audiobook session history. Exact local audiobook session-history events are not uploaded by Tomeward Mobile; a server-history view only reads analytics records already stored by providers that expose that capability.
+TomeWard Mobile stores app data locally in its private Android sandbox, including session cookies, cached catalog data, downloaded files, reader state, queued progress, preferences, and exact local audiobook session history. Exact local audiobook session-history events are not uploaded by TomeWard Mobile; a server-history view only reads analytics records already stored by providers that expose that capability.
 
-The configured provider may retain or log normal server-side request information such as account activity, request timestamps, and network metadata. That server-side retention is controlled by the provider and its administrator, not by Tomeward Mobile. Use HTTPS for the configured server; cleartext HTTP can expose credentials, session tokens, metadata, progress, and content on the network. See [`docs/privacy.md`](docs/privacy.md) for more details.
+The configured provider may retain or log normal server-side request information such as account activity, request timestamps, and network metadata. That server-side retention is controlled by the provider and its administrator, not by TomeWard Mobile. Use HTTPS for the configured server; cleartext HTTP can expose credentials, session tokens, metadata, progress, and content on the network. See [`docs/privacy.md`](docs/privacy.md) for more details.
 
 ## Android permissions
 
-Tomeward Mobile uses Android's Storage Access Framework when you choose a download folder. The system folder picker grants read/write access to that selected tree, and Tomeward Mobile persists the grant for later downloads. On Android 8.0–9 (API 26–28), the app also declares the legacy shared-storage permission needed by direct file-export features, but selected-folder downloads continue to use the user-approved folder grant rather than broad filesystem access.
+TomeWard Mobile uses Android's Storage Access Framework when you choose a download folder. The system folder picker grants read/write access to that selected tree, and TomeWard Mobile persists the grant for later downloads. On Android 8.0–9 (API 26–28), the app also declares the legacy shared-storage permission needed by direct file-export features, but selected-folder downloads continue to use the user-approved folder grant rather than broad filesystem access.
 
-Tomeward Mobile requests only the permissions needed for networking, media playback, playback notifications, and the legacy direct-export path:
+TomeWard Mobile requests only the permissions needed for networking, media playback, playback notifications, and the legacy direct-export path:
 
 | Permission | Why it is requested |
 | --- | --- |
@@ -214,12 +214,12 @@ For machine setup details and the manual test matrix, see [`docs/setup.md`](docs
 
 ## Design inspiration and attributions
 
-Tomeward Mobile's interface and interaction ideas were informed by the clarity and workflows of [Plex](https://www.plex.tv/), [Komga](https://komga.org/), [Audiobookshelf](https://www.audiobookshelf.org/), and [Suwayomi](https://suwayomi.org/). These projects are inspirations only; Tomeward Mobile is an independent fork and is not affiliated with, endorsed by, or sponsored by them.
+TomeWard Mobile's interface and interaction ideas were informed by the clarity and workflows of [Plex](https://www.plex.tv/), [Komga](https://komga.org/), [Audiobookshelf](https://www.audiobookshelf.org/), and [Suwayomi](https://suwayomi.org/). These projects are inspirations only; TomeWard Mobile is an independent fork and is not affiliated with, endorsed by, or sponsored by them.
 
 ## License and acknowledgements
 
-Tomeward Mobile is licensed under the [GNU General Public License, version 3](LICENSE). 
+TomeWard Mobile is licensed under the [GNU General Public License, version 3](LICENSE). 
 
 Third-party libraries and embedded assets remain under their respective licenses. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the dependency and attribution inventory. See [`docs/privacy.md`](docs/privacy.md) for the app's local-data and network behavior.
 
-Thank you to the BookOrbit maintainers and contributors for the server and library experience that inspired this app, to the Readium Foundation and open-source library authors whose work makes the reader possible, and to everyone who tests Tomeward Mobile and reports issues.
+Thank you to the BookOrbit maintainers and contributors for the server and library experience that inspired this app, to the Readium Foundation and open-source library authors whose work makes the reader possible, and to everyone who tests TomeWard Mobile and reports issues.
