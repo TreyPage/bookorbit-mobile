@@ -65,17 +65,17 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var searched by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
-    var submitted by remember { mutableStateOf(false) }
+    var submitted by remember { mutableStateOf<Set<NativeRequestMedium>>(emptySet()) }
     fun clearSelection() {
         selected = null
         availability = emptyMap()
-        submitted = false
+        submitted = emptySet()
         error = false
     }
     fun choose(candidate: NativeRequestCandidate) {
         selected = candidate
         availability = emptyMap()
-        submitted = false
+        submitted = emptySet()
         error = false
         busy = true
         scope.launch {
@@ -154,7 +154,7 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
                             media.forEach { medium ->
                                 val result = availability[medium]
                                 val stateRes = when {
-                                    submitted -> R.string.native_request_sent
+                                    medium in submitted -> R.string.native_request_sent
                                     result == null -> R.string.native_request_check_required
                                     result.owned -> R.string.native_request_owned
                                     result.alreadySubscribed -> R.string.native_request_existing
@@ -163,7 +163,7 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
                                 Text(stringResource(R.string.native_request_availability, stringResource(medium.labelRes()), stringResource(stateRes)))
                             }
                             val allowed = media.filter { availability[it]?.canRequest == true }.toSet()
-                            Button(enabled = !busy && !submitted && allowed.isNotEmpty() && availability.keys.containsAll(media), onClick = {
+                            Button(enabled = !busy && submitted.isEmpty() && allowed.isNotEmpty() && availability.keys.containsAll(media), onClick = {
                                 busy = true
                                 error = false
                                 scope.launch {
@@ -174,7 +174,7 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
                                         val remaining = allowed.filter { latest[it]?.canRequest == true }.toSet()
                                         if (remaining.isNotEmpty()) {
                                             api.submit(candidate, remaining)
-                                            submitted = true
+                                            submitted = remaining
                                         }
                                     } catch (failure: Exception) {
                                         failure.rethrowCancellation()
@@ -182,7 +182,7 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit) {
                                     } finally { busy = false }
                                 }
                             }) { Text(stringResource(R.string.native_request_submit)) }
-                            if (submitted) Text(stringResource(R.string.native_request_success))
+                            if (submitted.isNotEmpty()) Text(stringResource(R.string.native_request_success))
                         }
                     }
                 }
