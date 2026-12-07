@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -16,7 +16,7 @@ class AuthenticatedAccountScopeTest {
     }
 
     @Test
-    fun `BookOrbit identity accepts nested stable ids and ignores mutable identity`() {
+    fun `TomeWard identity accepts nested stable ids and ignores mutable identity`() {
         val principal = bookOrbitAuthenticatedPrincipal(
             """{"data":{"user":{"id":"stable","email":"reader@example.test"}}}"""
         )
@@ -29,12 +29,12 @@ class AuthenticatedAccountScopeTest {
     fun `Komga identity requires a stable user id`() {
         assertEquals(
             "id:stable",
-            com.vangeaux.lagrange.provider.komga.komgaAuthenticatedPrincipal(
+            com.treypage.tomeward.provider.komga.komgaAuthenticatedPrincipal(
                 """{"id":"stable","email":"reader@example.test"}"""
             )?.canonical
         )
         assertNull(
-            com.vangeaux.lagrange.provider.komga.komgaAuthenticatedPrincipal(
+            com.treypage.tomeward.provider.komga.komgaAuthenticatedPrincipal(
                 """{"email":"reader@example.test"}"""
             )
         )

@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
 import android.content.Context
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.DownloadModule
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.DownloadModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext

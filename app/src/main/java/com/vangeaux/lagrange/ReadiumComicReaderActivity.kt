@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 
 
@@ -85,7 +85,7 @@ import org.readium.r2.shared.util.http.HttpContainer
 import org.readium.r2.shared.util.mediatype.MediaType
 import org.readium.r2.shared.util.resource.Resource
 import org.readium.r2.streamer.PublicationOpener
-import com.vangeaux.lagrange.provider.resolveActiveProviderAuthenticatedMediaModule
+import com.treypage.tomeward.provider.resolveActiveProviderAuthenticatedMediaModule
 import org.readium.r2.streamer.parser.DefaultPublicationParser
 
 private const val MAX_CONTINUOUS_COMIC_PAGE_BYTES = 64L * 1024L * 1024L
@@ -283,7 +283,7 @@ class ReadiumComicReaderActivity : FragmentActivity() {
             reverse = readerPreferences.reverseVolumeButtonNavigation
         )
         val audioPlaybackController =
-            (application as BookOrbitApplication).audioPlaybackController
+            (application as TomeWardApplication).audioPlaybackController
         if (action == null || !volumeButtonNavigationEnabled(
                 readerEnabled = readerPreferences.volumeButtonPageNavigation,
                 audiobookSessionActive = audioPlaybackController.hasActiveAudiobookSession()
@@ -418,7 +418,7 @@ class ReadiumComicReaderActivity : FragmentActivity() {
         viewOnlyBannerView = ComposeView(this).apply {
             visibility = if (isPreview) View.VISIBLE else View.GONE
             setContent {
-                BookOrbitTheme(themeMode = appThemeMode) {
+                TomeWardTheme(themeMode = appThemeMode) {
                     ViewOnlyModeBanner(onConfirmReadMode = ::enableReadMode)
                 }
             }
@@ -465,7 +465,7 @@ class ReadiumComicReaderActivity : FragmentActivity() {
         footerView = ComposeView(this).apply {
             visibility = View.GONE
             setContent {
-                BookOrbitTheme(themeMode = appThemeMode) {
+                TomeWardTheme(themeMode = appThemeMode) {
                     ComicReaderProgressFooter(
                         currentPage = currentPage,
                         pageCount = currentPageCount,
@@ -488,7 +488,7 @@ class ReadiumComicReaderActivity : FragmentActivity() {
         headerView = ComposeView(this).apply {
             visibility = if (readerPreferences.showHeader) View.VISIBLE else View.GONE
             setContent {
-                BookOrbitTheme(themeMode = appThemeMode) {
+                TomeWardTheme(themeMode = appThemeMode) {
                     ReaderBookHeader(
                         title = displayTitle,
                         author = displayAuthor,
@@ -514,7 +514,7 @@ class ReadiumComicReaderActivity : FragmentActivity() {
         chromeView = ComposeView(this).apply {
             visibility = View.GONE
             setContent {
-                BookOrbitTheme(themeMode = appThemeMode) {
+                TomeWardTheme(themeMode = appThemeMode) {
                     ReaderLightweightChrome(
                         title = if (isPreview) getString(R.string.reader_preview_title, displayTitle) else displayTitle,
                         theme = EpubReaderTheme.Dark,
@@ -540,7 +540,7 @@ class ReadiumComicReaderActivity : FragmentActivity() {
         optionsView = ComposeView(this).apply {
             visibility = View.GONE
             setContent {
-                BookOrbitTheme(themeMode = appThemeMode) {
+                TomeWardTheme(themeMode = appThemeMode) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         EpubReaderDismissScrim(onDismiss = ::hideOptions)
                         ComicReaderOptionsBottomSheet(
@@ -571,7 +571,7 @@ class ReadiumComicReaderActivity : FragmentActivity() {
             visibility = View.GONE
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             setContent {
-                BookOrbitTheme(themeMode = appThemeMode) {
+                TomeWardTheme(themeMode = appThemeMode) {
                     ReaderTapZoneTutorial(
                         onDismiss = ::hideTapZoneTutorial,
                         readingDirection = readingDirection,
@@ -592,7 +592,7 @@ class ReadiumComicReaderActivity : FragmentActivity() {
         )
         val comicPageViewerView = ComposeView(this).apply {
             setContent {
-                BookOrbitTheme(themeMode = appThemeMode) {
+                TomeWardTheme(themeMode = appThemeMode) {
                     comicPageViewer?.let { (pageIndex, bitmap) ->
                         ComicPageImageViewer(
                             title = displayTitle,
@@ -907,7 +907,7 @@ class ReadiumComicReaderActivity : FragmentActivity() {
         currentPage = initialPage
         continuousComicView = ComposeView(this).apply {
             setContent {
-                BookOrbitTheme(themeMode = appThemeMode) {
+                TomeWardTheme(themeMode = appThemeMode) {
                     ContinuousComicReader(
                         pageIndexes = openedPublication.readingOrder.indices.toList(),
                         initialPage = initialPage,
@@ -963,7 +963,7 @@ class ReadiumComicReaderActivity : FragmentActivity() {
                 val windowState by windowTracker.state.collectAsState()
                 // Hinge bounds are in window coordinates; the gutter is measured inside the reader.
                 var readerLeftPx by remember { mutableIntStateOf(0) }
-                BookOrbitTheme {
+                TomeWardTheme {
                     ComicSpreadReader(
                         pageCount = openedPublication.readingOrder.size,
                         initialPage = initialPage,
@@ -1372,7 +1372,7 @@ class ReadiumComicReaderActivity : FragmentActivity() {
         tapZoneTutorialHasShown = true
         tapZoneTutorialView.visibility = View.VISIBLE
         tapZoneTutorialView.setContent {
-            BookOrbitTheme(themeMode = appThemeMode) {
+            TomeWardTheme(themeMode = appThemeMode) {
                 ReaderTapZoneTutorial(
                     onDismiss = ::hideTapZoneTutorial,
                     readingDirection = readingDirection,

@@ -70,7 +70,7 @@
     <string name="browse_series_load_failed">Не удалось загрузить серии.</string>
     <string name="browse_no_series">Серии не найдены.</string>
     <string name="browse_filter_books">Фильтр книг</string>
-    <string name="browse_filter_books_summary">Эти параметры соответствуют полям readProgress, format и sort в BookOrbit.</string>
+    <string name="browse_filter_books_summary">Эти параметры соответствуют полям readProgress, format и sort в TomeWard.</string>
     <string name="browse_title_contains">Название содержит</string>
     <string name="browse_author_contains">Имя автора содержит</string>
     <string name="browse_series_contains">Название серии содержит</string>
@@ -82,7 +82,7 @@
     <string name="browse_reset">Сбросить</string>
     <string name="browse_apply">Применить</string>
     <string name="browse_filter_series">Фильтр серий</string>
-    <string name="browse_filter_series_summary">Эти параметры соответствуют полям completionStatus, author и сортировке серий в BookOrbit.</string>
+    <string name="browse_filter_series_summary">Эти параметры соответствуют полям completionStatus, author и сортировке серий в TomeWard.</string>
     <string name="browse_genre">Жанр</string>
     <string name="browse_all_libraries">Все библиотеки</string>
     <string name="browse_completion">Завершённость</string>
@@ -171,7 +171,7 @@
     <string name="browse_close_session_history">Закрыть историю сеансов</string>
     <string name="browse_no_local_history">На этом устройстве ещё нет истории прослушивания.</string>
     <string name="browse_loading_server_history">Загрузка истории с сервера…</string>
-    <string name="browse_server_history_unsupported">Этот сервер BookOrbit не предоставляет историю чтения.</string>
+    <string name="browse_server_history_unsupported">Этот сервер TomeWard не предоставляет историю чтения.</string>
     <string name="browse_server_history_failed">Не удалось загрузить историю чтения с сервера.</string>
     <string name="browse_no_server_history">На сервере нет записей о чтении.</string>
     <string name="browse_skimmed">Просмотрено бегло</string>
@@ -224,8 +224,8 @@
     <string name="browse_cover_export_permission">Чтобы сохранить обложку, разрешите доступ к хранилищу</string>
     <string name="browse_cover_export_unavailable">Изображение обложки недоступно</string>
     <string name="browse_download_library_full_message">Загрузка всей библиотеки может занять много места и мобильного трафика. Приостановить все загрузки разом нельзя.</string>
-    <string name="browse_delete_files_full_message">Выбранные файлы будут удалены с устройства. Книги в BookOrbit останутся.</string>
-    <string name="browse_delete_file_full_message">Выбранный файл будет удалён с устройства. Книга в BookOrbit останется.</string>
+    <string name="browse_delete_files_full_message">Выбранные файлы будут удалены с устройства. Книги в TomeWard останутся.</string>
+    <string name="browse_delete_file_full_message">Выбранный файл будет удалён с устройства. Книга в TomeWard останется.</string>
     <string name="browse_possible_missing_positions">Возможные пропуски в нумерации: %1$s</string>
     <string name="browse_by_authors">Автор: %1$s</string>
     <string name="browse_description_suffix">Описание: %1$s</string>
@@ -334,7 +334,7 @@
     <string name="browse_filter_by">Фильтр по «%2$s» для «%1$s»</string>
     <string name="browse_books_genre_title">Книги · %1$s</string>
     <string name="browse_series_genre_title">Серии · %1$s</string>
-    <string name="browse_remove_book_message">«%1$s» будет удалена с этого устройства. Книга в BookOrbit останется.</string>
+    <string name="browse_remove_book_message">«%1$s» будет удалена с этого устройства. Книга в TomeWard останется.</string>
     <string name="browse_remove_server_message">Удалить %1$s из списка настроенных серверов?</string>
     <string name="browse_unknown_format">Неизвестный формат</string>
     <string name="browse_duration_unavailable">Длительность неизвестна</string>

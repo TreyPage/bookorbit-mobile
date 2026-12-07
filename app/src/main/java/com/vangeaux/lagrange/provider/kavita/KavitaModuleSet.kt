@@ -1,7 +1,7 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.*
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.*
 
 internal class KavitaModuleSet(private val repository: KavitaRepository) {
     val collections: CollectionCatalogModule = object : CollectionCatalogModule {

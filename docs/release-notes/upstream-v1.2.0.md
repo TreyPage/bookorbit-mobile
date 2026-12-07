@@ -1,8 +1,8 @@
-# Lagrange Reader 1.2.0 — Release Notes
+# tomeward Reader 1.2.0 — Release Notes
 
 ## Highlights
 
-- Added complete Book Detail reading-status controls with `Mark as...` and all BookOrbit statuses: Unread, Want to read, Reading, Rereading, On hold, Abandoned, Read, and Skimmed.
+- Added complete Book Detail reading-status controls with `Mark as...` and all TomeWard statuses: Unread, Want to read, Reading, Rereading, On hold, Abandoned, Read, and Skimmed.
 - Added direct Book Detail author navigation to the corresponding Authors screen.
 - Added editable five-star personal ratings with optimistic updates, authoritative reconciliation, rollback on failure, and offline safeguards.
 - Added device-only audiobook Session history with timestamps, exact playback positions, clear-history support, and resume/seek actions.
@@ -32,7 +32,7 @@
 
 ## Known limitations and deferred work
 
-- Direct OIDC/SSO authentication remains deferred pending a confirmed BookOrbit provider and redirect contract.
+- Direct OIDC/SSO authentication remains deferred pending a confirmed TomeWard provider and redirect contract.
 - Offline RAR/7z extraction for downloaded CBR/CB7 remains optional; server-backed extraction is required where applicable.
 - Physical validation of the release-update overlay presentation and Book Detail app-navigation behavior remains intentionally deferred.
 

@@ -1,7 +1,7 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
-import com.vangeaux.lagrange.core.ActiveReaderSession
+import com.treypage.tomeward.core.ActiveReaderSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

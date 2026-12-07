@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import org.readium.r2.navigator.OverflowableNavigator
 import org.readium.r2.navigator.input.DragEvent

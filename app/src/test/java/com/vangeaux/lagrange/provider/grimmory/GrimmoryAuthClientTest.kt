@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -82,7 +82,7 @@ class GrimmoryAuthClientTest {
 
             val result = runCatching { auth.requestHeaders(server.url("/").toString()) }
 
-            assertEquals(true, result.exceptionOrNull() is com.vangeaux.lagrange.AuthenticationRequiredException)
+            assertEquals(true, result.exceptionOrNull() is com.treypage.tomeward.AuthenticationRequiredException)
             assertNull(store.read("profile-a"))
         } finally {
             server.shutdown()

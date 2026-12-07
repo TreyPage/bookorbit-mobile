@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
@@ -31,7 +31,7 @@ class EpubPaginationTest {
         assertTrue(rendered.contains("deltaX < 0 ? page + 1 : page - 1"))
         assertTrue(rendered.contains("suppressClick"))
         assertTrue(rendered.contains("const initialPage = 0"))
-        assertTrue(rendered.contains("#bookorbit-page-strip"))
+        assertTrue(rendered.contains("#tomeward-page-strip"))
         assertTrue(rendered.contains("strip = document.createElement('main')"))
         assertTrue(rendered.contains("left: 3.75vw"))
         assertTrue(rendered.contains("top: 7.50vh"))
@@ -39,7 +39,7 @@ class EpubPaginationTest {
         assertTrue(rendered.contains("height: calc(100vh - 11.25vh)"))
         assertTrue(rendered.contains("min-height: calc(100vh - 11.25vh)"))
         assertTrue(rendered.contains("overflow: visible"))
-        assertFalse(rendered.contains("#bookorbit-page-viewport"))
+        assertFalse(rendered.contains("#tomeward-page-viewport"))
         assertFalse(rendered.contains("position: fixed !important"))
         assertFalse(rendered.contains("column-width"))
     }
@@ -64,8 +64,8 @@ class EpubPaginationTest {
         assertFalse(rendered.contains("img, svg"))
         assertFalse(svgRules.contains("height: auto"))
         assertTrue(rendered.contains("normalizeBitmapOnlySvgPages"))
-        assertTrue(rendered.contains("bookorbit-svg-raster"))
-        assertTrue(rendered.contains("data-bookorbit-normalized-svg"))
+        assertTrue(rendered.contains("tomeward-svg-raster"))
+        assertTrue(rendered.contains("data-tomeward-normalized-svg"))
     }
 
     @Test
@@ -106,7 +106,7 @@ class EpubPaginationTest {
         assertTrue(rendered.contains("top: 2.50vh"))
         assertTrue(rendered.contains("width: calc(100vw - 7.50vw)"))
         assertTrue(rendered.contains("height: calc(100vh - 7.50vh)"))
-        assertTrue(rendered.contains("window.BookOrbitReaderLayout = Object.freeze"))
+        assertTrue(rendered.contains("window.TomeWardReaderLayout = Object.freeze"))
         assertTrue(rendered.contains("goToPage: jumpToPage"))
     }
 
@@ -157,7 +157,7 @@ class EpubPaginationTest {
         )
 
         assertTrue(update.contains("setInsets(2.50, 5.00, 1.25, 6.25)"))
-        assertTrue(update.contains("BookOrbitReaderLayout.refresh()"))
+        assertTrue(update.contains("TomeWardReaderLayout.refresh()"))
         assertTrue(rendered.contains("const contentOffset = page * pageHeight()"))
         assertTrue(rendered.contains("applyPageGeometry()"))
         assertTrue(rendered.contains("repaginateFromOffset(contentOffset)"))

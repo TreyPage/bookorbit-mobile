@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -249,7 +249,7 @@ private val OrbitShapes = Shapes(
 )
 
 @Composable
-fun BookOrbitTheme(
+fun TomeWardTheme(
     themeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
     content: @Composable () -> Unit
 ) {

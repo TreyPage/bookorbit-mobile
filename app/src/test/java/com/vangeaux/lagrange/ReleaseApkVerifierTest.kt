@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -12,11 +12,11 @@ class ReleaseApkVerifierTest {
             ReleaseApkVerificationStatus.MATCH,
             ReleaseApkVerifier.evaluate(
                 metadata = ReleaseApkMetadata(
-                    packageName = "com.vangeaux.lagrange",
+                    packageName = "com.treypage.tomeward",
                     versionName = "2.1.4",
                     signerFingerprints = listOf(expectedSigner)
                 ),
-                expectedPackageName = "com.vangeaux.lagrange",
+                expectedPackageName = "com.treypage.tomeward",
                 expectedVersionName = "2.1.4",
                 expectedSignerFingerprint = expectedSigner
             )
@@ -26,7 +26,7 @@ class ReleaseApkVerifierTest {
     @Test
     fun `wrong package or release version is rejected`() {
         val valid = ReleaseApkMetadata(
-            packageName = "com.vangeaux.lagrange",
+            packageName = "com.treypage.tomeward",
             versionName = "2.1.4",
             signerFingerprints = listOf(expectedSigner)
         )
@@ -35,7 +35,7 @@ class ReleaseApkVerifierTest {
             ReleaseApkVerificationStatus.MISMATCH,
             ReleaseApkVerifier.evaluate(
                 metadata = valid.copy(packageName = "com.example.other"),
-                expectedPackageName = "com.vangeaux.lagrange",
+                expectedPackageName = "com.treypage.tomeward",
                 expectedVersionName = "2.1.4",
                 expectedSignerFingerprint = expectedSigner
             )
@@ -44,7 +44,7 @@ class ReleaseApkVerifierTest {
             ReleaseApkVerificationStatus.MISMATCH,
             ReleaseApkVerifier.evaluate(
                 metadata = valid.copy(versionName = "2.1.3"),
-                expectedPackageName = "com.vangeaux.lagrange",
+                expectedPackageName = "com.treypage.tomeward",
                 expectedVersionName = "2.1.4",
                 expectedSignerFingerprint = expectedSigner
             )
@@ -57,11 +57,11 @@ class ReleaseApkVerifierTest {
             ReleaseApkVerificationStatus.MISMATCH,
             ReleaseApkVerifier.evaluate(
                 metadata = ReleaseApkMetadata(
-                    packageName = "com.vangeaux.lagrange",
+                    packageName = "com.treypage.tomeward",
                     versionName = "2.1.4",
                     signerFingerprints = listOf("f277b8b568569986bfb4f2fbd7a35a09eddfa10349568c5f0a8264ccb409b4c0")
                 ),
-                expectedPackageName = "com.vangeaux.lagrange",
+                expectedPackageName = "com.treypage.tomeward",
                 expectedVersionName = "2.1.4",
                 expectedSignerFingerprint = expectedSigner
             )
@@ -71,16 +71,16 @@ class ReleaseApkVerifierTest {
     @Test
     fun `missing or multiple signer metadata fails closed`() {
         val valid = ReleaseApkMetadata(
-            packageName = "com.vangeaux.lagrange",
+            packageName = "com.treypage.tomeward",
             versionName = "2.1.4",
             signerFingerprints = listOf(expectedSigner)
         )
         val arguments = listOf(
             Triple(null, "2.1.4", listOf(expectedSigner)),
-            Triple("com.vangeaux.lagrange", null, listOf(expectedSigner)),
-            Triple("com.vangeaux.lagrange", "2.1.4", null),
-            Triple("com.vangeaux.lagrange", "2.1.4", emptyList()),
-            Triple("com.vangeaux.lagrange", "2.1.4", listOf(expectedSigner, expectedSigner))
+            Triple("com.treypage.tomeward", null, listOf(expectedSigner)),
+            Triple("com.treypage.tomeward", "2.1.4", null),
+            Triple("com.treypage.tomeward", "2.1.4", emptyList()),
+            Triple("com.treypage.tomeward", "2.1.4", listOf(expectedSigner, expectedSigner))
         )
 
         arguments.forEach { (packageName, versionName, signers) ->
@@ -92,7 +92,7 @@ class ReleaseApkVerifierTest {
                         versionName = versionName,
                         signerFingerprints = signers
                     ),
-                    expectedPackageName = "com.vangeaux.lagrange",
+                    expectedPackageName = "com.treypage.tomeward",
                     expectedVersionName = "2.1.4",
                     expectedSignerFingerprint = expectedSigner
                 )
@@ -103,7 +103,7 @@ class ReleaseApkVerifierTest {
     @Test
     fun `malformed or missing trusted fingerprint fails closed`() {
         val metadata = ReleaseApkMetadata(
-            packageName = "com.vangeaux.lagrange",
+            packageName = "com.treypage.tomeward",
             versionName = "2.1.4",
             signerFingerprints = listOf(expectedSigner)
         )
@@ -113,7 +113,7 @@ class ReleaseApkVerifierTest {
                 ReleaseApkVerificationStatus.UNKNOWN,
                 ReleaseApkVerifier.evaluate(
                     metadata = metadata,
-                    expectedPackageName = "com.vangeaux.lagrange",
+                    expectedPackageName = "com.treypage.tomeward",
                     expectedVersionName = "2.1.4",
                     expectedSignerFingerprint = pin
                 )

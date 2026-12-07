@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.vangeaux.lagrange.provider.kavita.KavitaRepository
+import com.treypage.tomeward.provider.kavita.KavitaRepository
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After

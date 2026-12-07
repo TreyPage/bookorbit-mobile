@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.ContentValues
 import android.content.Context
@@ -53,7 +53,7 @@ private fun exportWithMediaStore(
     val values = ContentValues().apply {
         put(MediaStore.Downloads.DISPLAY_NAME, displayName)
         put(MediaStore.Downloads.MIME_TYPE, mimeType)
-        put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Lagrange Reader")
+        put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/tomeward Reader")
         put(MediaStore.Downloads.IS_PENDING, 1)
     }
     val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
@@ -81,7 +81,7 @@ private fun exportWithLegacyStorage(
 ) {
     val directory = File(
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-        "Lagrange Reader"
+        "tomeward Reader"
     )
     if (!directory.exists() && !directory.mkdirs()) throw IOException("Could not create cover directory")
     val output = uniqueLegacyFile(directory, baseName, extension)
@@ -108,7 +108,7 @@ private fun uniqueMediaStoreName(
             MediaStore.Downloads.EXTERNAL_CONTENT_URI,
             arrayOf(MediaStore.Downloads._ID),
             selection,
-            arrayOf(name, "${Environment.DIRECTORY_DOWNLOADS}/Lagrange Reader"),
+            arrayOf(name, "${Environment.DIRECTORY_DOWNLOADS}/tomeward Reader"),
             null
         )?.use { cursor ->
             if (!cursor.moveToFirst()) return name

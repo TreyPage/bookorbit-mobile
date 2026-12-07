@@ -1,7 +1,7 @@
 
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.provider.*
+import com.treypage.tomeward.provider.*
 
 import android.app.Application
 import android.app.NotificationChannel
@@ -1228,13 +1228,13 @@ class EpubTtsPlaybackService : Service() {
     companion object {
 
         private const val WAKE_LOCK_TIMEOUT_MILLIS = 10 * 60 * 1_000L
-        private const val ACTION_PREPARE = "com.vangeaux.lagrange.tts.PREPARE"
-        private const val ACTION_PLAY = "com.vangeaux.lagrange.tts.PLAY"
-        private const val ACTION_PAUSE = "com.vangeaux.lagrange.tts.PAUSE"
-        private const val ACTION_PREVIOUS = "com.vangeaux.lagrange.tts.PREVIOUS"
-        private const val ACTION_NEXT = "com.vangeaux.lagrange.tts.NEXT"
-        private const val ACTION_STOP = "com.vangeaux.lagrange.tts.STOP"
-        private const val ACTION_STOP_OWNER = "com.vangeaux.lagrange.tts.STOP_OWNER"
+        private const val ACTION_PREPARE = "com.treypage.tomeward.tts.PREPARE"
+        private const val ACTION_PLAY = "com.treypage.tomeward.tts.PLAY"
+        private const val ACTION_PAUSE = "com.treypage.tomeward.tts.PAUSE"
+        private const val ACTION_PREVIOUS = "com.treypage.tomeward.tts.PREVIOUS"
+        private const val ACTION_NEXT = "com.treypage.tomeward.tts.NEXT"
+        private const val ACTION_STOP = "com.treypage.tomeward.tts.STOP"
+        private const val ACTION_STOP_OWNER = "com.treypage.tomeward.tts.STOP_OWNER"
         private const val EXTRA_OWNER_TOKEN = "epub_tts_owner_token"
         private const val EXTRA_REQUEST_ID = "epub_tts_request_id"
         private const val EXTRA_ACCOUNT_EPOCH = "epub_tts_account_epoch"

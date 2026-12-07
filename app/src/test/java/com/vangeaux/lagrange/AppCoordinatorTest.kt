@@ -1,13 +1,13 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.core.ActiveReaderSession
-import com.vangeaux.lagrange.core.BookCatalogModule
-import com.vangeaux.lagrange.core.ProviderSessionModule
-import com.vangeaux.lagrange.core.ReaderLifecycleModule
-import com.vangeaux.lagrange.provider.resolveProviderHomeShelfModule
-import com.vangeaux.lagrange.provider.grimmory.GrimmoryRepository
-import com.vangeaux.lagrange.provider.kavita.KavitaRepository
-import com.vangeaux.lagrange.provider.komga.KomgaRepository
+import com.treypage.tomeward.core.ActiveReaderSession
+import com.treypage.tomeward.core.BookCatalogModule
+import com.treypage.tomeward.core.ProviderSessionModule
+import com.treypage.tomeward.core.ReaderLifecycleModule
+import com.treypage.tomeward.provider.resolveProviderHomeShelfModule
+import com.treypage.tomeward.provider.grimmory.GrimmoryRepository
+import com.treypage.tomeward.provider.kavita.KavitaRepository
+import com.treypage.tomeward.provider.komga.KomgaRepository
 
 import java.io.File
 import java.io.IOException
@@ -139,7 +139,7 @@ class AppCoordinatorTest {
             title = "Sample Audiobook",
             mediaKind = MediaKind.AUDIO
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             cachedBrowserState = BrowserState(
                 serverUrl = serverUrl,
                 libraries = listOf(library),
@@ -187,7 +187,7 @@ class AppCoordinatorTest {
             role = "content",
             groupingPath = groupingPath
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             bookDetailResult = BookDetailInfo(
                 book = selectedBook,
                 durationSeconds = 801L,
@@ -231,7 +231,7 @@ class AppCoordinatorTest {
             durationMs = 120_000L,
             role = "content"
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             bookDetailResult = BookDetailInfo(book = selectedBook, availableFiles = listOf(selectedFile)),
             buildReaderResult = ReaderState(book = selectedBook, streamUrl = streamUrl)
         )
@@ -249,7 +249,7 @@ class AppCoordinatorTest {
         assertEquals("m4b-file", openedState?.book?.fileId)
         assertEquals("M4B", openedState?.book?.format)
         assertEquals(streamUrl, openedState?.streamUrl)
-        assertNotNull(audioPlaybackOpenerForRepositoryType(BookOrbitRepository::class.java) { _, _ -> true })
+        assertNotNull(audioPlaybackOpenerForRepositoryType(TomeWardRepository::class.java) { _, _ -> true })
         assertNull(audioPlaybackOpenerForRepositoryType(KomgaRepository::class.java) { _, _ -> true })
         assertNull(audioPlaybackOpenerForRepositoryType(KavitaRepository::class.java) { _, _ -> true })
 
@@ -281,7 +281,7 @@ class AppCoordinatorTest {
                 option("mp3-2", "Chapter 02.mp3")
             )
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             cachedBrowserState = BrowserState(
                 serverUrl = serverUrl,
                 libraries = listOf(library),
@@ -320,7 +320,7 @@ class AppCoordinatorTest {
             mediaKind = MediaKind.EPUB,
             status = DownloadRecordStatus.INTERRUPTED
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             interruptedDownloads = listOf(interrupted),
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(book)
@@ -339,7 +339,7 @@ class AppCoordinatorTest {
     @Test
     fun `clearFailedDownload removes only the failed id and preserves active transfer state`() = runTest {
         val activeBook = book.copy(id = "book-active", fileId = "file-active", title = "Active Book")
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             cachedBrowserState = BrowserState(
                 serverUrl = serverUrl,
                 libraries = listOf(library),
@@ -367,7 +367,7 @@ class AppCoordinatorTest {
     @Test
     fun `clearAllFailedDownloads removes failures without canceling active transfers`() = runTest {
         val activeBook = book.copy(id = "book-active", fileId = "file-active", title = "Active Book")
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             cachedBrowserState = BrowserState(
                 serverUrl = serverUrl,
                 libraries = listOf(library),
@@ -457,7 +457,7 @@ class AppCoordinatorTest {
     @Test
     fun `in process scheduler executes downloads one at a time in submission order`() = runTest {
         val gate = CompletableDeferred<Unit>()
-        val repository = FakeBookOrbitDataSource(downloadGate = gate)
+        val repository = FakeTomeWardDataSource(downloadGate = gate)
         val scheduler = InProcessDownloadScheduler(repository)
         val first = book.copy(fileId = "file-1", filename = "Chapter 01.mp3")
         val second = book.copy(fileId = "file-2", filename = "Chapter 02.mp3")
@@ -517,7 +517,7 @@ class AppCoordinatorTest {
     @Test
     fun `in process scheduler keeps a 199 file batch serialized`() = runTest {
         val gate = CompletableDeferred<Unit>()
-        val repository = FakeBookOrbitDataSource(serverUrl = serverUrl, downloadGate = gate)
+        val repository = FakeTomeWardDataSource(serverUrl = serverUrl, downloadGate = gate)
         val scheduler = InProcessDownloadScheduler(repository)
         val books = (1..199).map { index ->
             BookSummary("library", "book-1", "file-$index", "Part $index", mediaKind = MediaKind.AUDIO)
@@ -543,7 +543,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `failed file does not block the next queued sibling`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             downloadErrorsByFileId = mapOf("file-1" to IllegalStateException("broken part"))
         )
@@ -572,7 +572,7 @@ class AppCoordinatorTest {
     fun `retrying a failed audio file does not enqueue its whole multipart group`() = runTest {
         val first = book.copy(fileId = "file-1", mediaKind = MediaKind.AUDIO)
         val second = book.copy(fileId = "file-2", mediaKind = MediaKind.AUDIO)
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             audiobookDownloadFilesResult = listOf(first, second)
         )
@@ -598,7 +598,7 @@ class AppCoordinatorTest {
     fun `single file download does not enqueue its whole multipart group`() = runTest {
         val first = book.copy(fileId = "file-1", mediaKind = MediaKind.AUDIO)
         val second = book.copy(fileId = "file-2", mediaKind = MediaKind.AUDIO)
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             audiobookDownloadFilesResult = listOf(first, second)
         )
@@ -613,7 +613,7 @@ class AppCoordinatorTest {
     @Test
     fun `canceled file does not block the next queued sibling`() = runTest {
         val gate = CompletableDeferred<Unit>()
-        val repository = FakeBookOrbitDataSource(serverUrl = serverUrl, downloadGate = gate)
+        val repository = FakeTomeWardDataSource(serverUrl = serverUrl, downloadGate = gate)
         val scheduler = InProcessDownloadScheduler(repository)
         val outcomes = mutableListOf<Pair<String, DownloadOutcome>>()
         val books = (1..2).map { index ->
@@ -758,7 +758,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `bootstrap shows server setup when no server is saved`() = runTest {
-        val repository = FakeBookOrbitDataSource(serverUrl = null)
+        val repository = FakeTomeWardDataSource(serverUrl = null)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         coordinator.bootstrap()
@@ -770,7 +770,7 @@ class AppCoordinatorTest {
     @Test
     fun `bootstrap leaves platform loading before waiting for session validation`() = runTest {
         val sessionGate = CompletableDeferred<Unit>()
-        val repository = FakeBookOrbitDataSource(sessionStateGate = sessionGate)
+        val repository = FakeTomeWardDataSource(sessionStateGate = sessionGate)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         coordinator.bootstrap()
@@ -789,7 +789,7 @@ class AppCoordinatorTest {
             books = emptyList()
         )
         var restored = false
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             sessionState = SessionState.Unavailable,
             cachedBrowserState = cached
@@ -825,7 +825,7 @@ class AppCoordinatorTest {
             selectedLibraryId = library.id,
             books = listOf(book)
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             sessionState = SessionState.Unavailable,
             cachedBrowserState = cached,
@@ -861,12 +861,12 @@ class AppCoordinatorTest {
         val update = ReleaseUpdate(
             versionName = "1.2.0",
             tagName = "v1.2.0",
-            title = "Lagrange 1.2",
+            title = "tomeward 1.2",
             notes = "Notes",
             htmlUrl = "https://github.com/TreyPage/tomeward-mobile/releases/tag/v1.2.0"
         )
         val coordinator = AppCoordinator(
-            repository = FakeBookOrbitDataSource(),
+            repository = FakeTomeWardDataSource(),
             dispatcher = StandardTestDispatcher(testScheduler),
             releaseChecker = { update }
         )
@@ -889,13 +889,13 @@ class AppCoordinatorTest {
         val update = ReleaseUpdate(
             versionName = "1.2.0",
             tagName = "v1.2.0",
-            title = "Lagrange 1.2",
+            title = "tomeward 1.2",
             notes = "Notes",
             htmlUrl = "https://github.com/TreyPage/tomeward-mobile/releases/tag/v1.2.0"
         )
         var storedIgnoredTag: String? = null
         val coordinator = AppCoordinator(
-            repository = FakeBookOrbitDataSource(),
+            repository = FakeTomeWardDataSource(),
             dispatcher = StandardTestDispatcher(testScheduler),
             releaseChecker = { update },
             readIgnoredReleaseTag = { storedIgnoredTag },
@@ -911,7 +911,7 @@ class AppCoordinatorTest {
         assertEquals("v1.2.0", storedIgnoredTag)
 
         val freshCoordinator = AppCoordinator(
-            repository = FakeBookOrbitDataSource(),
+            repository = FakeTomeWardDataSource(),
             dispatcher = StandardTestDispatcher(testScheduler),
             releaseChecker = { update },
             readIgnoredReleaseTag = { storedIgnoredTag },
@@ -929,12 +929,12 @@ class AppCoordinatorTest {
         val update = ReleaseUpdate(
             versionName = "1.2.0",
             tagName = "v1.2.0",
-            title = "Lagrange 1.2",
+            title = "tomeward 1.2",
             notes = "Notes",
             htmlUrl = "https://github.com/TreyPage/tomeward-mobile/releases/tag/v1.2.0"
         )
         val coordinator = AppCoordinator(
-            repository = FakeBookOrbitDataSource(),
+            repository = FakeTomeWardDataSource(),
             dispatcher = StandardTestDispatcher(testScheduler),
             releaseChecker = { update },
             readIgnoredReleaseTag = { "v1.2.0" }
@@ -953,7 +953,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `manual update check reports up to date and errors`() = runTest {
-        val repository = FakeBookOrbitDataSource()
+        val repository = FakeTomeWardDataSource()
         val coordinator = AppCoordinator(
             repository = repository,
             dispatcher = StandardTestDispatcher(testScheduler),
@@ -977,7 +977,7 @@ class AppCoordinatorTest {
     @Test
     fun `bootstrap prefers local only active reader restore before session checks`() = runTest {
         val readerState = ReaderState(book = book, localFile = File("offline.epub"))
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             restoreActiveReaderLocalOnlyResult = readerState
         )
@@ -994,7 +994,7 @@ class AppCoordinatorTest {
     @Test
     fun `bootstrap restores authenticated reader state after relaunch when offline only restore misses`() = runTest {
         val readerState = ReaderState(book = book, streamUrl = "$serverUrl/stream")
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             sessionState = SessionState.Authenticated,
             restoreActiveReaderResult = readerState
@@ -1022,7 +1022,7 @@ class AppCoordinatorTest {
             localFile = File("sample.m4b"),
             lastKnownPosition = 12_000L
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             sessionState = SessionState.Authenticated,
             restoreActiveReaderLocalOnlyResult = readerState,
@@ -1048,7 +1048,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `bootstrap loads browser for authenticated session when no reader state can be restored`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             sessionState = SessionState.Authenticated
         ).apply {
@@ -1081,7 +1081,7 @@ class AppCoordinatorTest {
             progressPercent = 35f,
             lastReadAtMillis = 500L
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesResult = listOf(library, mangaLibrary),
             loadBooksResult = listOf(book),
@@ -1106,7 +1106,7 @@ class AppCoordinatorTest {
     fun `browser catalog refreshes use provider catalog module`() = runTest {
         val mangaLibrary = LibrarySummary(id = "lib-manga", name = "Manga")
         val mangaBook = book.copy(libraryId = mangaLibrary.id, id = "book-manga", fileId = "file-manga")
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesResult = listOf(library, mangaLibrary)
         )
@@ -1132,7 +1132,7 @@ class AppCoordinatorTest {
     @Test
     fun `library selection refresh uses provider catalog module`() = runTest {
         val mangaLibrary = LibrarySummary(id = "lib-manga", name = "Manga")
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesResult = listOf(library, mangaLibrary)
         )
@@ -1167,7 +1167,7 @@ class AppCoordinatorTest {
             title = "Stale in-progress book",
             readStatus = BookReadStatus.READING
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(book),
@@ -1205,7 +1205,7 @@ class AppCoordinatorTest {
             fileId = "file-manga",
             title = "Cached Manga"
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesResult = listOf(library, mangaLibrary),
             loadBooksResult = listOf(book),
@@ -1255,7 +1255,7 @@ class AppCoordinatorTest {
                 isComplete = true
             )
         }
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesResult = allLibraries,
             loadBooksResult = refreshedBooks.getValue(library.id).items,
@@ -1300,7 +1300,7 @@ class AppCoordinatorTest {
             total = 1,
             isComplete = true
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             cachedLibraryCatalog = cachedPage,
             refreshLibraryCatalogResult = cachedPage,
@@ -1333,7 +1333,7 @@ class AppCoordinatorTest {
             total = 1,
             isComplete = true
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             cachedLibraryCatalog = cachedPage,
             refreshLibraryCatalogResult = cachedPage,
@@ -1369,7 +1369,7 @@ class AppCoordinatorTest {
             total = 1,
             isComplete = true
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             cachedLibraryCatalog = cachedPage,
             refreshLibraryCatalogResult = cachedPage,
@@ -1402,7 +1402,7 @@ class AppCoordinatorTest {
         val cachedBook = book.copy(title = "Cached title")
         val refreshedBook = book.copy(title = "Server title")
         val refreshGate = CompletableDeferred<Unit>()
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesResult = listOf(library),
             cachedLibraryCatalog = LibraryBooksPage(
@@ -1446,7 +1446,7 @@ class AppCoordinatorTest {
         val cachedBook = book.copy(title = "Cached title")
         val refreshedBook = book.copy(title = "Refreshed title")
         val refreshGate = CompletableDeferred<Unit>()
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesResult = listOf(library),
             cachedLibraryCatalog = LibraryBooksPage(
@@ -1482,7 +1482,7 @@ class AppCoordinatorTest {
     @Test
     fun `download state updates do not replace active reader`() = runTest {
         val downloadGate = CompletableDeferred<Unit>()
-        val repository = FakeBookOrbitDataSource(downloadGate = downloadGate)
+        val repository = FakeTomeWardDataSource(downloadGate = downloadGate)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -1506,7 +1506,7 @@ class AppCoordinatorTest {
     @Test
     fun `image library download callback receives the durable local book after success`() = runTest {
         val downloadGate = CompletableDeferred<Unit>()
-        val repository = FakeBookOrbitDataSource(downloadGate = downloadGate)
+        val repository = FakeTomeWardDataSource(downloadGate = downloadGate)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -1533,7 +1533,7 @@ class AppCoordinatorTest {
     @Test
     fun `failed reconciliation keeps the complete cached catalog usable`() = runTest {
         val cachedBook = book.copy(title = "Cached title")
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesResult = listOf(library),
             cachedLibraryCatalog = LibraryBooksPage(
@@ -1566,7 +1566,7 @@ class AppCoordinatorTest {
             selectedLibraryId = library.id,
             books = listOf(book)
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             sessionState = SessionState.Unauthenticated,
             cachedBrowserState = cachedState
@@ -1583,7 +1583,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `refresh login resumes opening the requested book after authentication recovers`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             buildReaderError = AuthenticationRequiredException()
         )
@@ -1611,7 +1611,7 @@ class AppCoordinatorTest {
     @Test
     fun `openBook falls back to the local copy when the online attempt fails`() = runTest {
         val localBook = book.copy(localPath = "/downloads/sample.epub")
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             buildReaderError = IOException("network down"),
             buildReaderLocalOnlyResult = ReaderState(book = localBook, localFile = File("/downloads/sample.epub"))
@@ -1635,7 +1635,7 @@ class AppCoordinatorTest {
                 format = mediaKind.name.lowercase(),
                 localPath = "/downloads/sample-${mediaKind.name.lowercase()}"
             )
-            val repository = FakeBookOrbitDataSource(
+            val repository = FakeTomeWardDataSource(
                 serverUrl = serverUrl,
                 buildReaderError = IOException("network down"),
                 buildReaderLocalOnlyResult = ReaderState(
@@ -1658,7 +1658,7 @@ class AppCoordinatorTest {
     @Test
     fun `openBook keeps local identity when detail hydration returns another book representation`() = runTest {
         val localBook = book.copy(fileId = "local-file", localPath = "/downloads/sample.epub")
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             bookDetailResult = BookDetailInfo(
                 book = localBook.copy(fileId = "server-file", localPath = null)
@@ -1675,7 +1675,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `openBook preserves the original network error when no local copy exists`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             cachedBrowserState = BrowserState(
                 serverUrl = serverUrl,
@@ -1708,7 +1708,7 @@ class AppCoordinatorTest {
             mediaKind = MediaKind.COMIC,
             localPath = "/downloads/sample.cbz"
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             cachedBrowserState = BrowserState(
                 serverUrl = serverUrl,
@@ -1733,7 +1733,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `openBook does not attempt a local fallback when authentication expired`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             buildReaderError = AuthenticationRequiredException()
         )
@@ -1758,7 +1758,7 @@ class AppCoordinatorTest {
             chapterIndex = 2,
             bookTitle = book.title
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             buildReaderResult = ReaderState(book = book, streamUrl = "$serverUrl/stream")
         )
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
@@ -1780,7 +1780,7 @@ class AppCoordinatorTest {
     @Test
     fun `updateAnnotation delegates to the durable update-mutation queue and returns true on success`() = runTest {
         val annotation = BookAnnotation(id = "annotation-1", bookId = book.id, text = "text")
-        val repository = FakeBookOrbitDataSource()
+        val repository = FakeTomeWardDataSource()
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         val result = coordinator.updateAnnotation(annotation, note = "a note", color = "green", style = "highlight")
@@ -1799,7 +1799,7 @@ class AppCoordinatorTest {
     @Test
     fun `updateAnnotation recovers the session and returns false on authentication failure`() = runTest {
         val annotation = BookAnnotation(id = "annotation-1", bookId = book.id, text = "text")
-        val repository = FakeBookOrbitDataSource(updateAnnotationError = AuthenticationRequiredException())
+        val repository = FakeTomeWardDataSource(updateAnnotationError = AuthenticationRequiredException())
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         val result = coordinator.updateAnnotation(annotation, note = "a note", color = null, style = null)
@@ -1812,7 +1812,7 @@ class AppCoordinatorTest {
     @Test
     fun `trashAnnotation delegates to the durable delete-mutation queue and returns true on success`() = runTest {
         val annotation = BookAnnotation(id = "annotation-1", bookId = book.id, text = "text")
-        val repository = FakeBookOrbitDataSource()
+        val repository = FakeTomeWardDataSource()
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         val result = coordinator.trashAnnotation(annotation)
@@ -1825,7 +1825,7 @@ class AppCoordinatorTest {
     @Test
     fun `trashAnnotation returns false without recovering session on a generic failure`() = runTest {
         val annotation = BookAnnotation(id = "annotation-1", bookId = book.id, text = "text")
-        val repository = FakeBookOrbitDataSource(deleteAnnotationError = IllegalStateException("boom"))
+        val repository = FakeTomeWardDataSource(deleteAnnotationError = IllegalStateException("boom"))
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         val result = coordinator.trashAnnotation(annotation)
@@ -1838,7 +1838,7 @@ class AppCoordinatorTest {
     @Test
     fun `restoreAnnotation calls the online-only restore route and returns true on success`() = runTest {
         val annotation = BookAnnotation(id = "annotation-1", bookId = book.id, text = "text", deletedAt = "2026-08-01T00:00:00Z")
-        val repository = FakeBookOrbitDataSource()
+        val repository = FakeTomeWardDataSource()
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         val result = coordinator.restoreAnnotation(annotation)
@@ -1851,7 +1851,7 @@ class AppCoordinatorTest {
     @Test
     fun `restoreAnnotation surfaces failure as false instead of a fake success`() = runTest {
         val annotation = BookAnnotation(id = "annotation-1", bookId = book.id, text = "text", deletedAt = "2026-08-01T00:00:00Z")
-        val repository = FakeBookOrbitDataSource(restoreAnnotationError = UserFacingException("not synced yet"))
+        val repository = FakeTomeWardDataSource(restoreAnnotationError = UserFacingException("not synced yet"))
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         val result = coordinator.restoreAnnotation(annotation)
@@ -1863,7 +1863,7 @@ class AppCoordinatorTest {
     @Test
     fun `purgeAnnotation calls the online-only purge route and returns true on success`() = runTest {
         val annotation = BookAnnotation(id = "annotation-1", bookId = book.id, text = "text", deletedAt = "2026-08-01T00:00:00Z")
-        val repository = FakeBookOrbitDataSource()
+        val repository = FakeTomeWardDataSource()
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         val result = coordinator.purgeAnnotation(annotation)
@@ -1876,7 +1876,7 @@ class AppCoordinatorTest {
     @Test
     fun `purgeAnnotation surfaces a server conflict as false instead of swallowing it`() = runTest {
         val annotation = BookAnnotation(id = "annotation-1", bookId = book.id, text = "text", deletedAt = "2026-08-01T00:00:00Z")
-        val repository = FakeBookOrbitDataSource(purgeAnnotationError = HttpRequestException(409, "purge annotation"))
+        val repository = FakeTomeWardDataSource(purgeAnnotationError = HttpRequestException(409, "purge annotation"))
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         val result = coordinator.purgeAnnotation(annotation)
@@ -1898,7 +1898,7 @@ class AppCoordinatorTest {
             progressPercent = 50f,
             progressLabel = "50%"
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             bookDetailResult = BookDetailInfo(book = authoritativeBook),
             buildReaderResult = ReaderState(book = authoritativeBook)
         )
@@ -1930,7 +1930,7 @@ class AppCoordinatorTest {
             progressPercent = 50f,
             progressLabel = "50%"
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             bookDetailResult = BookDetailInfo(book = freshBook),
             readerProgressResult = serverBook,
             buildReaderResult = ReaderState(book = serverBook),
@@ -1971,7 +1971,7 @@ class AppCoordinatorTest {
             progressPercent = 48.25f,
             progressLabel = "48.25%"
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             bookDetailResult = BookDetailInfo(book = freshBook, audioChapters = listOf(chapter)),
             readerProgressResult = serverBook,
             buildReaderResult = ReaderState(book = serverBook, lastKnownPosition = 91_375L)
@@ -2016,7 +2016,7 @@ class AppCoordinatorTest {
             progressPercent = 5f,
             progressLabel = "5%"
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             syncPendingProgressResult = SyncAttemptResult.TransientFailure,
             bookDetailResult = BookDetailInfo(book = localBook),
             readerProgressResult = staleServerBook,
@@ -2044,7 +2044,7 @@ class AppCoordinatorTest {
     fun `offline normal open keeps cached progress without server refresh`() = runTest {
         val staleBook = book.copy(progressPositionMs = 12_000L, progressPageIndex = 2, progressPercent = 25f)
         val authoritativeBook = staleBook.copy(progressPositionMs = 90_000L, progressPageIndex = 9, progressPercent = 50f)
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             bookDetailResult = BookDetailInfo(book = authoritativeBook)
         )
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
@@ -2069,7 +2069,7 @@ class AppCoordinatorTest {
     fun `preview open does not refresh server progress`() = runTest {
         val staleBook = book.copy(progressPositionMs = 12_000L, progressPageIndex = 2, progressPercent = 25f)
         val authoritativeBook = staleBook.copy(progressPositionMs = 90_000L, progressPageIndex = 9, progressPercent = 50f)
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             bookDetailResult = BookDetailInfo(book = authoritativeBook)
         )
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
@@ -2089,7 +2089,7 @@ class AppCoordinatorTest {
             format = "m4b",
             mediaKind = MediaKind.AUDIO
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             buildReaderResult = ReaderState(
                 book = audiobook,
                 localFile = File("sample.m4b")
@@ -2127,7 +2127,7 @@ class AppCoordinatorTest {
             mediaKind = MediaKind.AUDIO
         )
         val chapters = listOf(AudiobookChapter("Opening", 0L))
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             bookDetailResult = BookDetailInfo(
                 book = audiobook.copy(
                     fileId = "different-detail-file",
@@ -2165,7 +2165,7 @@ class AppCoordinatorTest {
             format = "m4b",
             mediaKind = MediaKind.AUDIO
         )
-        val repository = FakeBookOrbitDataSource()
+        val repository = FakeTomeWardDataSource()
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -2197,7 +2197,7 @@ class AppCoordinatorTest {
             selectedLibraryId = library.id,
             books = listOf(book)
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             cachedBrowserState = cachedState,
             loadLibrariesError = java.io.IOException("offline")
@@ -2215,7 +2215,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `background authenticated request sends the user to login when session expires`() = runTest {
-        val repository = FakeBookOrbitDataSource().apply {
+        val repository = FakeTomeWardDataSource().apply {
             searchBooksError = AuthenticationRequiredException()
         }
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
@@ -2237,7 +2237,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `load browser shows recoverable empty browser state when initial load fails without cache`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesError = java.io.IOException("offline")
         )
@@ -2256,7 +2256,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `load browser can recover from empty error state on retry`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesError = java.io.IOException("offline")
         )
@@ -2281,7 +2281,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `save server surfaces url validation failures without persisting the server`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = null,
             checkServerResult = ServerCheckResult.Redirected
         )
@@ -2304,7 +2304,7 @@ class AppCoordinatorTest {
     @Test
     fun `change server clears current state and opens login for the reachable replacement`() = runTest {
         val replacement = "https://replacement.example.test"
-        val repository = FakeBookOrbitDataSource(serverUrl = serverUrl)
+        val repository = FakeTomeWardDataSource(serverUrl = serverUrl)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         var ttsPlaybackClosed = false
         coordinator.setEpubTtsPlaybackCloser { ttsPlaybackClosed = true }
@@ -2323,14 +2323,14 @@ class AppCoordinatorTest {
     @Test
     fun `change server reconfigures audiobook playback for the replacement repository`() = runTest {
         val replacement = "https://replacement.example.test"
-        val repository = FakeBookOrbitDataSource(serverUrl = serverUrl)
-        val replacementRepository = FakeBookOrbitDataSource(serverUrl = null)
+        val repository = FakeTomeWardDataSource(serverUrl = serverUrl)
+        val replacementRepository = FakeTomeWardDataSource(serverUrl = null)
         val coordinator = AppCoordinator(
             repository = repository,
             dispatcher = StandardTestDispatcher(testScheduler),
             repositoryResolver = { _, _, _ -> replacementRepository }
         )
-        var reconfiguredRepository: BookOrbitDataSource? = null
+        var reconfiguredRepository: TomeWardDataSource? = null
         coordinator.setAudioPlaybackReconfigurer { reconfiguredRepository = it }
 
         coordinator.changeServer(replacement)
@@ -2343,8 +2343,8 @@ class AppCoordinatorTest {
     @Test
     fun `change server restores a reachable Komga replacement without reopening login`() = runTest {
         val komgaUrl = "https://komga.example.test"
-        val bookOrbitRepository = FakeBookOrbitDataSource(serverUrl = serverUrl)
-        val komgaRepository = FakeBookOrbitDataSource(
+        val bookOrbitRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
+        val komgaRepository = FakeTomeWardDataSource(
             serverUrl = null,
             sessionState = SessionState.Authenticated,
             loadLibrariesResult = listOf(library),
@@ -2370,10 +2370,10 @@ class AppCoordinatorTest {
     }
 
     @Test
-    fun `change server restores a reachable BookOrbit replacement without reopening login`() = runTest {
-        val bookOrbitUrl = "https://bookorbit.example.test"
-        val komgaRepository = FakeBookOrbitDataSource(serverUrl = serverUrl)
-        val bookOrbitRepository = FakeBookOrbitDataSource(
+    fun `change server restores a reachable TomeWard replacement without reopening login`() = runTest {
+        val bookOrbitUrl = "https://tomeward.example.test"
+        val komgaRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
+        val bookOrbitRepository = FakeTomeWardDataSource(
             serverUrl = null,
             sessionState = SessionState.Authenticated,
             loadLibrariesResult = listOf(library),
@@ -2401,8 +2401,8 @@ class AppCoordinatorTest {
     @Test
     fun `change server keeps an expired saved session on login`() = runTest {
         val replacement = "https://expired.example.test"
-        val currentRepository = FakeBookOrbitDataSource(serverUrl = serverUrl)
-        val replacementRepository = FakeBookOrbitDataSource(
+        val currentRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
+        val replacementRepository = FakeTomeWardDataSource(
             serverUrl = null,
             sessionState = SessionState.Unauthenticated
         )
@@ -2429,10 +2429,10 @@ class AppCoordinatorTest {
     @Test
     fun `change server validates the current session before saving it`() = runTest {
         val events = mutableListOf<String>()
-        val currentRepository = FakeBookOrbitDataSource(serverUrl = serverUrl).apply {
+        val currentRepository = FakeTomeWardDataSource(serverUrl = serverUrl).apply {
             onSessionState = { events += "current-session" }
         }
-        val replacementRepository = FakeBookOrbitDataSource(
+        val replacementRepository = FakeTomeWardDataSource(
             serverUrl = null,
             sessionState = SessionState.Authenticated,
             loadLibrariesResult = listOf(library),
@@ -2467,7 +2467,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `choosing the server already in use reconnects instead of clearing it`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             checkServerResult = ServerCheckResult.UnreachableHost
         )
@@ -2484,7 +2484,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `changing provider at the same address is a real switch`() = runTest {
-        val repository = FakeBookOrbitDataSource(serverUrl = serverUrl)
+        val repository = FakeTomeWardDataSource(serverUrl = serverUrl)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         coordinator.changeServer(serverUrl, providerId = PROVIDER_KOMGA)
@@ -2497,7 +2497,7 @@ class AppCoordinatorTest {
     @Test
     fun `continuing setup after a failed switch keeps the current server until the target is reachable`() = runTest {
         val replacement = "https://replacement.example.test"
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             checkServerResult = ServerCheckResult.UnreachableHost
         )
@@ -2519,7 +2519,7 @@ class AppCoordinatorTest {
     @Test
     fun `change server leaves the replacement prefilled when its validation fails`() = runTest {
         val replacement = "https://unreachable.example.test"
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             checkServerResult = ServerCheckResult.UnreachableHost
         )
@@ -2544,7 +2544,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `select library resumes after authentication recovers`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadBooksError = AuthenticationRequiredException()
         ).apply {
@@ -2572,7 +2572,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `download resumes after authentication recovers`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             downloadError = AuthenticationRequiredException()
         )
@@ -2595,7 +2595,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `download permission denial keeps the user in the browser`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             downloadError = HttpRequestException(403, "download this title")
         )
@@ -2621,7 +2621,7 @@ class AppCoordinatorTest {
     @Test
     fun `active download exposes determinate progress in browser state`() = runTest {
         val gate = CompletableDeferred<Unit>()
-        val repository = FakeBookOrbitDataSource(downloadGate = gate)
+        val repository = FakeTomeWardDataSource(downloadGate = gate)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -2646,7 +2646,7 @@ class AppCoordinatorTest {
     @Test
     fun `active download keeps initiating title when book is absent from browser catalog`() = runTest {
         val gate = CompletableDeferred<Unit>()
-        val repository = FakeBookOrbitDataSource(downloadGate = gate)
+        val repository = FakeTomeWardDataSource(downloadGate = gate)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -2673,7 +2673,7 @@ class AppCoordinatorTest {
     @Test
     fun `deleting a local copy updates open detail state without a catalog reload`() = runTest {
         val downloadedBook = book.copy(localPath = "/downloads/sample.epub")
-        val repository = FakeBookOrbitDataSource()
+        val repository = FakeTomeWardDataSource()
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -2703,7 +2703,7 @@ class AppCoordinatorTest {
             title = "Second Book",
             localPath = "/downloads/second.epub"
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             deleteLocalErrorsByBookId = mapOf(second.id to IOException("File is locked."))
         )
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
@@ -2734,7 +2734,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `dismissing a browser message clears it immediately`() = runTest {
-        val repository = FakeBookOrbitDataSource(serverUrl = serverUrl)
+        val repository = FakeTomeWardDataSource(serverUrl = serverUrl)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -2754,7 +2754,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `load browser redirects to login when browsing session expires`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             loadLibrariesError = AuthenticationRequiredException()
         )
@@ -2770,7 +2770,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `offline browser session action routes back to sign in instead of clearing the server`() = runTest {
-        val repository = FakeBookOrbitDataSource(serverUrl = serverUrl)
+        val repository = FakeTomeWardDataSource(serverUrl = serverUrl)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         coordinator.bootstrapIntoBrowser(
@@ -2800,7 +2800,7 @@ class AppCoordinatorTest {
             books = listOf(book),
             isOfflineSnapshot = true
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             sessionState = SessionState.Unauthenticated,
             cachedBrowserState = cachedState
@@ -2822,7 +2822,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `submit login verifies the session and resumes the browser`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             sessionState = SessionState.Unauthenticated,
             loadLibrariesResult = listOf(library),
@@ -2844,7 +2844,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `submit login keeps credentials failure on login`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             sessionState = SessionState.Unauthenticated,
             loginError = InvalidCredentialsException()
@@ -2863,7 +2863,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `preview starts at the beginning and does not persist reader state or progress`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             buildReaderResult = ReaderState(
                 book = book,
@@ -2904,7 +2904,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `preview to read promotes progress and refreshes continue reading`() = runTest {
-        val repository = FakeBookOrbitDataSource()
+        val repository = FakeTomeWardDataSource()
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -2934,7 +2934,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `reader progress is captured before close and synced before browser refresh`() = runTest {
-        val repository = FakeBookOrbitDataSource()
+        val repository = FakeTomeWardDataSource()
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -2958,7 +2958,7 @@ class AppCoordinatorTest {
     @Test
     fun `close reader still cleans up when final progress queueing fails`() = runTest {
         val epub = book.copy(format = "EPUB", mediaKind = MediaKind.EPUB)
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             queueProgressError = IllegalStateException("synthetic missing CFI")
         )
         val clearCalls = mutableListOf<Unit>()
@@ -3005,7 +3005,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `close reader restores cached browser before background work runs`() = runTest {
-        val repository = FakeBookOrbitDataSource()
+        val repository = FakeTomeWardDataSource()
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -3040,7 +3040,7 @@ class AppCoordinatorTest {
     fun `live progress updates cached home shelf books and series`() = runTest {
         val audiobook = book.copy(format = "m4b", mediaKind = MediaKind.AUDIO)
         val coordinator = AppCoordinator(
-            FakeBookOrbitDataSource(),
+            FakeTomeWardDataSource(),
             StandardTestDispatcher(testScheduler)
         )
         coordinator.bootstrapIntoBrowser(
@@ -3075,7 +3075,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = 200L
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(justRead, other)
         ).apply {
@@ -3115,7 +3115,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = 200L
         )
-        val repository = FakeBookOrbitDataSource(loadLibrariesResult = listOf(library)).apply {
+        val repository = FakeTomeWardDataSource(loadLibrariesResult = listOf(library)).apply {
             selectedLibraryId = library.id
         }
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
@@ -3160,7 +3160,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = 1_003_000L
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(second, first)
         ).apply {
@@ -3200,7 +3200,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = 200L
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(justRead, other)
         ).apply {
@@ -3243,7 +3243,7 @@ class AppCoordinatorTest {
                 readStatus = BookReadStatus.READING,
                 lastReadAtMillis = 200L
             )
-            val repository = FakeBookOrbitDataSource(
+            val repository = FakeTomeWardDataSource(
                 loadLibrariesResult = listOf(library),
                 loadBooksResult = listOf(current, other),
                 readingActivityStore = store
@@ -3267,7 +3267,7 @@ class AppCoordinatorTest {
             advanceUntilIdle()
             assertEquals(localTimestamp, store.read(serverUrl)[ReadingActivityKey(library.id, current.id)])
 
-            val newRepository = FakeBookOrbitDataSource(
+            val newRepository = FakeTomeWardDataSource(
                 loadLibrariesResult = listOf(library),
                 loadBooksResult = listOf(current, other),
                 readingActivityStore = ReadingActivityStore(directory)
@@ -3304,7 +3304,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = 200L
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             sessionState = SessionState.Unavailable,
             cachedBrowserState = BrowserState(
                 serverUrl = serverUrl,
@@ -3333,7 +3333,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = 200L
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(current, other)
         ).apply {
@@ -3379,7 +3379,7 @@ class AppCoordinatorTest {
     fun `explicit nonreading statuses stay out of currently reading after refresh and restart`() = runTest {
         for (status in listOf(BookReadStatus.ON_HOLD, BookReadStatus.READ)) {
             val current = book.copy(readStatus = BookReadStatus.READING, lastReadAtMillis = 100L)
-            val repository = FakeBookOrbitDataSource(
+            val repository = FakeTomeWardDataSource(
                 loadLibrariesResult = listOf(library),
                 loadBooksResult = listOf(current)
             ).apply {
@@ -3431,7 +3431,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = 200L
         )
-        val repository = FakeBookOrbitDataSource(loadLibrariesResult = listOf(library)).apply {
+        val repository = FakeTomeWardDataSource(loadLibrariesResult = listOf(library)).apply {
             selectedLibraryId = library.id
         }
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
@@ -3479,7 +3479,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = 200L
         )
-        val repository = FakeBookOrbitDataSource(loadLibrariesResult = listOf(library)).apply {
+        val repository = FakeTomeWardDataSource(loadLibrariesResult = listOf(library)).apply {
             selectedLibraryId = library.id
         }
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
@@ -3519,7 +3519,7 @@ class AppCoordinatorTest {
     fun `remote last read at one minute lead overtakes persisted local order and survives stale refresh`() = runTest {
         val remote = book.copy(readStatus = BookReadStatus.READING, lastReadAtMillis = 100_000L)
         val local = book.copy(id = "book-2", fileId = "file-2", readStatus = BookReadStatus.READING, lastReadAtMillis = 130_000L)
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(remote, local)
         ).apply { selectedLibraryId = library.id }
@@ -3575,7 +3575,7 @@ class AppCoordinatorTest {
     @Test
     fun `pending local progress and non-authoritative timestamps do not reconcile local activity`() = runTest {
         val current = book.copy(readStatus = BookReadStatus.READING, lastReadAtMillis = 200_000L)
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(current),
             pendingProgressCountResult = 1
@@ -3610,7 +3610,7 @@ class AppCoordinatorTest {
             lastReadAtMillis = 20_000L,
             progressPercent = 30f
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(remote, local)
         ).apply { selectedLibraryId = library.id }
@@ -3651,7 +3651,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = 200L
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(current, other)
         ).apply { selectedLibraryId = library.id }
@@ -3702,7 +3702,7 @@ class AppCoordinatorTest {
     fun `equal server timestamps retain previous shelf order across refresh and restart`() = runTest {
         val first = book.copy(id = "book-z", fileId = "file-z", readStatus = BookReadStatus.READING, lastReadAtMillis = 300L)
         val second = book.copy(id = "book-a", fileId = "file-a", readStatus = BookReadStatus.READING, lastReadAtMillis = 200L)
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(first, second)
         ).apply { selectedLibraryId = library.id }
@@ -3737,7 +3737,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = 5_000L
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             cachedBrowserState = BrowserState(
                 serverUrl = serverUrl,
                 libraries = listOf(library),
@@ -3756,7 +3756,7 @@ class AppCoordinatorTest {
     fun `later unequal server activity updates the tie order used after another refresh`() = runTest {
         val first = book.copy(id = "book-z", fileId = "file-z", readStatus = BookReadStatus.READING, lastReadAtMillis = 300L)
         val second = book.copy(id = "book-a", fileId = "file-a", readStatus = BookReadStatus.READING, lastReadAtMillis = 200L)
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(first, second)
         ).apply { selectedLibraryId = library.id }
@@ -3794,7 +3794,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = 200L
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(current, other)
         ).apply { selectedLibraryId = library.id }
@@ -3844,7 +3844,7 @@ class AppCoordinatorTest {
             readStatus = BookReadStatus.READING,
             lastReadAtMillis = System.currentTimeMillis() + 120_000L
         )
-        val repository = FakeBookOrbitDataSource(loadLibrariesResult = listOf(library)).apply {
+        val repository = FakeTomeWardDataSource(loadLibrariesResult = listOf(library)).apply {
             selectedLibraryId = library.id
         }
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
@@ -3867,7 +3867,7 @@ class AppCoordinatorTest {
     @Test
     fun `remote reset invalidates local activity before book is read again`() = runTest {
         val current = book.copy(readStatus = BookReadStatus.READING, lastReadAtMillis = 100L, progressPercent = 10f)
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(current)
         ).apply { selectedLibraryId = library.id }
@@ -3903,7 +3903,7 @@ class AppCoordinatorTest {
     @Test
     fun `successful sync lets refreshed server progress replace the local overlay`() = runTest {
         val serverBook = book.copy(progressPercent = 72f, progressLabel = "72%")
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             loadLibrariesResult = listOf(library),
             loadBooksResult = listOf(serverBook)
         ).apply {
@@ -3938,7 +3938,7 @@ class AppCoordinatorTest {
             progressPageIndex = 4,
             readStatus = BookReadStatus.READING
         )
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             pendingProgressCountResult = 0,
             resetBookReadingStateError = HttpRequestException(404, "reset progress")
         )
@@ -3975,7 +3975,7 @@ class AppCoordinatorTest {
             readerPageIndex = 2,
             readerPageCount = 8
         )
-        val repository = FakeBookOrbitDataSource(pendingProgressCountResult = 0)
+        val repository = FakeTomeWardDataSource(pendingProgressCountResult = 0)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -4007,7 +4007,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `removing currently reading clears provider neutral EPUB position`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             pendingProgressCountResult = 0
         )
@@ -4063,7 +4063,7 @@ class AppCoordinatorTest {
             progressPageIndex = 4,
             readStatus = BookReadStatus.READING
         )
-        val repository = FakeBookOrbitDataSource(pendingProgressCountResult = 0)
+        val repository = FakeTomeWardDataSource(pendingProgressCountResult = 0)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -4091,13 +4091,13 @@ class AppCoordinatorTest {
     }
 
     @Test
-    fun `mark as read refreshes BookOrbit provider owned On Deck shelf`() = runTest {
+    fun `mark as read refreshes TomeWard provider owned On Deck shelf`() = runTest {
         val current = book.copy(
             readStatus = BookReadStatus.READING,
             progressPercent = 42f
         )
         val replacement = book.copy(id = "book-2", title = "Next book")
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             homeShelvesResult = HomeShelfData(
                 booksBySection = mapOf(HomeSection.ON_DECK to listOf(replacement))
             )
@@ -4139,7 +4139,7 @@ class AppCoordinatorTest {
             progressPageIndex = 4,
             readStatus = BookReadStatus.READING
         )
-        val repository = FakeBookOrbitDataSource(pendingProgressCountResult = 0)
+        val repository = FakeTomeWardDataSource(pendingProgressCountResult = 0)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -4174,7 +4174,7 @@ class AppCoordinatorTest {
             isRead = true,
             lastReadAtMillis = 200L
         )
-        val repository = FakeBookOrbitDataSource(pendingProgressCountResult = 0)
+        val repository = FakeTomeWardDataSource(pendingProgressCountResult = 0)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
         coordinator.bootstrapIntoBrowser(
             BrowserState(
@@ -4213,7 +4213,7 @@ class AppCoordinatorTest {
             readerPageCount = 8
         )
         val coordinator = AppCoordinator(
-            FakeBookOrbitDataSource(pendingProgressCountResult = 0),
+            FakeTomeWardDataSource(pendingProgressCountResult = 0),
             StandardTestDispatcher(testScheduler)
         )
         coordinator.bootstrapIntoBrowser(
@@ -4241,7 +4241,7 @@ class AppCoordinatorTest {
     @Test
     fun `setting a personal rating returns authoritative detail and records request`() = runTest {
         val authoritativeDetail = BookDetailInfo(book = book, userRating = 4)
-        val repository = FakeBookOrbitDataSource(userRatingResult = authoritativeDetail)
+        val repository = FakeTomeWardDataSource(userRatingResult = authoritativeDetail)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         val result = coordinator.setBookUserRating(book, 5)
@@ -4252,7 +4252,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `personal rating failure returns null and shows book specific message`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             setBookUserRatingError = IOException("rating write failed")
         )
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
@@ -4279,7 +4279,7 @@ class AppCoordinatorTest {
     @Test
     fun `personal rating cancellation is rethrown`() = runTest {
         val cancellation = CancellationException("rating cancelled")
-        val repository = FakeBookOrbitDataSource(setBookUserRatingError = cancellation)
+        val repository = FakeTomeWardDataSource(setBookUserRatingError = cancellation)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         var thrown: Throwable? = null
@@ -4295,7 +4295,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `live browser sign out clears session and returns to login`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             sessionState = SessionState.Unauthenticated,
             cachedBrowserState = BrowserState(
@@ -4333,7 +4333,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `sign out closes audio playback and dismisses full player before showing login`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             serverUrl = serverUrl,
             sessionState = SessionState.Unauthenticated
         )
@@ -4367,7 +4367,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `server sign-in can open and close without changing native login state`() = runTest {
-        val repository = FakeBookOrbitDataSource(sessionState = SessionState.Unauthenticated)
+        val repository = FakeTomeWardDataSource(sessionState = SessionState.Unauthenticated)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         coordinator.bootstrap()
@@ -4385,7 +4385,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `authenticated server sign-in resumes the browser destination`() = runTest {
-        val repository = FakeBookOrbitDataSource(sessionState = SessionState.Unauthenticated)
+        val repository = FakeTomeWardDataSource(sessionState = SessionState.Unauthenticated)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         coordinator.bootstrap()
@@ -4400,7 +4400,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `server sign-in retries a transient unauthenticated session before resuming`() = runTest {
-        val repository = FakeBookOrbitDataSource(
+        val repository = FakeTomeWardDataSource(
             sessionState = SessionState.Unauthenticated,
             sessionStateSequence = listOf(
                 SessionState.Unauthenticated,
@@ -4423,7 +4423,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `server sign-in keeps watching until asynchronous web authentication completes`() = runTest {
-        val repository = FakeBookOrbitDataSource(sessionState = SessionState.Unauthenticated)
+        val repository = FakeTomeWardDataSource(sessionState = SessionState.Unauthenticated)
         val coordinator = AppCoordinator(repository, StandardTestDispatcher(testScheduler))
 
         coordinator.bootstrap()
@@ -4439,14 +4439,14 @@ class AppCoordinatorTest {
     }
 
     @Test
-    fun `BookOrbit Home resolver forwards authoritative server shelves`() = runTest {
+    fun `TomeWard Home resolver forwards authoritative server shelves`() = runTest {
         val expected = HomeShelfData(
             booksBySection = mapOf(
                 HomeSection.ON_DECK to listOf(book.copy(id = "on-deck"))
             ),
             isServerProvided = true
         )
-        val repository = FakeBookOrbitDataSource(homeShelvesResult = expected)
+        val repository = FakeTomeWardDataSource(homeShelvesResult = expected)
 
         val actual = resolveProviderHomeShelfModule(repository).loadHomeShelves()
 
@@ -4456,7 +4456,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `remembered login stores credentials for the active profile`() = runTest {
-        val repository = FakeBookOrbitDataSource(sessionState = SessionState.Unauthenticated)
+        val repository = FakeTomeWardDataSource(sessionState = SessionState.Unauthenticated)
         val credentials = FakeSavedLoginCredentialsStore()
         val coordinator = AppCoordinator(
             repository = repository,
@@ -4478,7 +4478,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `successful unchecked login clears an existing remembered password`() = runTest {
-        val repository = FakeBookOrbitDataSource(sessionState = SessionState.Unauthenticated)
+        val repository = FakeTomeWardDataSource(sessionState = SessionState.Unauthenticated)
         val credentials = FakeSavedLoginCredentialsStore()
         val coordinator = AppCoordinator(
             repository = repository,
@@ -4498,8 +4498,8 @@ class AppCoordinatorTest {
 
     @Test
     fun `switching to a profile with saved credentials signs in automatically`() = runTest {
-        val currentRepository = FakeBookOrbitDataSource(serverUrl = serverUrl)
-        val replacement = FakeBookOrbitDataSource(
+        val currentRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
+        val replacement = FakeTomeWardDataSource(
             serverUrl = null,
             sessionState = SessionState.Unauthenticated
         )
@@ -4525,8 +4525,8 @@ class AppCoordinatorTest {
 
     @Test
     fun `invalid saved credentials clear the secret and show username prefilled`() = runTest {
-        val currentRepository = FakeBookOrbitDataSource(serverUrl = serverUrl)
-        val replacement = FakeBookOrbitDataSource(
+        val currentRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
+        val replacement = FakeTomeWardDataSource(
             serverUrl = null,
             sessionState = SessionState.Unauthenticated,
             loginError = InvalidCredentialsException()
@@ -4555,8 +4555,8 @@ class AppCoordinatorTest {
 
     @Test
     fun `saved credentials are not retried after an automatic login failure`() = runTest {
-        val currentRepository = FakeBookOrbitDataSource(serverUrl = serverUrl)
-        val replacement = FakeBookOrbitDataSource(
+        val currentRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
+        val replacement = FakeTomeWardDataSource(
             serverUrl = null,
             sessionState = SessionState.Unauthenticated,
             loginError = InvalidCredentialsException()
@@ -4585,7 +4585,7 @@ class AppCoordinatorTest {
 
     @Test
     fun `removing a server profile clears its saved credentials`() {
-        val repository = FakeBookOrbitDataSource()
+        val repository = FakeTomeWardDataSource()
         val credentials = FakeSavedLoginCredentialsStore().apply {
             values["profile-a"] = SavedLoginCredentials("reader", "secret")
         }
@@ -4607,7 +4607,7 @@ class AppCoordinatorTest {
             values["profile-b"] = SavedLoginCredentials("reader-b", "secret-b")
         }
         val coordinator = AppCoordinator(
-            repository = FakeBookOrbitDataSource(),
+            repository = FakeTomeWardDataSource(),
             savedLoginCredentialsStore = credentials
         )
 
@@ -4622,7 +4622,7 @@ class AppCoordinatorTest {
             values["profile-a"] = SavedLoginCredentials("reader", "secret")
         }
         val coordinator = AppCoordinator(
-            repository = FakeBookOrbitDataSource(),
+            repository = FakeTomeWardDataSource(),
             savedLoginCredentialsStore = credentials,
             activeProfileIdProvider = { "profile-a" }
         )
@@ -4634,8 +4634,8 @@ class AppCoordinatorTest {
 
     @Test
     fun `network failure keeps saved credentials and prefills login`() = runTest {
-        val currentRepository = FakeBookOrbitDataSource(serverUrl = serverUrl)
-        val replacement = FakeBookOrbitDataSource(
+        val currentRepository = FakeTomeWardDataSource(serverUrl = serverUrl)
+        val replacement = FakeTomeWardDataSource(
             serverUrl = null,
             sessionState = SessionState.Unauthenticated,
             loginError = IOException("offline")
@@ -4688,7 +4688,7 @@ private class FakeProviderSessionModule : ProviderSessionModule {
     override suspend fun restoreCurrentProfileSession(): Boolean = false
 }
 
-private class FakeBookOrbitDataSource(
+private class FakeTomeWardDataSource(
     var serverUrl: String? = "https://books.example.test",
     var sessionState: SessionState = SessionState.Authenticated,
     var sessionStateSequence: List<SessionState> = emptyList(),
@@ -4742,7 +4742,7 @@ private class FakeBookOrbitDataSource(
     var deleteAnnotationError: Throwable? = null,
     var restoreAnnotationError: Throwable? = null,
     var purgeAnnotationError: Throwable? = null
-) : BookOrbitDataSource {
+) : TomeWardDataSource {
     override val supportsLocalReadingActivity: Boolean = true
     val readingActivity = mutableMapOf<String, MutableMap<ReadingActivityKey, Long>>()
     val readingActivityBaselines = mutableMapOf<String, MutableMap<ReadingActivityKey, Long>>()

@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
@@ -66,7 +66,7 @@ class ProfileSessionStore(context: Context) {
     }
 
     private companion object {
-        const val KEY_ALIAS = "lagrange_profile_sessions"
+        const val KEY_ALIAS = "tomeward_profile_sessions"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_IV_LENGTH = 12

@@ -11,7 +11,7 @@
     <string name="secondary_statistics_unavailable">В этой версии сервера статистика недоступна.</string>
     <string name="secondary_statistics_error">Не удалось загрузить статистику.</string>
     <string name="secondary_statistics_title">Ваша статистика</string>
-    <string name="secondary_statistics_subtitle">Данные о чтении из BookOrbit.</string>
+    <string name="secondary_statistics_subtitle">Данные о чтении из TomeWard.</string>
     <string name="secondary_statistics_no_summary">Данных для сводки пока нет.</string>
     <string name="secondary_statistics_library_progress">Прогресс по библиотеке</string>
     <string name="secondary_statistics_tracked_books">Книги с историей чтения</string>

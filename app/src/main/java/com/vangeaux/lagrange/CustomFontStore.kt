@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import android.net.Uri
@@ -77,7 +77,7 @@ internal class CustomFontStore(context: Context) {
                 CustomFontRecord(
                     fileName = fileName,
                     displayName = name.ifBlank { fileName },
-                    familyName = "bookorbit-custom-$id"
+                    familyName = "tomeward-custom-$id"
                 )
             )
         } finally {

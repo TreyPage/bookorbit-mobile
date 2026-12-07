@@ -1,9 +1,9 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
 import android.content.Context
-import com.vangeaux.lagrange.SeriesSummary
-import com.vangeaux.lagrange.HomeSection
-import com.vangeaux.lagrange.ServerProfileStore
+import com.treypage.tomeward.SeriesSummary
+import com.treypage.tomeward.HomeSection
+import com.treypage.tomeward.ServerProfileStore
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File

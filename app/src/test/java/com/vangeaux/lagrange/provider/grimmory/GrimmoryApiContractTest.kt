@@ -1,6 +1,6 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.core.AuthenticatedMediaModule
+import com.treypage.tomeward.core.AuthenticatedMediaModule
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -74,12 +74,12 @@ class GrimmoryApiContractTest {
         val query = grimmoryBookCatalogQuery(
             "7",
             2,
-            com.vangeaux.lagrange.BookBrowseFilter(
+            com.treypage.tomeward.BookBrowseFilter(
                 title = "  Moon  ", author = "Reader", series = "Saga", genre = "Fantasy",
-                readStatus = com.vangeaux.lagrange.BookReadFilter.IN_PROGRESS,
-                format = com.vangeaux.lagrange.BookFormatFilter.COMIC,
-                sort = com.vangeaux.lagrange.BookSortOption.SERIES,
-                direction = com.vangeaux.lagrange.SortDirection.DESCENDING
+                readStatus = com.treypage.tomeward.BookReadFilter.IN_PROGRESS,
+                format = com.treypage.tomeward.BookFormatFilter.COMIC,
+                sort = com.treypage.tomeward.BookSortOption.SERIES,
+                direction = com.treypage.tomeward.SortDirection.DESCENDING
             )
         )
 
@@ -112,9 +112,9 @@ class GrimmoryApiContractTest {
                 "/api/v1/app/books",
                 grimmoryBookCatalogQuery(
                     "", 0,
-                    com.vangeaux.lagrange.BookBrowseFilter(
-                        readStatus = com.vangeaux.lagrange.BookReadFilter.IN_PROGRESS,
-                        format = com.vangeaux.lagrange.BookFormatFilter.COMIC
+                    com.treypage.tomeward.BookBrowseFilter(
+                        readStatus = com.treypage.tomeward.BookReadFilter.IN_PROGRESS,
+                        format = com.treypage.tomeward.BookFormatFilter.COMIC
                     )
                 )
             )
@@ -131,22 +131,22 @@ class GrimmoryApiContractTest {
         val error = runCatching {
             grimmoryBookCatalogQuery(
                 "", 0,
-                com.vangeaux.lagrange.BookBrowseFilter(sort = com.vangeaux.lagrange.BookSortOption.AUTHOR)
+                com.treypage.tomeward.BookBrowseFilter(sort = com.treypage.tomeward.BookSortOption.AUTHOR)
             )
         }.exceptionOrNull()
 
-        assertEquals(com.vangeaux.lagrange.UserFacingReason.CAPABILITY_UNAVAILABLE,
-            (error as com.vangeaux.lagrange.UserFacingException).reason)
+        assertEquals(com.treypage.tomeward.UserFacingReason.CAPABILITY_UNAVAILABLE,
+            (error as com.treypage.tomeward.UserFacingException).reason)
     }
 
     @Test
     fun nativeReadStatusMapsOnlySupportedGrimmoryEnumValues() {
         val expected = mapOf(
-            "UNREAD" to com.vangeaux.lagrange.BookReadStatus.UNREAD,
-            "READING" to com.vangeaux.lagrange.BookReadStatus.READING,
-            "RE_READING" to com.vangeaux.lagrange.BookReadStatus.REREADING,
-            "READ" to com.vangeaux.lagrange.BookReadStatus.READ,
-            "ABANDONED" to com.vangeaux.lagrange.BookReadStatus.ABANDONED
+            "UNREAD" to com.treypage.tomeward.BookReadStatus.UNREAD,
+            "READING" to com.treypage.tomeward.BookReadStatus.READING,
+            "RE_READING" to com.treypage.tomeward.BookReadStatus.REREADING,
+            "READ" to com.treypage.tomeward.BookReadStatus.READ,
+            "ABANDONED" to com.treypage.tomeward.BookReadStatus.ABANDONED
         )
 
         expected.forEach { (wireStatus, status) ->
@@ -160,13 +160,13 @@ class GrimmoryApiContractTest {
             org.json.JSONObject().put("id", "44"),
             "https://books.example"
         )
-        assertEquals(com.vangeaux.lagrange.BookReadStatus.UNREAD, untouched?.readStatus)
+        assertEquals(com.treypage.tomeward.BookReadStatus.UNREAD, untouched?.readStatus)
 
         val unset = parseGrimmoryAppBookSummary(
             org.json.JSONObject().put("id", "45").put("readStatus", "UNSET"),
             "https://books.example"
         )
-        assertEquals(com.vangeaux.lagrange.BookReadStatus.UNREAD, unset?.readStatus)
+        assertEquals(com.treypage.tomeward.BookReadStatus.UNREAD, unset?.readStatus)
 
         val unmapped = parseGrimmoryAppBookSummary(
             org.json.JSONObject().put("id", "43").put("readStatus", "PAUSED"),
@@ -186,10 +186,10 @@ class GrimmoryApiContractTest {
             "https://books.example"
         )
 
-        assertEquals(com.vangeaux.lagrange.MediaKind.COMIC, comic?.mediaKind)
+        assertEquals(com.treypage.tomeward.MediaKind.COMIC, comic?.mediaKind)
         assertEquals("CBR", comic?.format)
         assertEquals(listOf("CBR"), comic?.availableFormats)
-        assertEquals(com.vangeaux.lagrange.MediaKind.AUDIO, audiobook?.mediaKind)
+        assertEquals(com.treypage.tomeward.MediaKind.AUDIO, audiobook?.mediaKind)
         assertEquals("M4B", audiobook?.format)
         assertEquals(listOf("AUDIO"), audiobook?.availableFormats)
     }
@@ -211,7 +211,7 @@ class GrimmoryApiContractTest {
         assertEquals(listOf("99", "101"), detail.availableFiles.map { it.fileId })
         assertEquals(listOf("EPUB", "M4B"), detail.availableFiles.map { it.book.format })
         assertEquals(
-            listOf(com.vangeaux.lagrange.MediaKind.EPUB, com.vangeaux.lagrange.MediaKind.AUDIO),
+            listOf(com.treypage.tomeward.MediaKind.EPUB, com.treypage.tomeward.MediaKind.AUDIO),
             detail.availableFiles.map { it.book.mediaKind }
         )
         assertEquals(
@@ -236,7 +236,7 @@ class GrimmoryApiContractTest {
             fileId = "101",
             filename = "story.m4b",
             format = "M4B",
-            mediaKind = com.vangeaux.lagrange.MediaKind.AUDIO,
+            mediaKind = com.treypage.tomeward.MediaKind.AUDIO,
             downloadUrl = grimmoryDownloadEndpoint(base, "42", "101")
         )
         val requestedPaths = mutableListOf<String>()
@@ -257,7 +257,7 @@ class GrimmoryApiContractTest {
             listOf("/api/v1/app/books/42", "/api/v1/audiobooks/42/info?bookType=AUDIOBOOK"),
             requestedPaths
         )
-        assertEquals(com.vangeaux.lagrange.MediaKind.AUDIO, detail.book.mediaKind)
+        assertEquals(com.treypage.tomeward.MediaKind.AUDIO, detail.book.mediaKind)
         assertEquals("101", detail.book.fileId)
         assertEquals("M4B", detail.book.format)
         assertEquals("https://books.example/lab/api/v1/audiobooks/42/stream?bookType=AUDIOBOOK", detail.book.streamUrl)
@@ -310,13 +310,13 @@ class GrimmoryApiContractTest {
 
     @Test
     fun folderAudiobookMetadataProjectsOrderedTracksWithOneLogicalFileId() {
-        val book = com.vangeaux.lagrange.BookSummary(
+        val book = com.treypage.tomeward.BookSummary(
             libraryId = "7",
             id = "42",
             fileId = "99",
             title = "A Story",
             format = "M4B",
-            mediaKind = com.vangeaux.lagrange.MediaKind.AUDIO
+            mediaKind = com.treypage.tomeward.MediaKind.AUDIO
         )
         val payload = org.json.JSONObject(
             """{"bookId":42,"bookFileId":99,"durationMs":30000,"folderBased":true,"tracks":[{"index":0,"fileName":"01.mp3","title":"First","durationMs":10000,"fileSizeBytes":100,"cumulativeStartMs":0},{"index":1,"fileName":"02.mp3","title":"Second","durationMs":20000,"fileSizeBytes":200,"cumulativeStartMs":10000}]}"""
@@ -343,9 +343,9 @@ class GrimmoryApiContractTest {
     @Test
     fun `book detail requests native audiobook info and projects folder tracks`() = runBlocking {
         val requestedPaths = mutableListOf<String>()
-        val book = com.vangeaux.lagrange.BookSummary(
+        val book = com.treypage.tomeward.BookSummary(
             libraryId = "7", id = "42", fileId = "99", title = "A Story",
-            format = "M4B", mediaKind = com.vangeaux.lagrange.MediaKind.AUDIO
+            format = "M4B", mediaKind = com.treypage.tomeward.MediaKind.AUDIO
         )
 
         val detail = loadGrimmoryBookDetail(book, "https://books.example/lab") { path ->
@@ -366,8 +366,8 @@ class GrimmoryApiContractTest {
         assertEquals(listOf(0, 1), detail?.availableFiles?.map { it.audioTrackIndex })
         assertEquals("99", detail?.book?.fileId)
         val expectedChapters = listOf(
-            com.vangeaux.lagrange.AudiobookChapter("First", 0L),
-            com.vangeaux.lagrange.AudiobookChapter("Second", 10_000L)
+            com.treypage.tomeward.AudiobookChapter("First", 0L),
+            com.treypage.tomeward.AudiobookChapter("Second", 10_000L)
         )
         assertEquals(expectedChapters, detail?.audioChapters)
         assertEquals(expectedChapters, detail?.book?.audioChapters)
@@ -375,9 +375,9 @@ class GrimmoryApiContractTest {
 
     @Test
     fun `single file audiobook detail uses native audiobook stream route`() = runBlocking {
-        val book = com.vangeaux.lagrange.BookSummary(
+        val book = com.treypage.tomeward.BookSummary(
             libraryId = "7", id = "42", fileId = "99", title = "A Story",
-            format = "M4B", mediaKind = com.vangeaux.lagrange.MediaKind.AUDIO
+            format = "M4B", mediaKind = com.treypage.tomeward.MediaKind.AUDIO
         )
         val detail = loadGrimmoryBookDetail(book, "https://books.example/lab") { path ->
             when (path) {
@@ -403,9 +403,9 @@ class GrimmoryApiContractTest {
 
     @Test
     fun `single file audiobook detail projects native chapter metadata`() = runBlocking {
-        val book = com.vangeaux.lagrange.BookSummary(
+        val book = com.treypage.tomeward.BookSummary(
             libraryId = "7", id = "42", fileId = "99", title = "A Story",
-            format = "M4B", mediaKind = com.vangeaux.lagrange.MediaKind.AUDIO
+            format = "M4B", mediaKind = com.treypage.tomeward.MediaKind.AUDIO
         )
         val detail = loadGrimmoryBookDetail(book, "https://books.example/lab") { path ->
             when (path) {
@@ -419,8 +419,8 @@ class GrimmoryApiContractTest {
             }
         }
         val expected = listOf(
-            com.vangeaux.lagrange.AudiobookChapter("Opening", 0L),
-            com.vangeaux.lagrange.AudiobookChapter("Chapter One", 12_000L)
+            com.treypage.tomeward.AudiobookChapter("Opening", 0L),
+            com.treypage.tomeward.AudiobookChapter("Chapter One", 12_000L)
         )
 
         assertEquals(expected, detail?.audioChapters)
@@ -429,14 +429,14 @@ class GrimmoryApiContractTest {
 
     @Test
     fun activeReaderRestoreUsesNativeContentRouteInsteadOfPersistedProviderUrl() {
-        val session = com.vangeaux.lagrange.core.ActiveReaderSession(
+        val session = com.treypage.tomeward.core.ActiveReaderSession(
             serverUrl = "https://books.example/lab",
-            book = com.vangeaux.lagrange.BookSummary(
+            book = com.treypage.tomeward.BookSummary(
                 libraryId = "7",
                 id = "42",
                 fileId = "99",
                 title = "A Story",
-                mediaKind = com.vangeaux.lagrange.MediaKind.EPUB,
+                mediaKind = com.treypage.tomeward.MediaKind.EPUB,
                 streamUrl = "https://books.example/lab/api/books/42/file",
                 progressPositionMs = 1_234L,
                 progressPageIndex = 4,
@@ -444,7 +444,7 @@ class GrimmoryApiContractTest {
                 progressPercent = 43f,
                 readerLocatorJson = "{\"cfi\":\"epubcfi(/6/4)\"}"
             ),
-            launchMode = com.vangeaux.lagrange.ReaderLaunchMode.NORMAL,
+            launchMode = com.treypage.tomeward.ReaderLaunchMode.NORMAL,
             profileId = "profile-a",
             providerId = "grimmory",
             accountScope = "account-a",

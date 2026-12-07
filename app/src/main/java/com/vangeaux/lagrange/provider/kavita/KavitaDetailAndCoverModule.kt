@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.BookCoverModule
-import com.vangeaux.lagrange.core.BookDetailModule
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.BookCoverModule
+import com.treypage.tomeward.core.BookDetailModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient

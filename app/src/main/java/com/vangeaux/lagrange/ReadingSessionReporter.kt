@@ -1,6 +1,6 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.provider.*
+import com.treypage.tomeward.provider.*
 
 import android.content.Context
 import android.util.Log

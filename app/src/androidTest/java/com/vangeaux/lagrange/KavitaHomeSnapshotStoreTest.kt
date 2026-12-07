@@ -1,11 +1,11 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.vangeaux.lagrange.provider.kavita.KavitaHomeSnapshotStore
-import com.vangeaux.lagrange.provider.kavita.KavitaSeriesCatalogSnapshotStore
-import com.vangeaux.lagrange.provider.kavita.KavitaSeriesSummaryPage
+import com.treypage.tomeward.provider.kavita.KavitaHomeSnapshotStore
+import com.treypage.tomeward.provider.kavita.KavitaSeriesCatalogSnapshotStore
+import com.treypage.tomeward.provider.kavita.KavitaSeriesSummaryPage
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

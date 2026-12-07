@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -24,7 +24,7 @@ class EpubReaderProgressFooterInstrumentedTest {
         )
 
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 EpubReaderProgressFooter(
                     status = status,
                     theme = EpubReaderTheme.Sepia

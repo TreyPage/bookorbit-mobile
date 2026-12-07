@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.CardColors
@@ -85,7 +85,7 @@ internal fun EpubReaderMaterialTheme(
     theme: EpubReaderTheme,
     content: @Composable () -> Unit
 ) {
-    BookOrbitTheme {
+    TomeWardTheme {
         if (theme.isOled()) {
             MaterialTheme(
                 colorScheme = oledReaderColorScheme(),
@@ -129,7 +129,7 @@ internal fun epubReaderOledPanelColors(): CardColors =
 
 /** Android view theme for the EPUB reader activity; applied before the window is created. */
 internal fun epubReaderActivityThemeRes(theme: EpubReaderTheme): Int =
-    if (theme.isOled()) R.style.Theme_BookOrbit_Reader_Oled else R.style.Theme_BookOrbit_Reader
+    if (theme.isOled()) R.style.Theme_TomeWard_Reader_Oled else R.style.Theme_TomeWard_Reader
 
 /** Switching into or out of OLED changes the activity theme, which requires recreation. */
 internal fun epubReaderThemeChangeRequiresRecreate(
@@ -152,7 +152,7 @@ internal fun readiumEpubOledTextStyleRemovalScript(): String =
     "(function(){const s=document.getElementById('$EPUB_OLED_TEXT_STYLE_ID');" +
         "if(!s)return 'absent';s.remove();return 'removed';})();"
 
-private const val EPUB_OLED_TEXT_STYLE_ID = "lagrange-readium-epub-oled-text"
+private const val EPUB_OLED_TEXT_STYLE_ID = "tomeward-readium-epub-oled-text"
 
 /**
  * In-page OLED overrides. ReadiumCSS night mode forces blue links and a pale-blue text selection;

@@ -1,11 +1,11 @@
-package com.vangeaux.lagrange.core
+package com.treypage.tomeward.core
 
-import com.vangeaux.lagrange.BookFileOption
-import com.vangeaux.lagrange.BookSummary
-import com.vangeaux.lagrange.ComicReaderSourcePreference
-import com.vangeaux.lagrange.EpubImageLibrarySourceResult
-import com.vangeaux.lagrange.ReaderState
-import com.vangeaux.lagrange.UserFacingException
+import com.treypage.tomeward.BookFileOption
+import com.treypage.tomeward.BookSummary
+import com.treypage.tomeward.ComicReaderSourcePreference
+import com.treypage.tomeward.EpubImageLibrarySourceResult
+import com.treypage.tomeward.ReaderState
+import com.treypage.tomeward.UserFacingException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,7 +50,7 @@ class ComicReaderSourcePreferenceContractTest {
         fileId = null,
         title = "Comic",
         format = "cbz",
-        mediaKind = com.vangeaux.lagrange.MediaKind.COMIC
+        mediaKind = com.treypage.tomeward.MediaKind.COMIC
     )
 
     private class DefaultReaderModule : ReaderModule {

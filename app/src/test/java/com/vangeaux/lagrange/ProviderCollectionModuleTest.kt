@@ -1,11 +1,11 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.provider.kavita.KavitaAuthModule
-import com.vangeaux.lagrange.provider.kavita.KavitaBookCatalogModuleImpl
-import com.vangeaux.lagrange.provider.kavita.KavitaCollectionCatalogModuleImpl
-import com.vangeaux.lagrange.provider.komga.KomgaAuthModule
-import com.vangeaux.lagrange.provider.komga.KomgaBookCatalogModule
-import com.vangeaux.lagrange.provider.komga.KomgaCollectionModuleImpl
+import com.treypage.tomeward.provider.kavita.KavitaAuthModule
+import com.treypage.tomeward.provider.kavita.KavitaBookCatalogModuleImpl
+import com.treypage.tomeward.provider.kavita.KavitaCollectionCatalogModuleImpl
+import com.treypage.tomeward.provider.komga.KomgaAuthModule
+import com.treypage.tomeward.provider.komga.KomgaBookCatalogModule
+import com.treypage.tomeward.provider.komga.KomgaCollectionModuleImpl
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse

@@ -1,12 +1,12 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.AuthenticationRequiredException
-import com.vangeaux.lagrange.BookReadStatus
-import com.vangeaux.lagrange.BookSummary
-import com.vangeaux.lagrange.UserFacingException
-import com.vangeaux.lagrange.UserFacingReason
-import com.vangeaux.lagrange.core.AuthenticatedMediaModule
-import com.vangeaux.lagrange.core.ReadingStatusModule
+import com.treypage.tomeward.AuthenticationRequiredException
+import com.treypage.tomeward.BookReadStatus
+import com.treypage.tomeward.BookSummary
+import com.treypage.tomeward.UserFacingException
+import com.treypage.tomeward.UserFacingReason
+import com.treypage.tomeward.core.AuthenticatedMediaModule
+import com.treypage.tomeward.core.ReadingStatusModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -31,7 +31,7 @@ internal class GrimmoryReadingStatusModule(
             )
         val bookId = book.id.toLongOrNull()?.takeIf { it > 0L }
             ?: throw UserFacingException("Grimmory status updates require a numeric book ID.")
-        val base = com.vangeaux.lagrange.normalizeServerUrl(serverUrlProvider().orEmpty())
+        val base = com.treypage.tomeward.normalizeServerUrl(serverUrlProvider().orEmpty())
             ?: throw UserFacingException("Enter a valid Grimmory server URL.")
         val url = grimmoryApiUrl(base, "/api/v1/app/books/$bookId/status")
         val payload = JSONObject().put("status", wireStatus).toString()

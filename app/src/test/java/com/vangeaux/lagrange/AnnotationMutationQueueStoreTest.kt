@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import java.nio.file.Files
 import kotlinx.coroutines.runBlocking
@@ -104,7 +104,7 @@ class AnnotationMutationQueueStoreTest {
     @Test
     fun `the mutation queue only understands create, update and delete - restore and purge are online-only`() {
         // Issue #56 adds restore/purge routes that are not queued through this store: they are
-        // implemented as direct online-only calls in BookOrbitRepository instead of inventing a
+        // implemented as direct online-only calls in TomeWardRepository instead of inventing a
         // new queued op here. This test pins the op set so that assumption stays visible.
         assertEquals(
             setOf("CREATE", "UPDATE", "DELETE"),

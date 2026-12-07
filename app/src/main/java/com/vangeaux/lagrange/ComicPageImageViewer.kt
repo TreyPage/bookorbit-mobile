@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.Manifest
 import android.content.pm.PackageManager

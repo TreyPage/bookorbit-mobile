@@ -1,7 +1,7 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.BookSummary
-import com.vangeaux.lagrange.MediaKind
+import com.treypage.tomeward.BookSummary
+import com.treypage.tomeward.MediaKind
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray

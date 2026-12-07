@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 internal const val ANNOTATIONS_PAGE_SIZE = 30
 

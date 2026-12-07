@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.AuthenticatedAccountPrincipal
-import com.vangeaux.lagrange.authenticatedAccountPrincipal
-import com.vangeaux.lagrange.normalizeServerUrl
+import com.treypage.tomeward.AuthenticatedAccountPrincipal
+import com.treypage.tomeward.authenticatedAccountPrincipal
+import com.treypage.tomeward.normalizeServerUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient

@@ -1,11 +1,11 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
-import com.vangeaux.lagrange.EpubBookmark
-import com.vangeaux.lagrange.EpubBookmarkLocation
-import com.vangeaux.lagrange.EpubBookmarkPosition
-import com.vangeaux.lagrange.R
-import com.vangeaux.lagrange.UserFacingException
-import com.vangeaux.lagrange.core.EpubBookmarkModule
+import com.treypage.tomeward.EpubBookmark
+import com.treypage.tomeward.EpubBookmarkLocation
+import com.treypage.tomeward.EpubBookmarkPosition
+import com.treypage.tomeward.R
+import com.treypage.tomeward.UserFacingException
+import com.treypage.tomeward.core.EpubBookmarkModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType

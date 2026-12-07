@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 enum class ComicReaderSourcePreference {
     AUTOMATIC,

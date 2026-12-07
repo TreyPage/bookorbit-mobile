@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import androidx.annotation.StringRes
@@ -28,7 +28,7 @@ private const val CUSTOM_FONT_EPUB_MAX_PATH_LENGTH = 1_024
 private const val CUSTOM_FONT_EPUB_MAX_CENTRAL_DIRECTORY_BYTES = 16L * 1024 * 1024
 private const val CUSTOM_FONT_EPUB_MAX_FAMILY_LENGTH = 256
 private const val CUSTOM_FONT_EPUB_MAX_MIMETYPE_BYTES = 256L
-private const val CUSTOM_FONT_EPUB_MARKER_PATH = "META-INF/bookorbit-custom-font.complete"
+private const val CUSTOM_FONT_EPUB_MARKER_PATH = "META-INF/tomeward-custom-font.complete"
 
 internal data class CustomFontEpubLimits(
     val maxEntries: Int = CUSTOM_FONT_EPUB_MAX_ENTRIES,
@@ -124,7 +124,7 @@ internal fun prepareCustomFontEpubCopy(
     }
     require(fontFile.length() in 1..limits.maxFontBytes) { "The custom font is empty or too large." }
 
-    val fontPath = normalizeArchivePath("bookorbit-fonts/${record.fileName}", false, limits.maxPathLength)
+    val fontPath = normalizeArchivePath("tomeward-fonts/${record.fileName}", false, limits.maxPathLength)
     if (output.isFile) {
         if (isCompletePreparedEpub(output, fontPath, limits)) return output
         check(output.delete()) { "Could not remove an incomplete custom-font EPUB copy." }
@@ -198,8 +198,8 @@ private fun writePreparedEpub(
                     val packageText = bytes.toString(StandardCharsets.UTF_8)
                     val packageDir = packagePath.substringBeforeLast('/', "")
                     val packageFontPath = relativePath(packageDir, fontPath)
-                    val manifestItem = "<item id=\"bookorbit-custom-font\" href=\"${xmlEscape(packageFontPath)}\" media-type=\"${fontMediaType(record.fileName)}\"/>"
-                    check(!packageText.contains("bookorbit-custom-font")) {
+                    val manifestItem = "<item id=\"tomeward-custom-font\" href=\"${xmlEscape(packageFontPath)}\" media-type=\"${fontMediaType(record.fileName)}\"/>"
+                    check(!packageText.contains("tomeward-custom-font")) {
                         "The EPUB already defines the generated custom-font manifest item."
                     }
                     val manifestEnd = Regex("</manifest>", RegexOption.IGNORE_CASE)
@@ -415,7 +415,7 @@ private fun isCompletePreparedEpub(
         val packageEntry = entries.singleOrNull { it.path == packagePath } ?: error("Missing package")
         val packageText = readEntryBytes(zip, packageEntry, limits.maxModifiedResourceBytes)
             .toString(StandardCharsets.UTF_8)
-        check(packageText.contains("bookorbit-custom-font"))
+        check(packageText.contains("tomeward-custom-font"))
 
         if (expectedBytes != null) {
             var actualBytes = 0L
@@ -491,7 +491,7 @@ private fun normalizeArchivePath(rawPath: String, directory: Boolean, maxLength:
 
 private val WINDOWS_ABSOLUTE_PATH = Regex("^[A-Za-z]:.*")
 private val EPUB_MIMETYPE_BYTES = "application/epub+zip".toByteArray(StandardCharsets.US_ASCII)
-private val CUSTOM_FONT_EPUB_MARKER_BYTES = "lagrange-custom-font-v1\n".toByteArray(StandardCharsets.US_ASCII)
+private val CUSTOM_FONT_EPUB_MARKER_BYTES = "tomeward-custom-font-v1\n".toByteArray(StandardCharsets.US_ASCII)
 
 private fun validateZipCentralDirectory(
     file: File,
@@ -661,8 +661,8 @@ private fun isHtmlResource(path: String): Boolean {
 }
 
 private fun injectFontStyle(html: String, fontUrl: String, familyName: String): String {
-    val css = "<style id=\"bookorbit-custom-font\">@font-face{font-family:'$familyName';src:url('$fontUrl');}html,body,body *{font-family:'$familyName' !important;}</style>"
-    if (html.contains("bookorbit-custom-font")) return html
+    val css = "<style id=\"tomeward-custom-font\">@font-face{font-family:'$familyName';src:url('$fontUrl');}html,body,body *{font-family:'$familyName' !important;}</style>"
+    if (html.contains("tomeward-custom-font")) return html
     val head = Regex("</head>", RegexOption.IGNORE_CASE)
     if (head.containsMatchIn(html)) return head.replaceFirst(html, "$css</head>")
     val body = Regex("<body\\b[^>]*>", RegexOption.IGNORE_CASE)

@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import java.nio.file.Files
 import java.util.concurrent.CountDownLatch
@@ -37,7 +37,7 @@ class EpubReaderPositionStoreTest {
             renderedPageLayoutKey = "rendered-pages-v1:test",
             renderedPageCounts = listOf(1, 8),
             profileId = "profile-a",
-            providerId = "bookorbit",
+            providerId = "tomeward",
             accountScope = "account-a",
             publicationFingerprint = "revision-a"
         )
@@ -60,7 +60,7 @@ class EpubReaderPositionStoreTest {
             updatedAtMillis = 1L,
             locatorJson = "{\"href\":\"one.xhtml\"}",
             profileId = "profile-a",
-            providerId = "bookorbit",
+            providerId = "tomeward",
             accountScope = "account-a",
             publicationFingerprint = "100:1"
         )
@@ -480,7 +480,7 @@ class EpubReaderPositionStoreTest {
         pageCount = 1,
         updatedAtMillis = updatedAtMillis,
         profileId = "profile-a",
-        providerId = "bookorbit",
+        providerId = "tomeward",
         accountScope = "account-a",
         publicationFingerprint = "100:1"
     )
@@ -488,7 +488,7 @@ class EpubReaderPositionStoreTest {
     private fun scope(serverUrl: String = "https://example.test/base") = EpubReaderScope(
         serverUrl = serverUrl,
         profileId = "profile-a",
-        providerId = "bookorbit",
+        providerId = "tomeward",
         accountScope = "account-a"
     )
 }

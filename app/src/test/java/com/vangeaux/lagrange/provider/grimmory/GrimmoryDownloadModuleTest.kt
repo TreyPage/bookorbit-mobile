@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.BookSummary
-import com.vangeaux.lagrange.MediaKind
-import com.vangeaux.lagrange.core.AuthenticatedMediaModule
+import com.treypage.tomeward.BookSummary
+import com.treypage.tomeward.MediaKind
+import com.treypage.tomeward.core.AuthenticatedMediaModule
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -84,13 +84,13 @@ class GrimmoryDownloadModuleTest {
             val forbidden = transport.open(server.url("/").toString(), "42")
             val authError = runCatching { requireGrimmoryDownloadSuccess(forbidden) }.exceptionOrNull()
             forbidden.close()
-            assertTrue(authError is com.vangeaux.lagrange.AuthenticationRequiredException)
+            assertTrue(authError is com.treypage.tomeward.AuthenticationRequiredException)
 
             val unavailable = transport.open(server.url("/").toString(), "42")
             val httpError = runCatching { requireGrimmoryDownloadSuccess(unavailable) }.exceptionOrNull()
             unavailable.close()
-            assertTrue(httpError is com.vangeaux.lagrange.HttpRequestException)
-            assertEquals(503, (httpError as com.vangeaux.lagrange.HttpRequestException).code)
+            assertTrue(httpError is com.treypage.tomeward.HttpRequestException)
+            assertEquals(503, (httpError as com.treypage.tomeward.HttpRequestException).code)
         } finally {
             server.shutdown()
         }

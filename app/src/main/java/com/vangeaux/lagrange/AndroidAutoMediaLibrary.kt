@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import com.google.common.util.concurrent.SettableFuture
 import com.google.common.util.concurrent.MoreExecutors
@@ -31,7 +31,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaConstants
-import com.vangeaux.lagrange.provider.*
+import com.treypage.tomeward.provider.*
 import java.io.File
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -74,9 +74,9 @@ internal const val ANDROID_AUTO_ACTIVE_CHAPTERS_ID = "auto:active_chapters"
 internal const val ANDROID_AUTO_SERIES_ROOT_ID = "auto:series_root"
 
 internal const val AUDIO_PREVIOUS_CHAPTER_SESSION_ACTION =
-    "com.vangeaux.lagrange.AUDIO_PREVIOUS_CHAPTER"
+    "com.treypage.tomeward.AUDIO_PREVIOUS_CHAPTER"
 internal const val AUDIO_NEXT_CHAPTER_SESSION_ACTION =
-    "com.vangeaux.lagrange.AUDIO_NEXT_CHAPTER"
+    "com.treypage.tomeward.AUDIO_NEXT_CHAPTER"
 internal const val CHAPTER_RESTART_THRESHOLD_MS = 3_000L
 internal const val ANDROID_AUTO_SEEK_BACK_INCREMENT_MS = 30_000L
 
@@ -340,7 +340,7 @@ internal fun bookToAndroidAutoNodeSpec(
 
 internal fun buildAndroidAutoRootNodeSpec(): AndroidAutoNodeSpec = AndroidAutoNodeSpec(
     mediaId = ANDROID_AUTO_ROOT_ID,
-    title = "Lagrange Reader",
+    title = "tomeward Reader",
     isBrowsable = true,
     isPlayable = false,
     mediaType = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED,
@@ -1207,12 +1207,12 @@ internal class AndroidAutoCatalogBridge private constructor(
 
     private fun currentRepository(
         activeProfile: ServerProfile? = ServerProfileStore(application).active()
-    ): BookOrbitDataSource {
+    ): TomeWardDataSource {
         val serverUrl = activeProfile?.serverUrl
         return if (!serverUrl.isNullOrBlank()) {
             resolveProviderRepository(application, serverUrl)
         } else {
-            BookOrbitRepository(application)
+            TomeWardRepository(application)
         }
     }
 
@@ -1307,7 +1307,7 @@ internal class AndroidAutoCatalogBridge private constructor(
         withContext(Dispatchers.IO) {
             val parsed = AndroidAutoMediaId.parse(parentId) ?: return@withContext emptyList()
             val snapshot = loadSnapshot()
-            val controller = (application as? BookOrbitApplication)?.audioPlaybackController
+            val controller = (application as? TomeWardApplication)?.audioPlaybackController
             val liveSessionBook = runCatching {
                 controller?.session()?.value?.activeBookSummary()
             }.getOrNull()
@@ -1541,7 +1541,7 @@ internal class AndroidAutoCatalogBridge private constructor(
         playWhenReady: Boolean = true
     ): Boolean = mutex.withLock {
         withContext(Dispatchers.IO) {
-            val controller = (application as? BookOrbitApplication)?.audioPlaybackController
+            val controller = (application as? TomeWardApplication)?.audioPlaybackController
                 ?: return@withContext false
             val snapshot = loadSnapshot()
             val baseBook = findBook(bookId, preferredFileId, snapshot) ?: return@withContext false
@@ -1861,7 +1861,7 @@ internal class AndroidAutoCatalogBridge private constructor(
 }
 
 internal object AndroidAutoSpeedController {
-    const val ACTION_CYCLE_SPEED = "com.vangeaux.lagrange.action.CYCLE_SPEED"
+    const val ACTION_CYCLE_SPEED = "com.treypage.tomeward.action.CYCLE_SPEED"
 
     data class SpeedPreset(
         val speed: Float,
@@ -1979,11 +1979,11 @@ internal fun androidAutoSessionExtras(): Bundle = Bundle().apply {
 internal fun dispatchAndroidAutoVehicleSkipKeyCode(
     player: Player,
     keyCode: Int,
-    jumpChapters: Boolean = (player as? LagrangeLibrarySessionPlayer)?.isVehicleSkipChaptersEnabled() == true
+    jumpChapters: Boolean = (player as? tomewardLibrarySessionPlayer)?.isVehicleSkipChaptersEnabled() == true
 ): Boolean = when (keyCode) {
     android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS,
     android.view.KeyEvent.KEYCODE_MEDIA_REWIND -> {
-        if (player is LagrangeLibrarySessionPlayer) {
+        if (player is tomewardLibrarySessionPlayer) {
             if (jumpChapters) player.skipToPreviousChapterOrTrack() else player.seekBackAuto()
         } else {
             player.seekBack()
@@ -1992,7 +1992,7 @@ internal fun dispatchAndroidAutoVehicleSkipKeyCode(
     }
     android.view.KeyEvent.KEYCODE_MEDIA_NEXT,
     android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
-        if (player is LagrangeLibrarySessionPlayer) {
+        if (player is tomewardLibrarySessionPlayer) {
             if (jumpChapters) player.skipToNextChapterOrTrack() else player.seekForward()
         } else {
             player.seekForward()
@@ -2027,12 +2027,12 @@ internal fun handleAndroidAutoMediaButtonEvent(
     if (keyEvent.action != android.view.KeyEvent.ACTION_DOWN) return false
     val player = session.player
     val jumpChapters = jumpChaptersOverride
-        ?: ((player as? LagrangeLibrarySessionPlayer)?.isVehicleSkipChaptersEnabled() == true)
+        ?: ((player as? tomewardLibrarySessionPlayer)?.isVehicleSkipChaptersEnabled() == true)
     return dispatchAndroidAutoVehicleSkipKeyCode(player, keyEvent.keyCode, jumpChapters)
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)
-internal class LagrangeLibrarySessionPlayer(
+internal class tomewardLibrarySessionPlayer(
     delegate: Player,
     private val fallbackMetadataProvider: (() -> androidx.media3.common.MediaMetadata?)? = null,
     private val sessionProvider: (() -> ReadiumAudioPlaybackService.Session?)? = null,
@@ -2119,12 +2119,12 @@ internal class LagrangeLibrarySessionPlayer(
                     }
                     val filteredFlags = flagBuilder.build()
                     if (filteredFlags.size() > 0) {
-                        listener.onEvents(this@LagrangeLibrarySessionPlayer, Player.Events(filteredFlags))
+                        listener.onEvents(this@tomewardLibrarySessionPlayer, Player.Events(filteredFlags))
                     }
                     return
                 }
                 suppressedLastTimelineEvent = false
-                listener.onEvents(this@LagrangeLibrarySessionPlayer, events)
+                listener.onEvents(this@tomewardLibrarySessionPlayer, events)
             }
         }
         forwardedListeners[listener] = filteringListener
@@ -2753,7 +2753,7 @@ internal fun handleAudiobookCustomCommand(
         }
         customCommand == audiobookAutoSeekBackSessionCommand -> {
             val player = session.player
-            if (player is LagrangeLibrarySessionPlayer) player.seekBackAuto() else player.seekBack()
+            if (player is tomewardLibrarySessionPlayer) player.seekBackAuto() else player.seekBack()
             Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
         customCommand == audiobookSeekForwardSessionCommand -> {
@@ -2761,7 +2761,7 @@ internal fun handleAudiobookCustomCommand(
             Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
         customCommand == audiobookPreviousChapterSessionCommand -> {
-            val player = session.player as? LagrangeLibrarySessionPlayer
+            val player = session.player as? tomewardLibrarySessionPlayer
             if (player != null) {
                 player.skipToPreviousChapterOrTrack()
             } else {
@@ -2770,7 +2770,7 @@ internal fun handleAudiobookCustomCommand(
             Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
         customCommand == audiobookNextChapterSessionCommand -> {
-            val player = session.player as? LagrangeLibrarySessionPlayer
+            val player = session.player as? tomewardLibrarySessionPlayer
             if (player != null) {
                 player.skipToNextChapterOrTrack()
             } else {

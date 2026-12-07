@@ -1,7 +1,7 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.*
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.*
 import org.json.JSONArray
 import org.json.JSONObject
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull

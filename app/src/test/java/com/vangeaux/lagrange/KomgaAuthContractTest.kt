@@ -1,6 +1,6 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.provider.komga.komgaSessionHeaders
+import com.treypage.tomeward.provider.komga.komgaSessionHeaders
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

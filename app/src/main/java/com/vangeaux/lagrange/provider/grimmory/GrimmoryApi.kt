@@ -1,11 +1,11 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.AuthenticationRequiredException
-import com.vangeaux.lagrange.AudiobookChapter
-import com.vangeaux.lagrange.BookSummary
-import com.vangeaux.lagrange.MediaKind
-import com.vangeaux.lagrange.SeriesCatalogPage
-import com.vangeaux.lagrange.SeriesSummary
+import com.treypage.tomeward.AuthenticationRequiredException
+import com.treypage.tomeward.AudiobookChapter
+import com.treypage.tomeward.BookSummary
+import com.treypage.tomeward.MediaKind
+import com.treypage.tomeward.SeriesCatalogPage
+import com.treypage.tomeward.SeriesSummary
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -91,19 +91,19 @@ internal fun grimmoryAdditionalFileDownloadPath(bookId: String, fileId: String):
     "/api/v1/books/$bookId/files/$fileId/download"
 
 internal fun grimmoryRestoredReaderState(
-    session: com.vangeaux.lagrange.core.ActiveReaderSession,
+    session: com.treypage.tomeward.core.ActiveReaderSession,
     base: String,
     localFile: java.io.File?
-): com.vangeaux.lagrange.ReaderState {
+): com.treypage.tomeward.ReaderState {
     val book = session.book
-    if (book.mediaKind == com.vangeaux.lagrange.MediaKind.COMIC && localFile == null) {
+    if (book.mediaKind == com.treypage.tomeward.MediaKind.COMIC && localFile == null) {
         grimmoryUnavailable("Online comic page reading")
     }
     val id = book.id.toLongOrNull()?.takeIf { it >= 0L }?.toString()
-        ?: throw com.vangeaux.lagrange.UserFacingException("Grimmory book identity is unavailable.")
+        ?: throw com.treypage.tomeward.UserFacingException("Grimmory book identity is unavailable.")
     val streamUrl = if (localFile == null) grimmoryApiUrl(base, "/api/v1/books/$id/content") else null
     val restoredBook = book.copy(streamUrl = streamUrl)
-    return com.vangeaux.lagrange.ReaderState(
+    return com.treypage.tomeward.ReaderState(
         book = restoredBook,
         localFile = localFile,
         streamUrl = streamUrl,
@@ -113,8 +113,8 @@ internal fun grimmoryRestoredReaderState(
         progressPercent = book.progressPercent,
         initialLocatorJson = book.readerLocatorJson,
         launchMode = session.launchMode,
-        audioFiles = if (book.mediaKind == com.vangeaux.lagrange.MediaKind.AUDIO) {
-            listOf(com.vangeaux.lagrange.BookFileOption(book))
+        audioFiles = if (book.mediaKind == com.treypage.tomeward.MediaKind.AUDIO) {
+            listOf(com.treypage.tomeward.BookFileOption(book))
         } else emptyList()
     )
 }
@@ -122,7 +122,7 @@ internal fun grimmoryRestoredReaderState(
 internal fun grimmoryBookCatalogQuery(
     libraryId: String,
     page: Int,
-    filter: com.vangeaux.lagrange.BookBrowseFilter
+    filter: com.treypage.tomeward.BookBrowseFilter
 ): Map<String, String> = buildMap {
     put("page", page.coerceAtLeast(0).toString())
     put("size", "50")
@@ -132,24 +132,24 @@ internal fun grimmoryBookCatalogQuery(
     filter.series?.trim()?.takeIf(String::isNotBlank)?.let { put("series", it) }
     filter.genre?.trim()?.takeIf(String::isNotBlank)?.let { put("category", it) }
     when (filter.readStatus) {
-        com.vangeaux.lagrange.BookReadFilter.ALL -> Unit
-        com.vangeaux.lagrange.BookReadFilter.UNREAD -> put("status", "UNREAD")
-        com.vangeaux.lagrange.BookReadFilter.IN_PROGRESS -> put("status", "READING,RE_READING")
-        com.vangeaux.lagrange.BookReadFilter.FINISHED -> put("status", "READ")
+        com.treypage.tomeward.BookReadFilter.ALL -> Unit
+        com.treypage.tomeward.BookReadFilter.UNREAD -> put("status", "UNREAD")
+        com.treypage.tomeward.BookReadFilter.IN_PROGRESS -> put("status", "READING,RE_READING")
+        com.treypage.tomeward.BookReadFilter.FINISHED -> put("status", "READ")
     }
     when (filter.format) {
-        com.vangeaux.lagrange.BookFormatFilter.ALL -> Unit
-        com.vangeaux.lagrange.BookFormatFilter.EPUB -> put("fileType", "EPUB")
-        com.vangeaux.lagrange.BookFormatFilter.PDF -> put("fileType", "PDF")
-        com.vangeaux.lagrange.BookFormatFilter.COMIC -> put("fileType", "CBX")
-        com.vangeaux.lagrange.BookFormatFilter.AUDIO -> put("fileType", "AUDIOBOOK")
+        com.treypage.tomeward.BookFormatFilter.ALL -> Unit
+        com.treypage.tomeward.BookFormatFilter.EPUB -> put("fileType", "EPUB")
+        com.treypage.tomeward.BookFormatFilter.PDF -> put("fileType", "PDF")
+        com.treypage.tomeward.BookFormatFilter.COMIC -> put("fileType", "CBX")
+        com.treypage.tomeward.BookFormatFilter.AUDIO -> put("fileType", "AUDIOBOOK")
     }
     val sort = when (filter.sort) {
-        com.vangeaux.lagrange.BookSortOption.SERVER_DEFAULT -> null
-        com.vangeaux.lagrange.BookSortOption.TITLE -> "title"
-        com.vangeaux.lagrange.BookSortOption.SERIES -> "seriesName"
-        com.vangeaux.lagrange.BookSortOption.ADDED -> "addedOn"
-        com.vangeaux.lagrange.BookSortOption.LAST_READ -> "lastReadTime"
+        com.treypage.tomeward.BookSortOption.SERVER_DEFAULT -> null
+        com.treypage.tomeward.BookSortOption.TITLE -> "title"
+        com.treypage.tomeward.BookSortOption.SERIES -> "seriesName"
+        com.treypage.tomeward.BookSortOption.ADDED -> "addedOn"
+        com.treypage.tomeward.BookSortOption.LAST_READ -> "lastReadTime"
         else -> grimmoryUnavailable("Sorting by ${filter.sort.label}")
     }
     sort?.let { put("sort", it) }
@@ -199,7 +199,7 @@ internal fun parseGrimmoryRecentlyAddedSeriesPage(
     )
 }
 
-internal fun parseGrimmoryAppBookPage(payload: String, base: String): com.vangeaux.lagrange.LibraryBooksPage = runCatching {
+internal fun parseGrimmoryAppBookPage(payload: String, base: String): com.treypage.tomeward.LibraryBooksPage = runCatching {
     val root = JSONObject(payload)
     val content = root.optJSONArray("content") ?: root.optJSONArray("books") ?: org.json.JSONArray()
     val page = root.optInt("number", root.optInt("page", 0))
@@ -211,16 +211,16 @@ internal fun parseGrimmoryAppBookPage(payload: String, base: String): com.vangea
             content.optJSONObject(index)?.let { parseGrimmoryAppBookSummary(it, base) }?.let(::add)
         }
     }
-    com.vangeaux.lagrange.LibraryBooksPage(
+    com.treypage.tomeward.LibraryBooksPage(
         items = items,
         total = total,
         page = page,
         size = size,
         isComplete = items.isEmpty() || page + 1 >= totalPages
     )
-}.getOrElse { com.vangeaux.lagrange.LibraryBooksPage() }
+}.getOrElse { com.treypage.tomeward.LibraryBooksPage() }
 
-internal data class GrimmoryFormatProjection(val format: String?, val mediaKind: com.vangeaux.lagrange.MediaKind)
+internal data class GrimmoryFormatProjection(val format: String?, val mediaKind: com.treypage.tomeward.MediaKind)
 
 internal fun grimmoryFormatProjection(
     bookType: String?,
@@ -240,11 +240,11 @@ internal fun grimmoryFormatProjection(
         else -> physicalFormat ?: nativeType
     }
     val mediaKind = when {
-        nativeType == "EPUB" || format == "EPUB" -> com.vangeaux.lagrange.MediaKind.EPUB
-        nativeType == "PDF" || format == "PDF" -> com.vangeaux.lagrange.MediaKind.PDF
-        nativeType == "CBX" || format in setOf("CBZ", "CBR", "CB7") -> com.vangeaux.lagrange.MediaKind.COMIC
-        nativeType == "AUDIOBOOK" || format in setOf("M4B", "M4A", "MP3", "OPUS", "AUDIO") -> com.vangeaux.lagrange.MediaKind.AUDIO
-        else -> com.vangeaux.lagrange.MediaKind.UNKNOWN
+        nativeType == "EPUB" || format == "EPUB" -> com.treypage.tomeward.MediaKind.EPUB
+        nativeType == "PDF" || format == "PDF" -> com.treypage.tomeward.MediaKind.PDF
+        nativeType == "CBX" || format in setOf("CBZ", "CBR", "CB7") -> com.treypage.tomeward.MediaKind.COMIC
+        nativeType == "AUDIOBOOK" || format in setOf("M4B", "M4A", "MP3", "OPUS", "AUDIO") -> com.treypage.tomeward.MediaKind.AUDIO
+        else -> com.treypage.tomeward.MediaKind.UNKNOWN
     }
     return GrimmoryFormatProjection(format, mediaKind)
 }
@@ -270,8 +270,8 @@ internal fun grimmoryAvailableFormats(
             projection.format to projection.mediaKind
         }
     }.orEmpty()
-    return com.vangeaux.lagrange.normalizedAvailableFormats(fileFormats + declaredTypes)
-        .ifEmpty { com.vangeaux.lagrange.normalizedAvailableFormats(fallback) }
+    return com.treypage.tomeward.normalizedAvailableFormats(fileFormats + declaredTypes)
+        .ifEmpty { com.treypage.tomeward.normalizedAvailableFormats(fallback) }
 }
 
 internal class GrimmoryFormatMetadataEnricher(
@@ -333,9 +333,9 @@ internal fun parseGrimmoryAppBookSummary(item: JSONObject, base: String): BookSu
     val wireStatus = rawReadStatus.lowercase(Locale.US)
     // Grimmory represents books without user progress as either no status or UNSET.
     val readStatus = when (wireStatus) {
-        "", "unset" -> com.vangeaux.lagrange.BookReadStatus.UNREAD
-        "in_progress", "in-progress", "currently_reading" -> com.vangeaux.lagrange.BookReadStatus.READING
-        "completed" -> com.vangeaux.lagrange.BookReadStatus.READ
+        "", "unset" -> com.treypage.tomeward.BookReadStatus.UNREAD
+        "in_progress", "in-progress", "currently_reading" -> com.treypage.tomeward.BookReadStatus.READING
+        "completed" -> com.treypage.tomeward.BookReadStatus.READ
         else -> grimmoryReadStatusFromWireValue(rawReadStatus)
     }
     val coverUrl = grimmoryApiUrl(base, grimmoryBookCoverPath(id))
@@ -343,7 +343,7 @@ internal fun parseGrimmoryAppBookSummary(item: JSONObject, base: String): BookSu
     val genres = item.optJSONArray("categories")?.let { array ->
         (0 until array.length()).mapNotNull { index -> array.optString(index).takeIf(String::isNotBlank) }
     }.orEmpty()
-    return com.vangeaux.lagrange.BookSummary(
+    return com.treypage.tomeward.BookSummary(
         libraryId = item.optString("libraryId"),
         id = id,
         fileId = item.optLong("primaryFileId", -1L).takeIf { it >= 0 }?.toString(),
@@ -361,7 +361,7 @@ internal fun parseGrimmoryAppBookSummary(item: JSONObject, base: String): BookSu
         seriesName = item.optString("seriesName").takeIf(String::isNotBlank),
         seriesIndex = item.optDouble("seriesNumber", Double.NaN).takeUnless(Double::isNaN),
         readStatus = readStatus,
-        isRead = readStatus == com.vangeaux.lagrange.BookReadStatus.READ,
+        isRead = readStatus == com.treypage.tomeward.BookReadStatus.READ,
         addedAtMillis = parseGrimmoryInstant(item.optString("addedOn")),
         updatedAtMillis = parseGrimmoryInstant(item.optString("coverUpdatedOn")),
         lastReadAtMillis = parseGrimmoryInstant(item.optString("lastReadTime")),
@@ -372,10 +372,10 @@ internal fun parseGrimmoryAppBookSummary(item: JSONObject, base: String): BookSu
 
 /** Projects Grimmory folder-based tracks without conflating playback identity with bookFileId. */
 internal fun parseGrimmoryAudiobookTracks(
-    book: com.vangeaux.lagrange.BookSummary,
+    book: com.treypage.tomeward.BookSummary,
     payload: JSONObject,
     serverUrl: String
-): List<com.vangeaux.lagrange.BookFileOption> {
+): List<com.treypage.tomeward.BookFileOption> {
     if (!payload.optBoolean("folderBased")) return emptyList()
     val bookId = payload.optLong("bookId", -1L).takeIf { it > 0L }?.toString() ?: return emptyList()
     if (book.id != bookId) return emptyList()
@@ -407,7 +407,7 @@ internal fun parseGrimmoryAudiobookTracks(
             downloadUrl = null,
             localPath = null
         )
-        com.vangeaux.lagrange.BookFileOption(
+        com.treypage.tomeward.BookFileOption(
             book = trackBook,
             filename = track.optString("title").takeIf(String::isNotBlank) ?: filename,
             sizeBytes = track.optLong("fileSizeBytes", -1L).takeIf { it >= 0L },

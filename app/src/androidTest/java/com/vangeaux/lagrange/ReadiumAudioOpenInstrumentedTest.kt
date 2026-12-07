@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 class ReadiumAudioOpenInstrumentedTest {
     @Test
     fun opensWhenCompactPlayerObservesSessionBeforePlaybackStarts() = runBlocking {
-        val application = ApplicationProvider.getApplicationContext<BookOrbitApplication>()
+        val application = ApplicationProvider.getApplicationContext<TomeWardApplication>()
         val fixture = File(
             requireNotNull(application.getExternalFilesDir(null)),
             FIXTURE_NAME
@@ -54,7 +54,7 @@ class ReadiumAudioOpenInstrumentedTest {
 
     @Test
     fun opensExternalM4bFixtureThroughService() = runBlocking {
-        val application = ApplicationProvider.getApplicationContext<BookOrbitApplication>()
+        val application = ApplicationProvider.getApplicationContext<TomeWardApplication>()
         val fixture = File(
             requireNotNull(application.getExternalFilesDir(null)),
             FIXTURE_NAME
@@ -81,7 +81,7 @@ class ReadiumAudioOpenInstrumentedTest {
 
     @Test
     fun unsupportedStreamFormatResetsPreparationState() = runBlocking {
-        val application = ApplicationProvider.getApplicationContext<BookOrbitApplication>()
+        val application = ApplicationProvider.getApplicationContext<TomeWardApplication>()
         val controller = application.audioPlaybackController
         val book = BookSummary(
             libraryId = "fixture-library",

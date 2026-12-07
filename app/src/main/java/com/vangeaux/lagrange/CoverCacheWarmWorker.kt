@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 
 
@@ -13,8 +13,8 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import java.io.IOException
 import java.util.concurrent.TimeUnit
-import com.vangeaux.lagrange.provider.resolveProviderBackgroundCacheModule
-import com.vangeaux.lagrange.provider.resolveProviderRepository
+import com.treypage.tomeward.provider.resolveProviderBackgroundCacheModule
+import com.treypage.tomeward.provider.resolveProviderRepository
 
 class CoverCacheWarmWorker(
     context: Context,
@@ -62,8 +62,8 @@ class CoverCacheWarmWorker(
     }
 
     companion object {
-        private const val TAG = "bookorbit-cover-cache-warm"
-        private const val WORK_NAME = "bookorbit-cover-cache-warm-selected-library"
+        private const val TAG = "tomeward-cover-cache-warm"
+        private const val WORK_NAME = "tomeward-cover-cache-warm-selected-library"
         private const val KEY_SERVER_URL = "server-url"
         private const val KEY_LIBRARY_ID = "library-id"
         private const val KEY_START_INDEX = "start-index"

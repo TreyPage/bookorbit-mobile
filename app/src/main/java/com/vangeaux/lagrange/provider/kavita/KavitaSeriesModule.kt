@@ -1,7 +1,7 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.SeriesCatalogModule
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.SeriesCatalogModule
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -104,7 +104,7 @@ internal class KavitaSeriesCatalogModuleImpl(
 
     override suspend fun loadSeriesDetail(seriesId: String): SeriesDetailInfo? {
         val books = catalog.loadSelectedSeriesBooks(seriesId)
-            .sortedWith(compareBy<com.vangeaux.lagrange.BookSummary> { it.seriesIndex ?: Double.MAX_VALUE }.thenBy { it.title })
+            .sortedWith(compareBy<com.treypage.tomeward.BookSummary> { it.seriesIndex ?: Double.MAX_VALUE }.thenBy { it.title })
         if (books.isEmpty()) return null
         val seriesName = runCatching { catalog.loadSeriesDisplayName(seriesId) }.getOrNull()
             ?.takeIf { it.isNotBlank() }

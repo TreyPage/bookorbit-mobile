@@ -1,28 +1,28 @@
 # Provider checklist template
 
-Copy this file into this folder using the target server/provider name, for example `bookorbit.md` or `komga.md`. Keep one completed checklist per provider. The filename is the provider identity; the validation record inside the file identifies the exact server/build/device.
+Copy this file into this folder using the target server/provider name, for example `tomeward.md` or `komga.md`. Keep one completed checklist per provider. The filename is the provider identity; the validation record inside the file identifies the exact server/build/device.
 
 ## Validation record
 
 - Provider/server type: `Kavita`
 - Server base URL: `Private Kavita test profile (URL not recorded)`
-- App build/version: `Lagrange 2.1.2 debug`
-- APK path: `/projects/bookorbit-android-issue-409/app/build/outputs/apk/debug/Lagrange-debug-202611101451.apk`
+- App build/version: `tomeward 2.1.2 debug`
+- APK path: `/projects/tomeward-android-issue-409/app/build/outputs/apk/debug/tomeward-debug-202611101451.apk`
 - APK SHA-256: `9c098509d3c2d2af1ebd321d9de83f030e75cc2e3f2ff6aba96468574a2d127a`
 - Maintainer/requester: `Van Geaux`
 - Device/emulator: `sdk_gphone64_x86_64 emulator, Android 15 (API 35)`
 - Date: `2026-11-10`
 - Account/library fixture: `Kavita test profile; Light Novel and Manga libraries`
 - Result key: `[x] Pass for the scoped checks below; other checklist items remain unchanged`
-- Evidence links/screenshots/logs: `/home/vangeaux/.hermes/cache/scratch/kavita-home-post-login.png`, `/home/vangeaux/.hermes/cache/scratch/kavita-manga-browse.png`
+- Evidence links/screenshots/logs: `/home/treypage/.hermes/cache/scratch/kavita-home-post-login.png`, `/home/treypage/.hermes/cache/scratch/kavita-manga-browse.png`
 
 User/maintainer validation record:
 
-- On 2026-10-29, the user reported that the latest Kavita audit APK works. The APK was `/projects/bookorbit-android-issue-343-home-rewrite/app/build/outputs/apk/debug/Lagrange-debug-202610291842.apk` with SHA-256 `646f283e8a883587aec58f67d80a04ae3e20cdf69184aab0ea8b2d23edbb53f3`.
+- On 2026-10-29, the user reported that the latest Kavita audit APK works. The APK was `/projects/tomeward-android-issue-343-home-rewrite/app/build/outputs/apk/debug/tomeward-debug-202610291842.apk` with SHA-256 `646f283e8a883587aec58f67d80a04ae3e20cdf69184aab0ea8b2d23edbb53f3`.
 - Device, Kavita server/library, exact manually exercised screens, and external evidence were not supplied. This confirmation does not mark additional checklist items as manually validated.
-- On 2026-10-30, the maintainer verified Kavita `Secrets of the Silent Witch, Vol. 4` downloaded successfully to a user-selected SAF folder on Samsung SM-S931B / Android 17 over ADB (`100.90.237.107:45013`) using `Lagrange-debug-202610301648.apk` with SHA-256 `7fecacc03425c1ef6fb82bf0c715b6e9d4f542f630bb91fa1263c7b95adc4b29`. The user subsequently confirmed that the fix works. This validates the selected-folder EPUB integrity path for one Kavita file; it does not validate every Kavita format or the equivalent BookOrbit/Komga server payloads.
+- On 2026-10-30, the maintainer verified Kavita `Secrets of the Silent Witch, Vol. 4` downloaded successfully to a user-selected SAF folder on Samsung SM-S931B / Android 17 over ADB (`100.90.237.107:45013`) using `tomeward-debug-202610301648.apk` with SHA-256 `7fecacc03425c1ef6fb82bf0c715b6e9d4f542f630bb91fa1263c7b95adc4b29`. The user subsequently confirmed that the fix works. This validates the selected-folder EPUB integrity path for one Kavita file; it does not validate every Kavita format or the equivalent TomeWard/Komga server payloads.
 
-- On 2026-11-10, at Van Geaux's request, the maintainer installed `Lagrange-debug-202611101451.apk` (SHA-256 above) on the `sdk_gphone64_x86_64` Android 15/API 35 emulator and signed in to a separate Kavita test profile using credentials kept in `/projects/bookorbit-android/auth.env`. The existing BookOrbit and Komga profiles were left in place. Home displayed Continue reading and On deck content; Libraries → Browse showed 2 books / 2 series in Light Novel, then Load more completed at 13 books / 3 series. Switching to Manga showed 1 book / 1 series before Load more, then 11 books / 2 series at completion. This validates authenticated login, Home display for the observed shelves, selected-library catalog switching, and paging for those two libraries only. The emulator portion did not induce a per-shelf failure, inspect every Home shelf, browse every library, or validate physical-device behavior; the separate automated failure-test scope is recorded below. URL and credentials were not recorded.
+- On 2026-11-10, at Van Geaux's request, the maintainer installed `tomeward-debug-202611101451.apk` (SHA-256 above) on the `sdk_gphone64_x86_64` Android 15/API 35 emulator and signed in to a separate Kavita test profile using credentials kept in `/projects/tomeward-android/auth.env`. The existing TomeWard and Komga profiles were left in place. Home displayed Continue reading and On deck content; Libraries → Browse showed 2 books / 2 series in Light Novel, then Load more completed at 13 books / 3 series. Switching to Manga showed 1 book / 1 series before Load more, then 11 books / 2 series at completion. This validates authenticated login, Home display for the observed shelves, selected-library catalog switching, and paging for those two libraries only. The emulator portion did not induce a per-shelf failure, inspect every Home shelf, browse every library, or validate physical-device behavior; the separate automated failure-test scope is recorded below. URL and credentials were not recorded.
 - On 2026-11-10, the JVM `KavitaHomeShelfTest.homeShelfFailureDoesNotDiscardSuccessfulSiblingShelves` used a controlled MockWebServer: `/api/series/recently-added-v2` returned HTTP 503 while the successful On Deck and Recently Updated shelves still appeared. This is automated controlled-server regression evidence, not a manual/live Kavita failure test, and it does not change any manual checklist checkbox or status.
 
 Use these result markers for every item:
@@ -227,10 +227,10 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 - [ ] Kavita bookmarks without a reliable mapped location fail visibly; title/note editing is not offered.
 - [ ] Bookmark actions appear for normal Kavita EPUB reading, are absent in Preview, and remain unavailable for Komga. Preview/Komga visibility was not checked during the reported run.
 
-### Lagrange ↔ target-server book progress synchronization
+### tomeward ↔ target-server book progress synchronization
 
-- [x] Opening a book with existing server progress restores the expected Lagrange reader/player position.
-- [x] Opening a book with existing Lagrange-local progress does not silently overwrite newer target-server progress.
+- [x] Opening a book with existing server progress restores the expected tomeward reader/player position.
+- [x] Opening a book with existing tomeward-local progress does not silently overwrite newer target-server progress.
 - [x] EPUB progress synchronization is verified, including chapter/resource and percentage behavior where supported.
 - [x] PDF progress synchronization is verified, including page/index behavior where supported.
 - [x] Comic progress synchronization is verified for each supported comic format.
@@ -247,8 +247,8 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 - [x] Changing server/profile does not upload progress to the wrong server or expose it in another profile.
 - [x] Sign-out, server removal, and app restart preserve or clear local progress according to the documented retention contract.
 - [x] Unsupported progress synchronization is clearly marked unavailable and does not appear as a successful update.
-- [x] The target server's web UI/API reflects the validated Lagrange progress after synchronization.
-- [x] Lagrange reflects a progress change made directly on the target server after refresh/reopen.
+- [x] The target server's web UI/API reflects the validated tomeward progress after synchronization.
+- [x] tomeward reflects a progress change made directly on the target server after refresh/reopen.
 
 ## 8. Downloads and Local books
 

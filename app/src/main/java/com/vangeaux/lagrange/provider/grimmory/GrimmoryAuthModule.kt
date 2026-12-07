@@ -1,22 +1,22 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import com.vangeaux.lagrange.AuthenticatedAccountScopeStore
-import com.vangeaux.lagrange.AuthenticationRequiredException
-import com.vangeaux.lagrange.DownloadStore
-import com.vangeaux.lagrange.PROVIDER_GRIMMORY
-import com.vangeaux.lagrange.ServerCheckResult
-import com.vangeaux.lagrange.ServerProfileStore
-import com.vangeaux.lagrange.SessionState
-import com.vangeaux.lagrange.UserFacingException
-import com.vangeaux.lagrange.normalizeServerUrl
-import com.vangeaux.lagrange.sameHttpOrigin
-import com.vangeaux.lagrange.core.LoginModule
-import com.vangeaux.lagrange.core.ProviderSessionModule
-import com.vangeaux.lagrange.core.AuthenticatedMediaModule
+import com.treypage.tomeward.AuthenticatedAccountScopeStore
+import com.treypage.tomeward.AuthenticationRequiredException
+import com.treypage.tomeward.DownloadStore
+import com.treypage.tomeward.PROVIDER_GRIMMORY
+import com.treypage.tomeward.ServerCheckResult
+import com.treypage.tomeward.ServerProfileStore
+import com.treypage.tomeward.SessionState
+import com.treypage.tomeward.UserFacingException
+import com.treypage.tomeward.normalizeServerUrl
+import com.treypage.tomeward.sameHttpOrigin
+import com.treypage.tomeward.core.LoginModule
+import com.treypage.tomeward.core.ProviderSessionModule
+import com.treypage.tomeward.core.AuthenticatedMediaModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -193,7 +193,7 @@ private class EncryptedGrimmoryTokenStore(context: Context) : GrimmoryTokenStore
     }
 
     private companion object {
-        const val KEY_ALIAS = "lagrange_grimmory_auth"
+        const val KEY_ALIAS = "tomeward_grimmory_auth"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_IV_LENGTH = 12

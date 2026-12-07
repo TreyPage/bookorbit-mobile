@@ -1,6 +1,6 @@
 @file:OptIn(org.readium.r2.shared.ExperimentalReadiumApi::class)
 
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import org.readium.r2.shared.util.Language
 import org.readium.r2.shared.util.tokenizer.DefaultTextContentTokenizer

@@ -1,12 +1,12 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.provider.kavita.kavitaAuthResponseToken
-import com.vangeaux.lagrange.provider.kavita.kavitaAuthResponsePrincipal
-import com.vangeaux.lagrange.provider.kavita.kavitaJwtPrincipal
-import com.vangeaux.lagrange.provider.kavita.kavitaLoginEndpoint
-import com.vangeaux.lagrange.provider.kavita.kavitaSessionHeaders
-import com.vangeaux.lagrange.provider.kavita.KavitaCleanupAction
-import com.vangeaux.lagrange.provider.kavita.runBestEffortKavitaCleanup
+import com.treypage.tomeward.provider.kavita.kavitaAuthResponseToken
+import com.treypage.tomeward.provider.kavita.kavitaAuthResponsePrincipal
+import com.treypage.tomeward.provider.kavita.kavitaJwtPrincipal
+import com.treypage.tomeward.provider.kavita.kavitaLoginEndpoint
+import com.treypage.tomeward.provider.kavita.kavitaSessionHeaders
+import com.treypage.tomeward.provider.kavita.KavitaCleanupAction
+import com.treypage.tomeward.provider.kavita.runBestEffortKavitaCleanup
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

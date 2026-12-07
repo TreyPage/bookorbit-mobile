@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.BookOrbit" parent="Theme.SplashScreen">
+    <style name="Theme.TomeWard" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/launcher_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="postSplashScreenTheme">@style/Theme.BookOrbit.App</item>
+        <item name="postSplashScreenTheme">@style/Theme.TomeWard.App</item>
     </style>
-    <style name="Theme.BookOrbit.App" parent="Theme.Material3.DayNight">
+    <style name="Theme.TomeWard.App" parent="Theme.Material3.DayNight">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/black</item>
     </style>
-    <style name="Theme.BookOrbit.Reader" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.TomeWard.Reader" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:navigationBarColor">@android:color/black</item>
     </style>
     <!-- EPUB reader OLED theme: pure black surfaces, pure white primary content. -->
-    <style name="Theme.BookOrbit.Reader.Oled" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.TomeWard.Reader.Oled" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowBackground">@color/oled_black</item>
         <item name="android:colorBackground">@color/oled_black</item>
@@ -42,10 +42,10 @@
         <item name="colorSurfaceContainerHigh">@color/oled_black</item>
         <item name="colorSurfaceContainerHighest">@color/oled_black</item>
         <item name="colorOutline">@color/oled_outline</item>
-        <item name="android:alertDialogTheme">@style/ThemeOverlay.BookOrbit.Reader.Oled.Dialog</item>
-        <item name="alertDialogTheme">@style/ThemeOverlay.BookOrbit.Reader.Oled.Dialog</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.TomeWard.Reader.Oled.Dialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.TomeWard.Reader.Oled.Dialog</item>
     </style>
-    <style name="ThemeOverlay.BookOrbit.Reader.Oled.Dialog" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
+    <style name="ThemeOverlay.TomeWard.Reader.Oled.Dialog" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
         <item name="android:windowBackground">@drawable/oled_dialog_background</item>
         <item name="android:colorBackground">@color/oled_black</item>
         <item name="android:textColorPrimary">@color/oled_white</item>

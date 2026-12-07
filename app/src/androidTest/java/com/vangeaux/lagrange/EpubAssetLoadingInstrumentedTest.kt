@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Intent
 import android.graphics.Bitmap
@@ -90,7 +90,7 @@ class EpubAssetLoadingInstrumentedTest {
                     settings.allowFileAccess = false
                     settings.allowContentAccess = false
                     settings.cacheMode = WebSettings.LOAD_NO_CACHE
-                    addJavascriptInterface(TestReaderBridge(), "BookOrbitReader")
+                    addJavascriptInterface(TestReaderBridge(), "TomeWardReader")
                     webViewClient = object : WebViewClient() {
                         override fun shouldInterceptRequest(
                             view: WebView,
@@ -127,7 +127,7 @@ class EpubAssetLoadingInstrumentedTest {
 
             assertTrue("EPUB WebView did not finish loading", loaded.await(10, TimeUnit.SECONDS))
             val state = awaitImageState(instrumentation, requireNotNull(webView))
-            assertTrue(loadedUrl.get().startsWith("https://appassets.androidplatform.net/_bookorbit-reader/"))
+            assertTrue(loadedUrl.get().startsWith("https://appassets.androidplatform.net/_tomeward-reader/"))
             assertEquals(2, state.getInt("relativeNaturalWidth"))
             assertEquals(2, state.getInt("rootNaturalWidth"))
             assertTrue(state.getDouble("relativeWidth") > 0.0)
@@ -139,7 +139,7 @@ class EpubAssetLoadingInstrumentedTest {
             assertEquals("svg", state.getString("vectorTag"))
             assertTrue(state.getDouble("vectorWidth") > 0.0)
             synchronized(handledRequests) {
-                assertTrue(handledRequests.any { it.contains("/_bookorbit-reader/") })
+                assertTrue(handledRequests.any { it.contains("/_tomeward-reader/") })
                 assertTrue(handledRequests.any { it.endsWith("/OEBPS/Styles/book.css") })
                 assertTrue(handledRequests.any { it.endsWith("/Images/cover.png") })
             }

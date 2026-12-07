@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
@@ -120,7 +120,7 @@ internal class SavedLoginCredentialsStore(context: Context) : SavedLoginCredenti
     private companion object {
         const val PREFERENCES_NAME = "saved_login_credentials"
         const val CREDENTIAL_KEY_PREFIX = "credentials_"
-        const val KEY_ALIAS = "lagrange_saved_login_credentials"
+        const val KEY_ALIAS = "tomeward_saved_login_credentials"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_IV_LENGTH = 12

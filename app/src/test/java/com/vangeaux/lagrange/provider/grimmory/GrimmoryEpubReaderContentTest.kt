@@ -1,11 +1,11 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.AuthenticationRequiredException
-import com.vangeaux.lagrange.BookSummary
-import com.vangeaux.lagrange.EpubReaderScope
-import com.vangeaux.lagrange.MediaKind
-import com.vangeaux.lagrange.ReaderFileValidator
-import com.vangeaux.lagrange.core.AuthenticatedMediaModule
+import com.treypage.tomeward.AuthenticationRequiredException
+import com.treypage.tomeward.BookSummary
+import com.treypage.tomeward.EpubReaderScope
+import com.treypage.tomeward.MediaKind
+import com.treypage.tomeward.ReaderFileValidator
+import com.treypage.tomeward.core.AuthenticatedMediaModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.async

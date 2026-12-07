@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,15 +19,15 @@ class PortableDownloadStorageInstrumentedTest {
         )
         val managedDocument = Uri.parse(
             "content://$authority/tree/1234-5678%3ABooks/document/" +
-                "1234-5678%3ABooks%2FLagrange%20Reader"
+                "1234-5678%3ABooks%2Ftomeward%20Reader"
         )
         val child = Uri.parse(
             "content://$authority/tree/1234-5678%3ABooks/document/" +
-                "1234-5678%3ABooks%2FLagrange%20Reader%2Faccount-abc%2Fbook.epub"
+                "1234-5678%3ABooks%2Ftomeward%20Reader%2Faccount-abc%2Fbook.epub"
         )
         val siblingPrefix = Uri.parse(
             "content://$authority/tree/1234-5678%3ABooks/document/" +
-                "1234-5678%3ABooks%2FLagrange%20Reader-old%2Fbook.epub"
+                "1234-5678%3ABooks%2Ftomeward%20Reader-old%2Fbook.epub"
         )
 
         assertEquals("1234-5678", documentVolumeId(selectedTree))

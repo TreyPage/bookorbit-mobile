@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +22,7 @@ class CoverAspectLayoutTest {
         val portrait = BookSummary("books", "portrait", null, "Portrait")
         val square = BookSummary("audio", "square", null, "Square", coverAspectRatio = CoverAspectRatio.SQUARE)
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 Column {
                     Row {
                         Box(Modifier.width(100.dp)) { BookCardCoverSlot(portrait, { null }) }

@@ -1,13 +1,13 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
 import android.content.Context
-import com.vangeaux.lagrange.BookReadStatus
-import com.vangeaux.lagrange.BookSummary
-import com.vangeaux.lagrange.CoverAspectRatio
-import com.vangeaux.lagrange.HomeSection
-import com.vangeaux.lagrange.HomeShelfData
-import com.vangeaux.lagrange.MediaKind
-import com.vangeaux.lagrange.ServerProfileStore
+import com.treypage.tomeward.BookReadStatus
+import com.treypage.tomeward.BookSummary
+import com.treypage.tomeward.CoverAspectRatio
+import com.treypage.tomeward.HomeSection
+import com.treypage.tomeward.HomeShelfData
+import com.treypage.tomeward.MediaKind
+import com.treypage.tomeward.ServerProfileStore
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray

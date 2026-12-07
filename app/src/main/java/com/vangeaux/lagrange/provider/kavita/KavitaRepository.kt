@@ -1,9 +1,9 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
 import android.content.Context
 import android.util.Log
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.ActiveReaderSession
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.ActiveReaderSession
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
@@ -53,7 +53,7 @@ internal fun mergeKavitaCachedBooks(
 internal fun kavitaHomeFallback(cached: HomeShelfData?, error: Exception): HomeShelfData =
     cached ?: throw error
 
-internal class KavitaRepository(context: Context) : BookOrbitDataSource, ProfileSessionAware {
+internal class KavitaRepository(context: Context) : TomeWardDataSource, ProfileSessionAware {
     private val appContext = context.applicationContext
     private val preferences = appContext.getSharedPreferences("kavita_connection", Context.MODE_PRIVATE)
     internal val authModule = KavitaAuthModuleImpl(appContext)

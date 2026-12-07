@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text

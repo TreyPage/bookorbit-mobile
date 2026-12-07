@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import java.nio.file.Files
 import kotlinx.coroutines.CompletableDeferred
@@ -117,7 +117,7 @@ class ActiveReaderStoreTest {
         assertEquals(sampleBook(), store.read("https://example.test"))
         assertNull(store.read(scope("profile-a", "account-a")))
         assertNull(store.read("https://example.test", "account-a"))
-        assertEquals(emptyList<com.vangeaux.lagrange.core.ActiveReaderSession>(), store.readAll())
+        assertEquals(emptyList<com.treypage.tomeward.core.ActiveReaderSession>(), store.readAll())
     }
 
     @Test

@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.AuthenticationRequiredException
-import com.vangeaux.lagrange.HomeSection
-import com.vangeaux.lagrange.BookReadStatus
+import com.treypage.tomeward.AuthenticationRequiredException
+import com.treypage.tomeward.HomeSection
+import com.treypage.tomeward.BookReadStatus
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject

@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.app.Notification
 import android.app.NotificationManager
@@ -9,9 +9,9 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.work.WorkManager
 
-internal const val DOWNLOAD_NOTIFICATION_CHANNEL_ID = "bookorbit-downloads"
-internal const val DOWNLOAD_NOTIFICATION_GROUP = "bookorbit-active-downloads"
-internal const val DOWNLOAD_NOTIFICATION_CANCEL_ACTION = "com.vangeaux.lagrange.CANCEL_DOWNLOAD"
+internal const val DOWNLOAD_NOTIFICATION_CHANNEL_ID = "tomeward-downloads"
+internal const val DOWNLOAD_NOTIFICATION_GROUP = "tomeward-active-downloads"
+internal const val DOWNLOAD_NOTIFICATION_CANCEL_ACTION = "com.treypage.tomeward.CANCEL_DOWNLOAD"
 internal const val DOWNLOAD_NOTIFICATION_FILE_ID_EXTRA = "file-id"
 internal const val DOWNLOAD_NOTIFICATION_SERVER_URL_EXTRA = "server-url"
 internal const val DOWNLOAD_NOTIFICATION_STORAGE_SCOPE_EXTRA = "storage-scope-id"

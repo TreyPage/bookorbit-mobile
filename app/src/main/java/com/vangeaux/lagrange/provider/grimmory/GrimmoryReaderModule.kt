@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.ActiveReaderSession
-import com.vangeaux.lagrange.core.ReaderModule
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.ActiveReaderSession
+import com.treypage.tomeward.core.ReaderModule
 import okhttp3.OkHttpClient
 import java.io.File
 

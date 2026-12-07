@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.annotation.StringRes
 
@@ -165,7 +165,7 @@ import java.util.zip.ZipFile
 import kotlin.math.roundToInt
 
 @Composable
-fun BookOrbitApp(
+fun TomeWardApp(
     screen: AppScreen,
     coordinator: AppCoordinator,
     audioPlaybackController: ReadiumAudioPlaybackController? = null,
@@ -186,7 +186,7 @@ fun BookOrbitApp(
         }
     }
     Box(modifier = Modifier.fillMaxSize()) {
-        BookOrbitDestination(
+        TomeWardDestination(
             screen = screen,
             coordinator = coordinator,
             audioPlaybackController = audioPlaybackController,
@@ -354,7 +354,7 @@ internal fun ReleaseUpdateDialog(
 }
 
 @Composable
-private fun BookOrbitDestination(
+private fun TomeWardDestination(
     screen: AppScreen,
     coordinator: AppCoordinator,
     audioPlaybackController: ReadiumAudioPlaybackController?,
@@ -584,7 +584,7 @@ private fun LoadingScreen() {
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_launcher_foreground),
-                contentDescription = stringResource(R.string.cd_lagrange_logo),
+                contentDescription = stringResource(R.string.cd_tomeward_logo),
                 modifier = Modifier.size(96.dp)
             )
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
@@ -615,7 +615,7 @@ private fun StartupScreen(message: String) {
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_launcher_foreground),
-                contentDescription = stringResource(R.string.cd_lagrange_logo),
+                contentDescription = stringResource(R.string.cd_tomeward_logo),
                 modifier = Modifier.size(80.dp)
             )
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
@@ -643,7 +643,7 @@ private fun LibraryBrowserScreen(
     val isDebugBuild = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     Scaffold(
         topBar = {
-            BookOrbitTopBar(
+            TomeWardTopBar(
                 title = stringResource(R.string.shell_libraries_title),
                 actions = {
                     TextButton(
@@ -2861,7 +2861,7 @@ internal fun styleEpubHtml(
         <style>
         :root {
             color-scheme: light;
-            --bookorbit-reader-page-height: calc(100vh - ${formatEpubCssPercent(pageInsetHeight)}vh);
+            --tomeward-reader-page-height: calc(100vh - ${formatEpubCssPercent(pageInsetHeight)}vh);
         }
         html, body {
             margin: 0;
@@ -2874,7 +2874,7 @@ internal fun styleEpubHtml(
             font-size: ${fontPercent}%;
             line-height: 1.7;
         }
-        #bookorbit-page-strip {
+        #tomeward-page-strip {
             position: absolute;
             top: ${formatEpubCssPercent(topInset)}vh;
             left: ${formatEpubCssPercent(leftInset)}vw;
@@ -2888,23 +2888,23 @@ internal fun styleEpubHtml(
         }
         img {
             max-width: 100%;
-            max-height: var(--bookorbit-reader-page-height);
+            max-height: var(--tomeward-reader-page-height);
             height: auto;
             object-fit: contain;
             break-inside: avoid;
         }
-        img.bookorbit-svg-raster {
+        img.tomeward-svg-raster {
             display: block !important;
             width: auto !important;
             height: auto !important;
             max-width: 100% !important;
-            max-height: var(--bookorbit-reader-page-height) !important;
+            max-height: var(--tomeward-reader-page-height) !important;
             margin: 0 auto !important;
             object-fit: contain !important;
         }
         svg {
             max-width: 100%;
-            max-height: var(--bookorbit-reader-page-height);
+            max-height: var(--tomeward-reader-page-height);
             break-inside: avoid;
         }
         a { color: ${theme.linkCss}; }
@@ -2947,13 +2947,13 @@ internal fun styleEpubHtml(
               replacement.alt = svg.getAttribute('aria-label') ||
                 rasterImage.getAttribute('aria-label') ||
                 rasterImage.getAttribute('alt') || '';
-              replacement.className = [svg.getAttribute('class'), 'bookorbit-svg-raster']
+              replacement.className = [svg.getAttribute('class'), 'tomeward-svg-raster']
                 .filter(Boolean)
                 .join(' ');
               if (svg.id) replacement.id = svg.id;
               replacement.loading = 'eager';
               replacement.decoding = 'sync';
-              replacement.setAttribute('data-bookorbit-normalized-svg', 'true');
+              replacement.setAttribute('data-tomeward-normalized-svg', 'true');
               svg.replaceWith(replacement);
             });
           };
@@ -2965,7 +2965,7 @@ internal fun styleEpubHtml(
           const applyPageGeometry = () => {
             const rootStyle = document.documentElement.style;
             rootStyle.setProperty(
-              '--bookorbit-reader-page-height',
+              '--tomeward-reader-page-height',
               `calc(100vh - ${'$'}{(insets.top + insets.bottom).toFixed(2)}vh)`
             );
             if (!strip) return;
@@ -3061,7 +3061,7 @@ internal fun styleEpubHtml(
             renderPage();
             publish();
           };
-          window.BookOrbitReaderLayout = Object.freeze({
+          window.TomeWardReaderLayout = Object.freeze({
             setInsets,
             refresh: repaginate,
             goToPage: jumpToPage
@@ -3069,7 +3069,7 @@ internal fun styleEpubHtml(
           window.addEventListener('load', () => {
             normalizeBitmapOnlySvgPages();
             strip = document.createElement('main');
-            strip.id = 'bookorbit-page-strip';
+            strip.id = 'tomeward-page-strip';
             Array.from(document.body.childNodes).forEach((node) => strip.appendChild(node));
             document.body.appendChild(strip);
             applyPageGeometry();
@@ -3144,16 +3144,16 @@ internal fun epubPaddingUpdateJavascript(padding: EpubPaddingPercentages): Strin
     val bottomInset = epubPaddingViewportPercent(padding.bottom)
     val leftInset = epubPaddingViewportPercent(padding.left)
     val rightInset = epubPaddingViewportPercent(padding.right)
-    return "if (window.BookOrbitReaderLayout) { " +
-        "window.BookOrbitReaderLayout.setInsets(" +
+    return "if (window.TomeWardReaderLayout) { " +
+        "window.TomeWardReaderLayout.setInsets(" +
         "${formatEpubCssPercent(topInset)}, ${formatEpubCssPercent(bottomInset)}, " +
         "${formatEpubCssPercent(leftInset)}, ${formatEpubCssPercent(rightInset)}); " +
-        "window.BookOrbitReaderLayout.refresh(); }"
+        "window.TomeWardReaderLayout.refresh(); }"
 }
 
 internal fun epubPageJumpJavascript(pageIndex: Int): String {
-    return "if (window.BookOrbitReaderLayout) { " +
-        "window.BookOrbitReaderLayout.goToPage(${pageIndex.coerceAtLeast(0)}); }"
+    return "if (window.TomeWardReaderLayout) { " +
+        "window.TomeWardReaderLayout.goToPage(${pageIndex.coerceAtLeast(0)}); }"
 }
 
 internal fun formatEpubFontScale(fontScale: Float): String {
@@ -3272,7 +3272,7 @@ private const val AUDIO_PREPARATION_TIMEOUT_MILLIS = 30_000L
 private const val AUDIO_CLOSE_TIMEOUT_MILLIS = 5_000L
 private val COMIC_IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif")
 private const val COMIC_SWIPE_THRESHOLD_FRACTION = 0.15f
-private const val EPUB_READER_BRIDGE = "BookOrbitReader"
+private const val EPUB_READER_BRIDGE = "TomeWardReader"
 internal val EPUB_THEME_OPTIONS = listOf(
     EpubReaderTheme.Light,
     EpubReaderTheme.Sepia,

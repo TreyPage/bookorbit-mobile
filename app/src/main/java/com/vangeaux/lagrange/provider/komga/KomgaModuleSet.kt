@@ -1,7 +1,7 @@
-package com.vangeaux.lagrange.provider.komga
+package com.treypage.tomeward.provider.komga
 
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.*
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.*
 
 internal class KomgaModuleSet(private val repository: KomgaRepository) {
     val collections: CollectionCatalogModule = object : CollectionCatalogModule {

@@ -1,11 +1,11 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
-import com.vangeaux.lagrange.BookReadStatus
-import com.vangeaux.lagrange.BookSummary
-import com.vangeaux.lagrange.HomeSection
-import com.vangeaux.lagrange.HomeShelfData
-import com.vangeaux.lagrange.MediaKind
-import com.vangeaux.lagrange.UserFacingException
+import com.treypage.tomeward.BookReadStatus
+import com.treypage.tomeward.BookSummary
+import com.treypage.tomeward.HomeSection
+import com.treypage.tomeward.HomeShelfData
+import com.treypage.tomeward.MediaKind
+import com.treypage.tomeward.UserFacingException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

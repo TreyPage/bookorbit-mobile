@@ -1,14 +1,14 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
-import com.vangeaux.lagrange.provider.komga.KomgaRepository
-import com.vangeaux.lagrange.provider.kavita.KavitaRepository
-import com.vangeaux.lagrange.provider.grimmory.GrimmoryRepository
-import com.vangeaux.lagrange.core.DownloadModule
-import com.vangeaux.lagrange.provider.bookorbit.BookOrbitModuleSet
+import com.treypage.tomeward.provider.komga.KomgaRepository
+import com.treypage.tomeward.provider.kavita.KavitaRepository
+import com.treypage.tomeward.provider.grimmory.GrimmoryRepository
+import com.treypage.tomeward.core.DownloadModule
+import com.treypage.tomeward.provider.tomeward.TomeWardModuleSet
 
-import com.vangeaux.lagrange.provider.*
-import com.vangeaux.lagrange.epubtts.EpubTtsModuleImpl
+import com.treypage.tomeward.provider.*
+import com.treypage.tomeward.epubtts.EpubTtsModuleImpl
 
 class AppGraph private constructor(
     private val dependencies: Dependencies
@@ -32,8 +32,8 @@ class AppGraph private constructor(
 
     fun configureAudioPlayback(controller: ReadiumAudioPlaybackController) {
         val sessionHistoryStore = sessionHistoryStore ?: return
-        val reconfigure: (BookOrbitDataSource) -> Unit = { source ->
-            val bookOrbitRepository = source as? BookOrbitRepository
+        val reconfigure: (TomeWardDataSource) -> Unit = { source ->
+            val bookOrbitRepository = source as? TomeWardRepository
             coordinator.setAudioPlaybackOpener(
                 audioPlaybackOpenerForRepositoryType(source.javaClass) { state, playWhenReady ->
                     controller.restorePersistedSession(state, playWhenReady)
@@ -78,7 +78,7 @@ class AppGraph private constructor(
     }
 
     private data class Dependencies(
-        val repository: BookOrbitDataSource?,
+        val repository: TomeWardDataSource?,
         val sessionHistoryStore: AudiobookSessionHistoryStore?,
         val coordinator: AppCoordinator
     )
@@ -87,11 +87,11 @@ class AppGraph private constructor(
         private fun createDependencies(context: Context, uiContext: Context): Dependencies {
             val serverProfileStore = ServerProfileStore(context)
             val activeProfile = serverProfileStore.active()
-            val repository: BookOrbitDataSource = when (activeProfile?.providerId) {
+            val repository: TomeWardDataSource = when (activeProfile?.providerId) {
                 PROVIDER_KOMGA -> KomgaRepository(context)
                 PROVIDER_KAVITA -> KavitaRepository(context)
                 PROVIDER_GRIMMORY -> GrimmoryRepository(context)
-                else -> BookOrbitRepository(context)
+                else -> TomeWardRepository(context)
             }
             val sessionHistoryStore = AudiobookSessionHistoryStore(context)
             val preferencesStore = AppPreferencesStore(context)
@@ -133,7 +133,7 @@ class AppGraph private constructor(
                 , cacheModuleResolver = ::resolveProviderCacheModule
                 , featureAvailabilityResolver = ::resolveProviderFeatureAvailability
                 , providerSessionModuleResolver = ::resolveProviderSessionModule
-                , bookOrbitOidcModuleResolver = ::resolveProviderBookOrbitOidcModule
+                , bookOrbitOidcModuleResolver = ::resolveProviderTomeWardOidcModule
                 , uiContext = uiContext
                 , savedLoginCredentialsStore = SavedLoginCredentialsStore(context)
             ).also {
@@ -152,7 +152,7 @@ internal fun audioPlaybackOpenerForRepositoryType(
     opener: suspend (ReaderState, Boolean) -> Boolean
 ): (suspend (ReaderState, Boolean) -> Boolean)? {
     val supportsAudiobookPlayback =
-        BookOrbitRepository::class.java.isAssignableFrom(repositoryType) ||
+        TomeWardRepository::class.java.isAssignableFrom(repositoryType) ||
             GrimmoryRepository::class.java.isAssignableFrom(repositoryType)
     return opener.takeIf { supportsAudiobookPlayback }
 }

@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaConstants
@@ -65,14 +65,14 @@ class AndroidAutoMediaSessionInstrumentedTest {
             author = "William Gibson",
             format = "m4b",
             mediaKind = MediaKind.AUDIO,
-            localPath = "/data/user/0/com.vangeaux.lagrange/files/downloads/neuromancer.m4b",
+            localPath = "/data/user/0/com.treypage.tomeward/files/downloads/neuromancer.m4b",
             progressPercent = 50f,
             progressPositionMs = 600_000L,
             readStatus = BookReadStatus.READING
         )
 
         val item = bookToAndroidAutoNodeSpec(book, groupTitle = "In Progress")
-            .toMediaItem("com.vangeaux.lagrange")
+            .toMediaItem("com.treypage.tomeward")
         val extras = requireNotNull(item.mediaMetadata.extras)
 
         assertEquals("Neuromancer", item.mediaMetadata.title.toString())
@@ -95,7 +95,7 @@ class AndroidAutoMediaSessionInstrumentedTest {
             extras.getString(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_GROUP_TITLE)
         )
         assertEquals(
-            "content://com.vangeaux.lagrange.auto.covers/book/book-42?libraryId=lib-1",
+            "content://com.treypage.tomeward.auto.covers/book/book-42?libraryId=lib-1",
             item.mediaMetadata.artworkUri.toString()
         )
     }

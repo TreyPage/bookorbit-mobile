@@ -36,7 +36,7 @@
 
     <!-- EPUB reader: text-to-speech -->
     <string name="tts_privacy_title">Text-to-speech privacy</string>
-    <string name="tts_privacy_message">Lagrange uses the Android text-to-speech engine selected on this device. Some voices use a network service and may send the book text they speak to that provider.</string>
+    <string name="tts_privacy_message">tomeward uses the Android text-to-speech engine selected on this device. Some voices use a network service and may send the book text they speak to that provider.</string>
     <string name="tts_unavailable_for_epub">Text to speech is unavailable for this EPUB.</string>
     <string name="tts_no_readable_position">Unable to find a readable position in this EPUB.</string>
     <string name="tts_voice_data_missing_title">Voice data is missing</string>
@@ -44,7 +44,7 @@
     <string name="tts_install_voice">Install voice</string>
     <string name="tts_voice_failed_title">Text-to-speech voice failed</string>
     <string name="tts_voice_compatibility_title">Voice compatibility warning</string>
-    <string name="tts_voice_compatibility_message">This TTS engine reports voice information Lagrange cannot interpret. Continue with this selected engine and voice? It may not work as expected.</string>
+    <string name="tts_voice_compatibility_message">This TTS engine reports voice information tomeward cannot interpret. Continue with this selected engine and voice? It may not work as expected.</string>
     <string name="tts_voice_failed_default_message">The selected voice could not read this text. Default Android voice is selected and paused.</string>
     <string name="tts_voice_failed_network_alternative">The selected voice could not reach its network service. Choose another voice.</string>
     <string name="tts_voice_failed_alternative">The selected voice could not read this text. Choose another voice.</string>

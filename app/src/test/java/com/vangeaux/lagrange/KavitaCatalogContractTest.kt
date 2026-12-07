@@ -1,15 +1,15 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.provider.kavita.kavitaChapterProjection
-import com.vangeaux.lagrange.provider.kavita.kavitaChapterSeriesName
-import com.vangeaux.lagrange.provider.kavita.kavitaFileId
-import com.vangeaux.lagrange.provider.kavita.kavitaFormat
-import com.vangeaux.lagrange.provider.kavita.kavitaSeriesName
-import com.vangeaux.lagrange.provider.kavita.kavitaSeriesChapters
-import com.vangeaux.lagrange.provider.kavita.kavitaWantToReadSeriesIds
-import com.vangeaux.lagrange.provider.kavita.KAVITA_WANT_TO_READ_COLLECTION_ID
-import com.vangeaux.lagrange.provider.kavita.mergeKavitaCatalogPages
-import com.vangeaux.lagrange.provider.kavita.kavitaLibrarySeriesFilterBody
+import com.treypage.tomeward.provider.kavita.kavitaChapterProjection
+import com.treypage.tomeward.provider.kavita.kavitaChapterSeriesName
+import com.treypage.tomeward.provider.kavita.kavitaFileId
+import com.treypage.tomeward.provider.kavita.kavitaFormat
+import com.treypage.tomeward.provider.kavita.kavitaSeriesName
+import com.treypage.tomeward.provider.kavita.kavitaSeriesChapters
+import com.treypage.tomeward.provider.kavita.kavitaWantToReadSeriesIds
+import com.treypage.tomeward.provider.kavita.KAVITA_WANT_TO_READ_COLLECTION_ID
+import com.treypage.tomeward.provider.kavita.mergeKavitaCatalogPages
+import com.treypage.tomeward.provider.kavita.kavitaLibrarySeriesFilterBody
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

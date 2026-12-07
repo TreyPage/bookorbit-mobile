@@ -1,7 +1,7 @@
-package com.vangeaux.lagrange.provider.komga
+package com.treypage.tomeward.provider.komga
 
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.*
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.*
 
 import android.content.Context
 import android.util.Log
@@ -87,7 +87,7 @@ internal fun komgaCachedSeriesDetailFromBooks(
 internal fun komgaDownloadedEpubFile(record: DownloadRecord?, fallbackPath: String?): File? =
     komgaDownloadedLocalFile(record, fallbackPath)
 
-class KomgaRepository(context: Context) : BookOrbitDataSource, ProfileSessionAware {
+class KomgaRepository(context: Context) : TomeWardDataSource, ProfileSessionAware {
     internal fun localizedMessage(messageRes: Int, fallback: String, vararg formatArgs: Any): String =
         providerErrorMessage(appContext, messageRes, fallback, *formatArgs)
 

@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import android.util.Base64
@@ -92,7 +92,7 @@ class AutomaticDownloadPlannerWorkerInstrumentedTest {
         val profileId = "profile-planner-worker-test-${System.nanoTime()}"
         val inactiveProfileId = "profile-planner-inactive-test-${System.nanoTime()}"
         val profileStore = ServerProfileStore(context)
-        val repository = BookOrbitRepository(context)
+        val repository = TomeWardRepository(context)
         val originalServerUrl = repository.getServerUrl()
         val profilePreferences = context.getSharedPreferences("server_profiles", Context.MODE_PRIVATE)
         val originalProfilesJson = profilePreferences.getString("profiles", null)

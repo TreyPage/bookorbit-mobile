@@ -1,40 +1,40 @@
 # Provider checklist template
 
-Copy this file into this folder using the target server/provider name, for example `bookorbit.md` or `komga.md`. Keep one completed checklist per provider. The filename is the provider identity; the validation record inside the file identifies the exact server/build/device.
+Copy this file into this folder using the target server/provider name, for example `tomeward.md` or `komga.md`. Keep one completed checklist per provider. The filename is the provider identity; the validation record inside the file identifies the exact server/build/device.
 
 ## Validation record
 
 - Provider/server type: `Komga`
 - Server base URL: `[non-secret URL or redacted label]`
-- App build/version: `Lagrange-debug-202610042328.apk`
-- APK path: `/projects/bookorbit-android-issue-199/app/build/outputs/apk/debug/Lagrange-debug-202610042328.apk`
+- App build/version: `tomeward-debug-202610042328.apk`
+- APK path: `/projects/tomeward-android-issue-199/app/build/outputs/apk/debug/tomeward-debug-202610042328.apk`
 - Maintainer: `Van Geaux`
 - User/reporter: `Van Geaux`
 - Device/emulator: `Samsung S26, Android 16`
 - Date: `4 October 2026`
 - Account/library fixture: `1 test library with only epub books, 1 test library with mixed epub and pdf books, 1 test library with cbr/cbz books`
 - Result key: `[x] Pass  [!] Fail  [-] Blocked / unavailable by provider contract  [ ] Not tested`
-- Evidence links/screenshots/logs: `User-confirmed on Samsung SM-S931B / Android 16 over USB (serial RRGL4029FRB). Komga book 0RSF6TWS1GRPH was reset to approximately 55% on the server and opened at 54% in Lagrange with the exact server EPUB locator. https://github.com/van-geaux/lagrange-reader/issues/199`
+- Evidence links/screenshots/logs: `User-confirmed on Samsung SM-S931B / Android 16 over USB (serial RRGL4029FRB). Komga book 0RSF6TWS1GRPH was reset to approximately 55% on the server and opened at 54% in tomeward with the exact server EPUB locator. https://github.com/treypage/tomeward-reader/issues/199`
 
 ### Latest comic validation
 
-- User-confirmed on 6 October 2026 with `Lagrange-debug-202610060853.apk` on Samsung SM-S931B / Android 16 over Tailscale ADB (`100.90.237.107:32927`). An online Komga comic opened in paginated mode, the visible page counter advanced from page 1 while navigating forward and backward, and the streamed book did not become a durable local download. The validation covers the online CBZ/CBR reader/progress path; no PDF sample was available and no separate CB7 validation is claimed.
+- User-confirmed on 6 October 2026 with `tomeward-debug-202610060853.apk` on Samsung SM-S931B / Android 16 over Tailscale ADB (`100.90.237.107:32927`). An online Komga comic opened in paginated mode, the visible page counter advanced from page 1 while navigating forward and backward, and the streamed book did not become a durable local download. The validation covers the online CBZ/CBR reader/progress path; no PDF sample was available and no separate CB7 validation is claimed.
 
 ### Latest Komga web OIDC validation
 
-- User-confirmed on 6 October 2026 with `Lagrange-debug-202610061026.apk` on Samsung SM-S931B / Android 16 using Komga at `https://komga.alredho.com`. The Komga login screen opened in Lagrange, the server's OIDC button opened the configured identity-provider flow inside the WebView, and authentication returned to Lagrange successfully. This validates the server web-session path, including the WebView popup handling and Komga session-cookie reuse; it does not claim native AppAuth/Custom Tabs support.
+- User-confirmed on 6 October 2026 with `tomeward-debug-202610061026.apk` on Samsung SM-S931B / Android 16 using Komga at `https://komga.alredho.com`. The Komga login screen opened in tomeward, the server's OIDC button opened the configured identity-provider flow inside the WebView, and authentication returned to tomeward successfully. This validates the server web-session path, including the WebView popup handling and Komga session-cookie reuse; it does not claim native AppAuth/Custom Tabs support.
 
 ### Latest Komga catalog-filter validation
 
-- User-confirmed that the issue #202 catalog-filter and sorting behavior works after installing `Lagrange-debug-202610061127.apk`. The validated artifact is `/projects/bookorbit-android/app/build/outputs/apk/debug/Lagrange-debug-202610061127.apk` with SHA-256 `d5cd2c290d512e8fe2a24906bb1845be2b11a3e14b137e0c7e4264aaa36719ef`; device, server label, and separate manual evidence were not supplied. This confirms the user-visible filter/sort implementation, while automated tests and CI remain separate evidence.
+- User-confirmed that the issue #202 catalog-filter and sorting behavior works after installing `tomeward-debug-202610061127.apk`. The validated artifact is `/projects/tomeward-android/app/build/outputs/apk/debug/tomeward-debug-202610061127.apk` with SHA-256 `d5cd2c290d512e8fe2a24906bb1845be2b11a3e14b137e0c7e4264aaa36719ef`; device, server label, and separate manual evidence were not supplied. This confirms the user-visible filter/sort implementation, while automated tests and CI remain separate evidence.
 
 ### Latest provider-switch session validation
 
-- User-confirmed on 9 October 2026 with `Lagrange-debug-202610092219.apk` (SHA-256 `a68513e7b4eeb16885cc0345fa9446a395ff675c39514d9b8a8c703d8bf95e69`) on Samsung SM-S931B / Android 16 over ADB (`192.168.1.170:42533`). The Komga profile opened successfully, remained active for five minutes, and switching back to BookOrbit restored the other provider's Home without showing login. The validation covers the saved-session provider-switch path in issue [#268](https://github.com/van-geaux/lagrange-reader/issues/268); it does not claim validation of general token-expiry behavior outside provider switching.
+- User-confirmed on 9 October 2026 with `tomeward-debug-202610092219.apk` (SHA-256 `a68513e7b4eeb16885cc0345fa9446a395ff675c39514d9b8a8c703d8bf95e69`) on Samsung SM-S931B / Android 16 over ADB (`192.168.1.170:42533`). The Komga profile opened successfully, remained active for five minutes, and switching back to TomeWard restored the other provider's Home without showing login. The validation covers the saved-session provider-switch path in issue [#268](https://github.com/treypage/tomeward-reader/issues/268); it does not claim validation of general token-expiry behavior outside provider switching.
 
 ### Latest Komga Library Browse validation
 
-- User-confirmed on 29 October 2026 with `Lagrange-debug-202610292305.apk` (SHA-256 `9d542c319f742dbe4dc36cf223d183c01a01a8e55c072013cef319afbacf44f9`) on Samsung SM-S931B / Android 17 over ADB (`192.168.1.170:43851`). Komga Libraries → Browse displayed book cards from the native paginated book catalog rather than Series cards. This validates the Library → Browse book-catalog surface for issue [#357](https://github.com/van-geaux/lagrange-reader/issues/357); it does not claim validation of unrelated Komga capabilities.
+- User-confirmed on 29 October 2026 with `tomeward-debug-202610292305.apk` (SHA-256 `9d542c319f742dbe4dc36cf223d183c01a01a8e55c072013cef319afbacf44f9`) on Samsung SM-S931B / Android 17 over ADB (`192.168.1.170:43851`). Komga Libraries → Browse displayed book cards from the native paginated book catalog rather than Series cards. This validates the Library → Browse book-catalog surface for issue [#357](https://github.com/treypage/tomeward-reader/issues/357); it does not claim validation of unrelated Komga capabilities.
 
 Use these result markers for every item:
 
@@ -63,7 +63,7 @@ For every failure or blocked item, record the observed behavior, expected behavi
 - [x] OIDC/SSO entry point is present when supported by this provider. (The Komga login screen exposes `Open server sign-in`.)
 - [x] OIDC provider discovery loads the expected providers. (The provider is selected by Komga's server login page.)
 - [x] OIDC provider selection, browser/WebView handoff, callback, cancellation, failure, and successful return work. (User-confirmed through the Komga WebView flow; native AppAuth/Custom Tabs are not included.)
-- [ ] OIDC state/nonce/PKCE or provider-equivalent protections do not expose secrets and reject invalid callbacks. (Identity-provider protocol protections remain server/provider-owned and were not independently tested in Lagrange.)
+- [ ] OIDC state/nonce/PKCE or provider-equivalent protections do not expose secrets and reject invalid callbacks. (Identity-provider protocol protections remain server/provider-owned and were not independently tested in tomeward.)
 - [x] Login resumes the intended destination after authentication.
 - [x] Logout clears the provider session and does not delete device-shared downloaded media.
 - [x] Session expiration returns to the correct provider login screen.
@@ -88,7 +88,7 @@ Validate each visible Home section. Confirm the section label, loading state, em
 
 - [x] Currently reading
 - [x] On deck
-- [x] Want to read (Mark as want to read is not available in Komga so Lagrange correctly doesn't show the section)
+- [x] Want to read (Mark as want to read is not available in Komga so tomeward correctly doesn't show the section)
 - [x] Recently added books
 - [x] Recently released books
 - [x] Recently added series
@@ -126,10 +126,10 @@ Cross-library Home behavior:
 - [x] Selecting a library reloads the correct catalog. The user confirmed Libraries → Recommended now scopes Currently reading, Recently added books, Recently added series, Recently read books, and Local books to the selected library after issue #201; device/build identifiers were not supplied.
 - [x] Selected library state persists after navigation and app restart where supported.
 - [x] Switching libraries does not display books from the previous library. The user confirmed switching Libraries → Recommended replaces the previous library's shelf content after issue #201; device/build identifiers were not supplied.
-- [x] Books list loads the correct books, covers, metadata, pagination, and empty state. User-confirmed for Komga Libraries → Browse on 29 October 2026 with `Lagrange-debug-202610292305.apk` on Samsung SM-S931B / Android 17 (`192.168.1.170:43851`); the screen displayed books rather than Series cards.
+- [x] Books list loads the correct books, covers, metadata, pagination, and empty state. User-confirmed for Komga Libraries → Browse on 29 October 2026 with `tomeward-debug-202610292305.apk` on Samsung SM-S931B / Android 17 (`192.168.1.170:43851`); the screen displayed books rather than Series cards.
 - [x] Book list refresh works.
 - [ ] Load more/paging reaches the correct end of the catalog.
-- [x] Offline/cached library behavior is correct. (Validated by user on 2026-10-04 with Lagrange 1.5.4, version code 25, APK `Lagrange-debug-202610042205.apk`, Samsung SM-S931B `RRGL4029FRB` over USB, after online catalog population followed by force-stop, airplane mode, and Wi-Fi disabled. Library, See all, and Series retained cached content.)
+- [x] Offline/cached library behavior is correct. (Validated by user on 2026-10-04 with tomeward 1.5.4, version code 25, APK `tomeward-debug-202610042205.apk`, Samsung SM-S931B `RRGL4029FRB` over USB, after online catalog population followed by force-stop, airplane mode, and Wi-Fi disabled. Library, See all, and Series retained cached content.)
 - [x] Series grouping/collapse control is visible where supported.
 - [x] Expanding a Series shows the correct member books in order.
 - [x] Collapsing a Series hides its members without changing catalog results.
@@ -225,7 +225,7 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 
 - [x] Stream/open a supported EPUB online.
 - [ ] Stream/open a supported PDF online.
-- [x] Stream/open a supported comic online. (User confirmed the online Komga comic opens and the page counter advances in the issue-223 APK; the validated scope is the streamed CBZ/CBR path. Issue [#398](https://github.com/van-geaux/lagrange-reader/issues/398) additionally covers the affected online CBZ page-list path, user-confirmed working on 9 November 2026 with `Lagrange-debug-202611091440.apk` against Komga. Server instance label, device model/OS, and screenshot/log evidence were not supplied; this confirmation does not claim CBR/CB7, page-counter progression, download retention, or broader functionality.)
+- [x] Stream/open a supported comic online. (User confirmed the online Komga comic opens and the page counter advances in the issue-223 APK; the validated scope is the streamed CBZ/CBR path. Issue [#398](https://github.com/treypage/tomeward-reader/issues/398) additionally covers the affected online CBZ page-list path, user-confirmed working on 9 November 2026 with `tomeward-debug-202611091440.apk` against Komga. Server instance label, device model/OS, and screenshot/log evidence were not supplied; this confirmation does not claim CBR/CB7, page-counter progression, download retention, or broader functionality.)
 - [-] Stream/listen to a supported audiobook online. (Komga does not support audiobook)
 - [x] Authentication headers/session handling work for every supported media type.
 - [x] Preview opens without writing normal progress or incorrectly marking the book read.
@@ -237,10 +237,10 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 - [x] Read/listen progress behavior matches the provider capability contract.
 - [ ] Provider-specific unsupported progress/session behavior is not represented as a false success.
 
-### Lagrange ↔ target-server book progress synchronization
+### tomeward ↔ target-server book progress synchronization
 
-- [x] Opening a book with existing server progress restores the expected Lagrange reader/player position. (User confirmed Komga book 0RSF6TWS1GRPH at approximately 55% opened at 54% in Lagrange rather than the stale 96% position.)
-- [ ] Opening a book with existing Lagrange-local progress does not silently overwrite newer target-server progress.
+- [x] Opening a book with existing server progress restores the expected tomeward reader/player position. (User confirmed Komga book 0RSF6TWS1GRPH at approximately 55% opened at 54% in tomeward rather than the stale 96% position.)
+- [ ] Opening a book with existing tomeward-local progress does not silently overwrite newer target-server progress.
 - [x] EPUB progress synchronization is verified, including chapter/resource and percentage behavior where supported. (The Komga Readium progression locator restored Chapter 32/63 and Book 151/279, approximately 54%.)
 - [ ] PDF progress synchronization is verified, including page/index behavior where supported.
 - [x] Comic page progress is verified for the streamed CBZ/CBR path. (The user confirmed forward/backward page movement and the visible page counter on the issue-223 APK; no separate CB7 validation is claimed.)
@@ -257,8 +257,8 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 - [x] Changing server/profile does not upload progress to the wrong server or expose it in another profile.
 - [ ] Sign-out, server removal, and app restart preserve or clear local progress according to the documented retention contract.
 - [-] Unsupported progress synchronization is clearly marked unavailable and does not appear as a successful update. (Komga exposes read-progress and Readium progression endpoints; this blocked/unsupported checklist item is not applicable to the implemented book-progress path.)
-- [x] The target server's web UI/API reflects the validated Lagrange progress after synchronization.
-- [x] Lagrange reflects a progress change made directly on the target server after refresh/reopen. (After the server position was reset to approximately 55%, reopening the book reflected approximately 54% in Lagrange.)
+- [x] The target server's web UI/API reflects the validated tomeward progress after synchronization.
+- [x] tomeward reflects a progress change made directly on the target server after refresh/reopen. (After the server position was reset to approximately 55%, reopening the book reflected approximately 54% in tomeward.)
 
 ## 8. Downloads and Local books
 
@@ -275,7 +275,7 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 - [x] Download status appears on the originating book and remains correct after reopening.
 - [x] Local books screen lists completed local copies.
 - [x] Local books shows correct title, author, format, file, size, and status.
-- [x] Local books opens the selected local file offline. (Validated on 2026-10-04 with Lagrange 1.5.4, version code 25, APK `Lagrange-debug-202610042127.apk`, Samsung SM-S931B over USB `RRGL4029FRB`, with airplane mode enabled and Wi-Fi disabled. The cached Komga Home screen opened without Login and exposed downloaded books.)
+- [x] Local books opens the selected local file offline. (Validated on 2026-10-04 with tomeward 1.5.4, version code 25, APK `tomeward-debug-202610042127.apk`, Samsung SM-S931B over USB `RRGL4029FRB`, with airplane mode enabled and Wi-Fi disabled. The cached Komga Home screen opened without Login and exposed downloaded books.)
 - [x] Delete local copy removes only the selected provider/profile file and metadata.
 - [x] Logout/server change does not unexpectedly delete device-shared downloaded media.
 - [x] Downloads from another server/profile do not appear as that server's remote catalog records.
@@ -285,7 +285,7 @@ Test each filter independently, then test meaningful combinations. Confirm reset
 - [x] Book detail opens from Home, Library, Search, Series, Author, Local books, and direct navigation.
 - [x] Title, subtitle, author, series, number, description, publisher, language, release date, and other provider metadata are correct.
 - [x] Book cover loads and uses the correct provider authentication.
-- [x] Metadata remains stable after refresh and offline fallback. (Validated by user on 2026-10-04 with Lagrange 1.5.4, version code 25, APK `Lagrange-debug-202610042205.apk`, Samsung SM-S931B `RRGL4029FRB` over USB, after online catalog population followed by force-stop, airplane mode, and Wi-Fi disabled. Cached Library, See all, and Series content remained available instead of returning Login or zero books.)
+- [x] Metadata remains stable after refresh and offline fallback. (Validated by user on 2026-10-04 with tomeward 1.5.4, version code 25, APK `tomeward-debug-202610042205.apk`, Samsung SM-S931B `RRGL4029FRB` over USB, after online catalog population followed by force-stop, airplane mode, and Wi-Fi disabled. Cached Library, See all, and Series content remained available instead of returning Login or zero books.)
 - [-] Multi-file book/file selector opens when applicable. (Not supported by Komga)
 - [x] Every physical file has the correct filename, identity, format, size, and availability state.
 - [-] Selecting a file changes the intended reader/download target without losing the selection unexpectedly. (Not supported by Komga)
@@ -375,7 +375,7 @@ These checks were derived from repository issues and should be applied when the 
 - [ ] Failed downloads can be retried and cleared without deleting the local book.
 - [x] Local Books shows active and failed download sections only when applicable.
 - [x] Active download counts match the actual scheduler state.
-- [x] A downloaded local file opens in airplane mode immediately after completion. (Validated on 2026-10-04 with Lagrange 1.5.4, version code 25, APK `Lagrange-debug-202610042127.apk`, Samsung SM-S931B over USB `RRGL4029FRB`, with airplane mode enabled and Wi-Fi disabled. The cached Home and Local books surfaces were available offline.)
+- [x] A downloaded local file opens in airplane mode immediately after completion. (Validated on 2026-10-04 with tomeward 1.5.4, version code 25, APK `tomeward-debug-202610042127.apk`, Samsung SM-S931B over USB `RRGL4029FRB`, with airplane mode enabled and Wi-Fi disabled. The cached Home and Local books surfaces were available offline.)
 - [x] Local deletion removes only the selected file and its related metadata.
 
 ### Reading, listening, and progress

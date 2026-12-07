@@ -1,6 +1,6 @@
 @file:OptIn(org.readium.r2.shared.ExperimentalReadiumApi::class)
 
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -596,7 +596,7 @@ class ReadiumEpubOpenInstrumentedTest {
     fun currentDocumentBridgeInstallerIncludesColorPreservationAndImageGestures() {
         val script = epubCurrentDocumentInstallScript("gesture-installer")
 
-        assertTrue(script.contains("bookorbit-readium-epub-image-color-preservation"))
+        assertTrue(script.contains("tomeward-readium-epub-image-color-preservation"))
         assertTrue(script.endsWith("gesture-installer"))
     }
 
@@ -632,7 +632,7 @@ class ReadiumEpubOpenInstrumentedTest {
     fun generatedEpubImageColorOverrideIsUniversalAndIdempotent() {
         val script = readiumEpubImageColorOverrideScript()
 
-        assertTrue(script.contains("bookorbit-readium-epub-image-color-preservation"))
+        assertTrue(script.contains("tomeward-readium-epub-image-color-preservation"))
         assertEquals(1, script.split("createElement('style')").size - 1)
         assertEquals(1, script.split("appendChild(style)").size - 1)
         assertEquals(1, script.split("img, svg {").size - 1)
@@ -800,19 +800,19 @@ class ReadiumEpubOpenInstrumentedTest {
         val font = File(context.cacheDir, "custom-font-source.ttf")
         writeMinimalCustomFontEpub(source)
         font.writeBytes(byteArrayOf(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-        val record = CustomFontRecord("custom-font-source.ttf", "Test font", "bookorbit-custom-test")
+        val record = CustomFontRecord("custom-font-source.ttf", "Test font", "tomeward-custom-test")
 
         try {
             val prepared = prepareEpubWithCustomFont(context, source, record, font)
             assertTrue(prepared.isFile)
             assertTrue(source.readBytes().isNotEmpty())
             ZipFile(prepared).use { zip ->
-                assertTrue(zip.getEntry("bookorbit-fonts/${record.fileName}") != null)
+                assertTrue(zip.getEntry("tomeward-fonts/${record.fileName}") != null)
                 val chapter = zip.getInputStream(zip.getEntry("OEBPS/Text/chapter.xhtml")).bufferedReader().readText()
-                assertTrue(chapter.contains("bookorbit-custom-font"))
-                assertTrue(chapter.contains("../../bookorbit-fonts/${record.fileName}"))
+                assertTrue(chapter.contains("tomeward-custom-font"))
+                assertTrue(chapter.contains("../../tomeward-fonts/${record.fileName}"))
                 val packageXml = zip.getInputStream(zip.getEntry("OEBPS/content.opf")).bufferedReader().readText()
-                assertTrue(packageXml.contains("bookorbit-custom-font"))
+                assertTrue(packageXml.contains("tomeward-custom-font"))
             }
         } finally {
             source.delete()

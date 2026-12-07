@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 /** Pages at or above this width/height ratio are double-page art and are always shown alone. */
 internal const val COMIC_WIDE_PAGE_MIN_ASPECT = 1.0f

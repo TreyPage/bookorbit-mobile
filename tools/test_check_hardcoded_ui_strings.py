@@ -24,8 +24,8 @@ class HardcodedUiStringCheckTest(unittest.TestCase):
         )
 
     def test_allows_brand_technical_and_symbol_literals(self):
-        self.assertFalse(is_hardcoded_ui_string('        Text("Lagrange")'))
-        self.assertTrue(is_hardcoded_ui_string('        Text("Lagrange is ready")'))
+        self.assertFalse(is_hardcoded_ui_string('        Text("tomeward")'))
+        self.assertTrue(is_hardcoded_ui_string('        Text("tomeward is ready")'))
         self.assertFalse(is_hardcoded_ui_string('        title = "https://example.com"'))
         self.assertFalse(is_hardcoded_ui_string('        title = "application/epub+zip"'))
         self.assertFalse(is_hardcoded_ui_string('        Text("A+")'))

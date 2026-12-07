@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -26,7 +26,7 @@ class NativeRequestsScrollInstrumentedTest {
             }
         }
         composeRule.setContent {
-            BookOrbitTheme {
+            TomeWardTheme {
                 NativeRequestsDialog(api, onClose = {})
             }
         }

@@ -108,7 +108,7 @@
     <string name="language_russian" translatable="false">Русский</string>
 
     <!-- Content descriptions -->
-    <string name="cd_lagrange_logo">TomeWard Mobile logo</string>
+    <string name="cd_tomeward_logo">TomeWard Mobile logo</string>
     <string name="cd_open_library_selector">Open library selector</string>
     <string name="settings_category_playback">Playback</string>
     <string name="settings_category_playback_summary">Speed tracking, progress scaling, and Android Auto options</string>

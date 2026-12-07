@@ -1,13 +1,13 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.provider.kavita.KavitaChapterContext
-import com.vangeaux.lagrange.provider.kavita.kavitaBookScrollIdFromCssSelector
-import com.vangeaux.lagrange.provider.kavita.kavitaCssSelectorFromBookScrollId
-import com.vangeaux.lagrange.provider.kavita.kavitaPToCBookmarkId
-import com.vangeaux.lagrange.provider.kavita.kavitaPToCDeleteKey
-import com.vangeaux.lagrange.provider.kavita.kavitaPToCPageNumber
-import com.vangeaux.lagrange.provider.kavita.kavitaPToCPayload
-import com.vangeaux.lagrange.provider.kavita.parseKavitaPToCBookmarks
+import com.treypage.tomeward.provider.kavita.KavitaChapterContext
+import com.treypage.tomeward.provider.kavita.kavitaBookScrollIdFromCssSelector
+import com.treypage.tomeward.provider.kavita.kavitaCssSelectorFromBookScrollId
+import com.treypage.tomeward.provider.kavita.kavitaPToCBookmarkId
+import com.treypage.tomeward.provider.kavita.kavitaPToCDeleteKey
+import com.treypage.tomeward.provider.kavita.kavitaPToCPageNumber
+import com.treypage.tomeward.provider.kavita.kavitaPToCPayload
+import com.treypage.tomeward.provider.kavita.parseKavitaPToCBookmarks
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

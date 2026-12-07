@@ -1,10 +1,10 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.provider.kavita.KavitaChapterContext
-import com.vangeaux.lagrange.provider.kavita.kavitaChapterContext
-import com.vangeaux.lagrange.provider.kavita.kavitaProgressPayload
-import com.vangeaux.lagrange.provider.kavita.kavitaProgressBook
-import com.vangeaux.lagrange.provider.kavita.kavitaReaderPageIndex
+import com.treypage.tomeward.provider.kavita.KavitaChapterContext
+import com.treypage.tomeward.provider.kavita.kavitaChapterContext
+import com.treypage.tomeward.provider.kavita.kavitaProgressPayload
+import com.treypage.tomeward.provider.kavita.kavitaProgressBook
+import com.treypage.tomeward.provider.kavita.kavitaReaderPageIndex
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import android.os.SystemClock
@@ -24,8 +24,8 @@ class OfflineServerSwitchInstrumentedTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     // .invalid never resolves (RFC 6761), like a home-only host name seen from outside.
-    private val serverUrl = "https://lagrange-offline-${System.nanoTime()}.invalid"
-    private val repository = BookOrbitRepository(context)
+    private val serverUrl = "https://tomeward-offline-${System.nanoTime()}.invalid"
+    private val repository = TomeWardRepository(context)
     private val profiles = ServerProfileStore(context)
     private val downloads = DownloadStore(context)
     private val book = File(context.filesDir, "offline-switch-${System.nanoTime()}.epub")
@@ -117,7 +117,7 @@ class OfflineServerSwitchInstrumentedTest {
     fun anotherProviderAtTheSavedAddressIsNotRestoredOffline() = runBlocking<Unit> {
         repository.clearServer()
         val coordinator = coordinator()
-        // The saved profile is BookOrbit; the user picks the same address as a Komga server.
+        // The saved profile is TomeWard; the user picks the same address as a Komga server.
         coordinator.changeServer(serverUrl, providerId = PROVIDER_KOMGA)
 
         val screen = awaitScreen(coordinator, "the switch did not settle on server setup") {

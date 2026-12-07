@@ -29,10 +29,10 @@ UI_LITERAL_PATTERNS = (
 )
 QUOTED_LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 ALLOWED_EXACT = {
-    "lagrange",
-    "lagrange reader",
+    "tomeward",
+    "tomeward reader",
     "android auto",
-    "bookorbit",
+    "tomeward",
     "komga",
     "kavita",
     "gb",

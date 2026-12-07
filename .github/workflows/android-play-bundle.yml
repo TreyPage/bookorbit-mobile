@@ -61,7 +61,7 @@ jobs:
       - name: Upload Play Console bundle
         uses: actions/upload-artifact@v4
         with:
-          name: Lagrange-play-bundle-${{ github.run_number }}
+          name: tomeward-play-bundle-${{ github.run_number }}
           path: |
             app/build/outputs/bundle/release/app-release.aab
             app/build/outputs/bundle/release/app-release.aab.sha256

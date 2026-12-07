@@ -1,9 +1,9 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
 import android.content.Context
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.AuthenticatedMediaModule
-import com.vangeaux.lagrange.core.DownloadModule
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.AuthenticatedMediaModule
+import com.treypage.tomeward.core.DownloadModule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext

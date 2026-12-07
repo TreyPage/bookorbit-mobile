@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.ContextWrapper
 import android.content.Intent
@@ -99,7 +99,7 @@ class ReleaseApkInstallerCancellationInstrumentedTest {
 
             val dialogVisible = mutableStateOf(true)
             composeRule.setContent {
-                BookOrbitTheme {
+                TomeWardTheme {
                     if (dialogVisible.value) {
                         ReleaseUpdateDialog(
                             update = releaseUpdate(),
@@ -140,7 +140,7 @@ class ReleaseApkInstallerCancellationInstrumentedTest {
     private fun releaseUpdate() = ReleaseUpdate(
         versionName = "2.1.4",
         tagName = "v2.1.4",
-        title = "Lagrange 2.1.4",
+        title = "tomeward 2.1.4",
         notes = "",
         htmlUrl = "https://github.com/TreyPage/tomeward-mobile/releases/tag/v2.1.4",
         apkDownloadUrl = "https://github.com/TreyPage/tomeward-mobile/releases/download/v2.1.4/Tomeward-Mobile-2.1.4.apk",

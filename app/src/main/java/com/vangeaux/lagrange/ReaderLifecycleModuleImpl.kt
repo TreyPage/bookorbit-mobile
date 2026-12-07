@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
-import com.vangeaux.lagrange.core.ActiveReaderSession
-import com.vangeaux.lagrange.core.ReaderLifecycleModule
+import com.treypage.tomeward.core.ActiveReaderSession
+import com.treypage.tomeward.core.ReaderLifecycleModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

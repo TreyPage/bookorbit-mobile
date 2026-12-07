@@ -1,6 +1,6 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.provider.*
+import com.treypage.tomeward.provider.*
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -176,14 +176,14 @@ internal fun downloadAttemptBookSummary(attempt: DownloadAttempt): BookSummary =
     updatedAtMillis = attempt.sourceUpdatedAtMillis
 )
 
-private const val DOWNLOAD_WORK_NAME_PREFIX = "bookorbit-download"
-private const val DOWNLOAD_FILE_TAG_PREFIX = "bookorbit-download-file"
-private const val DOWNLOAD_SERVER_TAG_PREFIX = "bookorbit-download-server"
-private const val DOWNLOAD_REQUEST_TAG_PREFIX = "bookorbit-download-request"
-private const val DOWNLOAD_STORAGE_SCOPE_TAG_PREFIX = "bookorbit-download-storage-scope"
-private const val DOWNLOAD_POLICY_GENERATION_TAG_PREFIX = "bookorbit-download-policy-generation"
-internal const val DOWNLOAD_TAG = "bookorbit-download-all"
-internal const val AUTOMATIC_DOWNLOAD_TAG = "bookorbit-download-automatic"
+private const val DOWNLOAD_WORK_NAME_PREFIX = "tomeward-download"
+private const val DOWNLOAD_FILE_TAG_PREFIX = "tomeward-download-file"
+private const val DOWNLOAD_SERVER_TAG_PREFIX = "tomeward-download-server"
+private const val DOWNLOAD_REQUEST_TAG_PREFIX = "tomeward-download-request"
+private const val DOWNLOAD_STORAGE_SCOPE_TAG_PREFIX = "tomeward-download-storage-scope"
+private const val DOWNLOAD_POLICY_GENERATION_TAG_PREFIX = "tomeward-download-policy-generation"
+internal const val DOWNLOAD_TAG = "tomeward-download-all"
+internal const val AUTOMATIC_DOWNLOAD_TAG = "tomeward-download-automatic"
 
 private const val KEY_SERVER_URL = "server-url"
 private const val KEY_REQUEST_ID = "request-id"
@@ -293,7 +293,7 @@ internal fun downloadWorkRequest(
 
 /**
  * Foreground [CoroutineWorker] that performs a single book download by delegating the actual
- * transfer to [BookOrbitRepository.downloadBook]. Byte-range resume is out of scope: on retry
+ * transfer to [TomeWardRepository.downloadBook]. Byte-range resume is out of scope: on retry
  * this simply calls into the repository again, which reuses its own `.part` staging/integrity
  * logic.
  */

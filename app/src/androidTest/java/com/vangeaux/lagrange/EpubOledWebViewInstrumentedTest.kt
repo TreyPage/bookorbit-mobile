@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -79,7 +79,7 @@ class EpubOledWebViewInstrumentedTest {
         assertEquals("rgb(255, 255, 255)", after[4])
         assertEquals(
             "1",
-            evaluateJavascript(webView, "document.querySelectorAll('#lagrange-readium-epub-oled-text').length")
+            evaluateJavascript(webView, "document.querySelectorAll('#tomeward-readium-epub-oled-text').length")
         )
 
         // Leaving the OLED reading background removes the style in place: ReadiumCSS colours return.
@@ -88,7 +88,7 @@ class EpubOledWebViewInstrumentedTest {
         assertEquals("rgb(99, 202, 255)", styles()[3])
         assertEquals(
             "0",
-            evaluateJavascript(webView, "document.querySelectorAll('#lagrange-readium-epub-oled-text').length")
+            evaluateJavascript(webView, "document.querySelectorAll('#tomeward-readium-epub-oled-text').length")
         )
     }
 

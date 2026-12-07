@@ -1,14 +1,14 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import com.vangeaux.lagrange.provider.bookorbit.bookOrbitBookmarkPath
-import com.vangeaux.lagrange.provider.bookorbit.bookOrbitBookmarksPath
-import com.vangeaux.lagrange.provider.bookorbit.bookOrbitCreateBookmarkPath
-import com.vangeaux.lagrange.provider.bookorbit.buildBookOrbitCreateBookmarkPayload
-import com.vangeaux.lagrange.provider.bookorbit.buildBookOrbitUpdateBookmarkPayload
-import com.vangeaux.lagrange.provider.bookorbit.parseBookOrbitBookmarks
+import com.treypage.tomeward.provider.tomeward.bookOrbitBookmarkPath
+import com.treypage.tomeward.provider.tomeward.bookOrbitBookmarksPath
+import com.treypage.tomeward.provider.tomeward.bookOrbitCreateBookmarkPath
+import com.treypage.tomeward.provider.tomeward.buildTomeWardCreateBookmarkPayload
+import com.treypage.tomeward.provider.tomeward.buildTomeWardUpdateBookmarkPayload
+import com.treypage.tomeward.provider.tomeward.parseTomeWardBookmarks
 
 class EpubBookmarkContractTest {
     @Test
@@ -25,8 +25,8 @@ class EpubBookmarkContractTest {
     }
 
     @Test
-    fun `create payload uses BookOrbit CFI and numeric file identity`() {
-        val payload = buildBookOrbitCreateBookmarkPayload(
+    fun `create payload uses TomeWard CFI and numeric file identity`() {
+        val payload = buildTomeWardCreateBookmarkPayload(
             cfi = "epubcfi(/6/2!/4/2/1:0)",
             bookFileId = "42",
             title = "Chapter 1"
@@ -39,12 +39,12 @@ class EpubBookmarkContractTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun `create payload rejects a nonnumeric file identity instead of omitting it`() {
-        buildBookOrbitCreateBookmarkPayload("epubcfi(/6/2)", "file-id", "Chapter 1")
+        buildTomeWardCreateBookmarkPayload("epubcfi(/6/2)", "file-id", "Chapter 1")
     }
 
     @Test
     fun `update payload can clear bookmark note`() {
-        val payload = buildBookOrbitUpdateBookmarkPayload(title = "Renamed", note = null)
+        val payload = buildTomeWardUpdateBookmarkPayload(title = "Renamed", note = null)
 
         assertEquals("Renamed", payload.getString("title"))
         assertEquals(org.json.JSONObject.NULL, payload.get("note"))
@@ -52,7 +52,7 @@ class EpubBookmarkContractTest {
 
     @Test
     fun `bookmark list parser preserves CFI title and optional note`() {
-        val bookmarks = parseBookOrbitBookmarks(
+        val bookmarks = parseTomeWardBookmarks(
             """{"data":[{"id":7,"bookId":12,"cfi":"epubcfi(/6/2)","title":"Chapter 1","note":null,"createdAt":"2026-11-02T00:00:00.000Z"}]}"""
         )
 
@@ -66,7 +66,7 @@ class EpubBookmarkContractTest {
 
     @Test(expected = UserFacingException::class)
     fun `bookmark list parser does not silently drop malformed records`() {
-        parseBookOrbitBookmarks("""[{"title":"Missing identity"}]""")
+        parseTomeWardBookmarks("""[{"title":"Missing identity"}]""")
     }
 
     @Test

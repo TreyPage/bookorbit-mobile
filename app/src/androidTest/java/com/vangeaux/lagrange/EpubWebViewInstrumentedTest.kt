@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -130,7 +130,7 @@ class EpubWebViewInstrumentedTest {
         evaluateJavascript(webView, readiumEpubImageColorOverrideScript())
         evaluateJavascript(
             webView,
-            "window.__bookorbitStyleTextNode = document.getElementById('bookorbit-readium-epub-image-color-preservation').firstChild"
+            "window.__tomewardStyleTextNode = document.getElementById('tomeward-readium-epub-image-color-preservation').firstChild"
         )
         evaluateJavascript(webView, readiumEpubImageColorOverrideScript())
 
@@ -138,7 +138,7 @@ class EpubWebViewInstrumentedTest {
             "true",
             evaluateJavascript(
                 webView,
-                "window.__bookorbitStyleTextNode === document.getElementById('bookorbit-readium-epub-image-color-preservation').firstChild"
+                "window.__tomewardStyleTextNode === document.getElementById('tomeward-readium-epub-image-color-preservation').firstChild"
             )
         )
     }
@@ -162,7 +162,7 @@ class EpubWebViewInstrumentedTest {
                     factory = { context ->
                         WebView(context).apply {
                             settings.javaScriptEnabled = true
-                            addJavascriptInterface(TestReaderBridge(), "BookOrbitReader")
+                            addJavascriptInterface(TestReaderBridge(), "TomeWardReader")
                             webViewClient = object : WebViewClient() {
                                 override fun onPageFinished(view: WebView, url: String?) {
                                     super.onPageFinished(view, url)
@@ -243,7 +243,7 @@ class EpubWebViewInstrumentedTest {
                                 measuredPages.set(pageCount)
                                 measured.countDown()
                             },
-                            "BookOrbitReader"
+                            "TomeWardReader"
                         )
                         loadDataWithBaseURL(
                             "https://reader.test/",
@@ -289,7 +289,7 @@ class EpubWebViewInstrumentedTest {
                             TestReaderBridge { page, count ->
                                 if (page == 4 && count > 4) jumped.countDown()
                             },
-                            "BookOrbitReader"
+                            "TomeWardReader"
                         )
                         webViewClient = object : WebViewClient() {
                             override fun onPageFinished(view: WebView, url: String?) {
@@ -456,7 +456,7 @@ class EpubWebViewInstrumentedTest {
         val GEOMETRY_SCRIPT = """
             (() => {
               const body = document.body;
-              const strip = document.getElementById('bookorbit-page-strip');
+              const strip = document.getElementById('tomeward-page-strip');
               if (!body || !strip) return JSON.stringify({ ready: false });
               const stripStyle = getComputedStyle(strip);
               const pageTop = parseFloat(stripStyle.top);

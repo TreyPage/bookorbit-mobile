@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -71,7 +71,7 @@ class EpubOledActivityInstrumentedTest {
                 // The bridge loop installs the OLED page style shortly after the document loads.
                 assertEquals(
                     "true",
-                    awaitJavascript(scenario, "document.getElementById('lagrange-readium-epub-oled-text') !== null") {
+                    awaitJavascript(scenario, "document.getElementById('tomeward-readium-epub-oled-text') !== null") {
                         it == "true"
                     }
                 )
@@ -105,11 +105,11 @@ class EpubOledActivityInstrumentedTest {
                 // Wait for the bridge loop to install its own image style, then check OLED is absent.
                 awaitJavascript(
                     scenario,
-                    "document.getElementById('bookorbit-readium-epub-image-color-preservation') !== null"
+                    "document.getElementById('tomeward-readium-epub-image-color-preservation') !== null"
                 ) { it == "true" }
                 assertEquals(
                     "false",
-                    awaitJavascript(scenario, "document.getElementById('lagrange-readium-epub-oled-text') !== null")
+                    awaitJavascript(scenario, "document.getElementById('tomeward-readium-epub-oled-text') !== null")
                 )
             }
         } finally {
@@ -131,11 +131,11 @@ class EpubOledActivityInstrumentedTest {
                 awaitEpubReady(scenario, readerKey)
                 awaitJavascript(
                     scenario,
-                    "document.getElementById('bookorbit-readium-epub-image-color-preservation') !== null"
+                    "document.getElementById('tomeward-readium-epub-image-color-preservation') !== null"
                 ) { it == "true" }
                 assertEquals(
                     "false",
-                    awaitJavascript(scenario, "document.getElementById('lagrange-readium-epub-oled-text') !== null")
+                    awaitJavascript(scenario, "document.getElementById('tomeward-readium-epub-oled-text') !== null")
                 )
                 assertNotEquals(
                     "\"rgb(255, 255, 255)\"",
@@ -155,7 +155,7 @@ class EpubOledActivityInstrumentedTest {
         useProfile(
             LibraryReaderPreferences(theme = EpubReaderTheme.Light, backgroundTheme = EpubReaderTheme.OledBlack)
         )
-        val styleInstalled = "document.getElementById('lagrange-readium-epub-oled-text') !== null"
+        val styleInstalled = "document.getElementById('tomeward-readium-epub-oled-text') !== null"
         try {
             launchEpub(epub, readerKey).use { scenario ->
                 awaitEpubReady(scenario, readerKey)

@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -13,7 +13,7 @@ class KavitaHomeReadingShelvesTest {
             book("next", 3.0, BookReadStatus.UNREAD)
         )
 
-        val shelves = com.vangeaux.lagrange.provider.kavita.kavitaHomeReadingShelves(books)
+        val shelves = com.treypage.tomeward.provider.kavita.kavitaHomeReadingShelves(books)
 
         assertEquals(listOf("current"), shelves.currentlyReading.map { it.id })
         assertTrue(shelves.onDeck.isEmpty())
@@ -26,7 +26,7 @@ class KavitaHomeReadingShelvesTest {
             book("next", 2.0, BookReadStatus.UNREAD)
         )
 
-        val shelves = com.vangeaux.lagrange.provider.kavita.kavitaHomeReadingShelves(books)
+        val shelves = com.treypage.tomeward.provider.kavita.kavitaHomeReadingShelves(books)
 
         assertTrue(shelves.currentlyReading.isEmpty())
         assertEquals(listOf("next"), shelves.onDeck.map { it.id })
@@ -34,7 +34,7 @@ class KavitaHomeReadingShelvesTest {
 
     @Test
     fun currentlyReadingBookIsExcludedFromOnDeck() {
-        val shelves = com.vangeaux.lagrange.provider.kavita.kavitaHomeReadingShelves(
+        val shelves = com.treypage.tomeward.provider.kavita.kavitaHomeReadingShelves(
             listOf(book("current", 1.0, BookReadStatus.READING))
         )
 
@@ -44,7 +44,7 @@ class KavitaHomeReadingShelvesTest {
 
     @Test
     fun completedSeriesHasNoOnDeckBook() {
-        val shelves = com.vangeaux.lagrange.provider.kavita.kavitaHomeReadingShelves(
+        val shelves = com.treypage.tomeward.provider.kavita.kavitaHomeReadingShelves(
             listOf(
                 book("first", 1.0, BookReadStatus.READ, isRead = true),
                 book("last", 2.0, BookReadStatus.READ, isRead = true)

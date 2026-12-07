@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.ContentResolver
 import android.content.Context
@@ -142,12 +142,12 @@ internal class DownloadStorageSelectionStore(context: Context) {
                 appContext,
                 treeUri,
                 MANAGED_DIRECTORY_NAME
-            ) ?: error("Lagrange could not create its download folder in this location.")
+            ) ?: error("tomeward could not create its download folder in this location.")
             existingManaged.isDirectory -> existingManaged
             else -> error("The selected folder already contains a file named $MANAGED_DIRECTORY_NAME.")
         }
         check(managed.canRead() && managed.canWrite()) {
-            "Lagrange cannot write to its download folder."
+            "tomeward cannot write to its download folder."
         }
         verifyWritable(managed)
         val next = DownloadStorageSelection(
@@ -236,14 +236,14 @@ internal class DownloadStorageSelectionStore(context: Context) {
             appContext,
             directory.uri,
             "application/octet-stream",
-            "lagrange-write-test-${UUID.randomUUID()}"
+            "tomeward-write-test-${UUID.randomUUID()}"
         )
-            ?: error("Lagrange could not create a file in this folder.")
+            ?: error("tomeward could not create a file in this folder.")
         try {
             appContext.contentResolver.openOutputStream(probe.uri, "wt")?.use { output ->
                 output.write(byteArrayOf(0x4c, 0x52))
                 output.flush()
-            } ?: error("Lagrange could not write to this folder.")
+            } ?: error("tomeward could not write to this folder.")
         } finally {
             probe.delete()
         }
@@ -257,7 +257,7 @@ internal class DownloadStorageSelectionStore(context: Context) {
         const val VOLUME_ID = "volume_id"
         const val GENERATION = "generation"
         const val KNOWN_MANAGED_DIRECTORY_URIS = "known_managed_directory_uris"
-        const val MANAGED_DIRECTORY_NAME = "Lagrange Reader"
+        const val MANAGED_DIRECTORY_NAME = "tomeward Reader"
     }
 }
 
@@ -348,7 +348,7 @@ internal class LocalDownloadAccess(private val context: Context) {
             directory.listFiles()?.filter { it.isFile && it.name.endsWith(".part") }
                 ?.forEach { it.delete() }
             if (target.exists() && (!target.isFile || target.length() != size) && !target.delete()) {
-                throw UserFacingException("Lagrange could not clear an incomplete internal working copy.")
+                throw UserFacingException("tomeward could not clear an incomplete internal working copy.")
             }
             val protectedPaths = LocalBookReaderLeaseStore(appContext).readLive()
                 .mapNotNullTo(mutableSetOf()) { lease ->
@@ -381,7 +381,7 @@ internal class LocalDownloadAccess(private val context: Context) {
             evictions.forEach { name ->
                 val candidate = File(directory, name)
                 if (candidate.exists() && !candidate.delete()) {
-                    throw UserFacingException("Lagrange could not clear an old internal working copy.")
+                    throw UserFacingException("tomeward could not clear an old internal working copy.")
                 }
             }
             if (cachedTarget) {
@@ -487,7 +487,7 @@ internal class PortableDownloadWriter(private val context: Context) {
         val scope = when {
             existingScope == null -> createPortableDirectory(appContext, rootUri, scopeName)
                 ?: throw PortableStorageUnavailableException(
-                    "Lagrange could not create an account folder in the selected folder."
+                    "tomeward could not create an account folder in the selected folder."
                 )
             existingScope.isDirectory -> existingScope
             else -> throw PortableStorageUnavailableException(
@@ -502,10 +502,10 @@ internal class PortableDownloadWriter(private val context: Context) {
         val finalName = "$safeTitle-${sha256Hex(fileId).take(20)}-$requestToken.$extension"
         // The document URI itself is the durable staging identity. Using its final unique name
         // from the start avoids an unrecoverable process-death window between SAF rename and
-        // persisting the renamed URI; it remains invisible to Lagrange until verification and
+        // persisting the renamed URI; it remains invisible to tomeward until verification and
         // record commit complete.
         val stage = createPortableFile(appContext, scope.uri, portableMimeType(extension), finalName)
-            ?: throw PortableStorageUnavailableException("Lagrange could not create a download in the selected folder.")
+            ?: throw PortableStorageUnavailableException("tomeward could not create a download in the selected folder.")
         return PortableDownloadTarget(
             treeUri = requireNotNull(selection.treeUri),
             storageRootUri = rootUri.toString(),

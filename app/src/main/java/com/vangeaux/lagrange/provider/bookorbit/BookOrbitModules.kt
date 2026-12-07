@@ -1,9 +1,9 @@
-package com.vangeaux.lagrange.provider.bookorbit
+package com.treypage.tomeward.provider.tomeward
 
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.*
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.*
 
-class BookOrbitModuleSet(private val source: BookOrbitDataSource) {
+class TomeWardModuleSet(private val source: TomeWardDataSource) {
     val modules: ProviderModules = ProviderModules(
         serverSelection = object : ServerSelectionModule {
             override suspend fun getServerUrl() = source.getServerUrl()
@@ -118,7 +118,7 @@ class BookOrbitModuleSet(private val source: BookOrbitDataSource) {
             override suspend fun pendingMutationCount() = source.pendingAnnotationMutationCount()
             override suspend fun syncPendingMutations() = source.syncPendingAnnotationMutations()
         },
-        epubBookmarks = BookOrbitEpubBookmarkModule(source as? BookOrbitAuthenticatedJsonRequestExecutor),
+        epubBookmarks = TomeWardEpubBookmarkModule(source as? TomeWardAuthenticatedJsonRequestExecutor),
         achievements = object : AchievementModule { override suspend fun loadAchievements() = source.loadAchievements() },
         statistics = object : StatisticsModule { override suspend fun loadUserStatistics() = source.loadUserStatistics() },
         cache = object : CacheModule {

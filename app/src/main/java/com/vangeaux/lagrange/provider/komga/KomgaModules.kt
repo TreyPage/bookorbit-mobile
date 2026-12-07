@@ -1,7 +1,7 @@
-package com.vangeaux.lagrange.provider.komga
+package com.treypage.tomeward.provider.komga
 
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.*
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.*
 
 import android.content.Context
 import android.webkit.CookieManager
@@ -10,7 +10,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 
-import com.vangeaux.lagrange.*
+import com.treypage.tomeward.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -319,7 +319,7 @@ private class KomgaCredentialStore(context: Context) {
 
     private companion object {
         const val AUTH_KEY = "encrypted_basic_auth"
-        const val KEY_ALIAS = "lagrange_komga_auth"
+        const val KEY_ALIAS = "tomeward_komga_auth"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_IV_LENGTH = 12
@@ -1155,7 +1155,7 @@ class KomgaReadingProgressModuleImpl(
         val payload = if (hasLocator) {
             JSONObject()
                 .put("modified", Instant.now().toString())
-                .put("device", JSONObject().put("id", "lagrange-android").put("name", "Lagrange Android"))
+                .put("device", JSONObject().put("id", "tomeward-android").put("name", "tomeward Android"))
                 .put("locator", position)
         } else {
             position

@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import android.webkit.WebResourceResponse
@@ -11,7 +11,7 @@ import java.util.UUID
 
 private const val EPUB_ASSET_DOMAIN = "appassets.androidplatform.net"
 private const val EPUB_ASSET_PATH = "/"
-private const val EPUB_RENDERED_DOCUMENT_PATH = "/_bookorbit-reader/"
+private const val EPUB_RENDERED_DOCUMENT_PATH = "/_tomeward-reader/"
 private const val MAX_RENDERED_DOCUMENTS = 4
 
 internal class EpubWebViewAssetSession(context: Context, rootDir: File) {

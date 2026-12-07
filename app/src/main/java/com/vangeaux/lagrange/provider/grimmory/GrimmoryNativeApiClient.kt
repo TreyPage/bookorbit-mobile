@@ -1,9 +1,9 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.AuthenticationRequiredException
-import com.vangeaux.lagrange.UserFacingException
-import com.vangeaux.lagrange.normalizeServerUrl
-import com.vangeaux.lagrange.core.AuthenticatedMediaModule
+import com.treypage.tomeward.AuthenticationRequiredException
+import com.treypage.tomeward.UserFacingException
+import com.treypage.tomeward.normalizeServerUrl
+import com.treypage.tomeward.core.AuthenticatedMediaModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull

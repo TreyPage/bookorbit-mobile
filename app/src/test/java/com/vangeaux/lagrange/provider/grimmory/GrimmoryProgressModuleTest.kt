@@ -1,12 +1,12 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.BookFileOption
-import com.vangeaux.lagrange.BookReadStatus
-import com.vangeaux.lagrange.BookSummary
-import com.vangeaux.lagrange.AudioProgressPosition
-import com.vangeaux.lagrange.MediaKind
-import com.vangeaux.lagrange.epubProgressLocatorJsonWithCfi
-import com.vangeaux.lagrange.core.AuthenticatedMediaModule
+import com.treypage.tomeward.BookFileOption
+import com.treypage.tomeward.BookReadStatus
+import com.treypage.tomeward.BookSummary
+import com.treypage.tomeward.AudioProgressPosition
+import com.treypage.tomeward.MediaKind
+import com.treypage.tomeward.epubProgressLocatorJsonWithCfi
+import com.treypage.tomeward.core.AuthenticatedMediaModule
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse

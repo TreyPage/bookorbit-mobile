@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 
 
@@ -16,9 +16,9 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import java.io.IOException
 import java.util.concurrent.TimeUnit
-import com.vangeaux.lagrange.provider.resolveProviderBackgroundCacheModule
-import com.vangeaux.lagrange.provider.resolveProviderBookCatalogModule
-import com.vangeaux.lagrange.provider.resolveProviderRepository
+import com.treypage.tomeward.provider.resolveProviderBackgroundCacheModule
+import com.treypage.tomeward.provider.resolveProviderBookCatalogModule
+import com.treypage.tomeward.provider.resolveProviderRepository
 
 data class OfflineCacheBatchResult(
     val nextIndex: Int?,
@@ -244,8 +244,8 @@ class OfflineCacheSyncWorker(
     }
 
     companion object {
-        private const val TAG = "bookorbit-offline-cache-sync"
-        private const val WORK_NAME = "bookorbit-offline-cache-sync"
+        private const val TAG = "tomeward-offline-cache-sync"
+        private const val WORK_NAME = "tomeward-offline-cache-sync"
         private const val KEY_SERVER_URL = "server-url"
         private const val KEY_PROFILE_ID = "profile-id"
         private const val KEY_LIBRARY_IDS = "library-ids"
@@ -408,7 +408,7 @@ class OfflineCacheAutoRefreshWorker(
 }
 
 object OfflineCacheScheduler {
-    private const val PERIODIC_WORK_NAME = "bookorbit-offline-cache-auto-refresh"
+    private const val PERIODIC_WORK_NAME = "tomeward-offline-cache-auto-refresh"
 
     fun reconfigure(context: Context) {
         val workManager = WorkManager.getInstance(context)

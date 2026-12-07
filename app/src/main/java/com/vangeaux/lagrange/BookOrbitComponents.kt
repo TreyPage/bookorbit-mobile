@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun BookOrbitTopBar(
+internal fun TomeWardTopBar(
     title: String,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
@@ -54,12 +54,12 @@ internal fun BookOrbitTopBar(
                     Image(
                         painter = painterResource(
                             if (LocalColorEinkTheme.current) {
-                                R.drawable.ic_lagrange_color_eink
+                                R.drawable.ic_tomeward_color_eink
                             } else {
                                 R.drawable.ic_launcher_foreground
                             }
                         ),
-                        contentDescription = stringResource(R.string.cd_lagrange_logo),
+                        contentDescription = stringResource(R.string.cd_tomeward_logo),
                         modifier = Modifier.size(28.dp)
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {

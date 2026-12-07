@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange.core
+package com.treypage.tomeward.core
 
-import com.vangeaux.lagrange.BookSummary
-import com.vangeaux.lagrange.ReaderLaunchMode
-import com.vangeaux.lagrange.ReaderState
+import com.treypage.tomeward.BookSummary
+import com.treypage.tomeward.ReaderLaunchMode
+import com.treypage.tomeward.ReaderState
 
 data class ActiveReaderSession(
     val serverUrl: String,
@@ -20,7 +20,7 @@ data class ActiveReaderSession(
  * Provider-neutral persistence for the active reader session.
  *
  * Remote reader preparation and progress hydration remain provider capabilities;
- * the lifecycle record itself belongs to the shared Lagrange application.
+ * the lifecycle record itself belongs to the shared tomeward application.
  */
 interface ReaderLifecycleModule {
     suspend fun saveActiveReader(

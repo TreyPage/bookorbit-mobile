@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange.provider.komga
+package com.treypage.tomeward.provider.komga
 
-import com.vangeaux.lagrange.*
+import com.treypage.tomeward.*
 
-import com.vangeaux.lagrange.*
+import com.treypage.tomeward.*
 import java.io.File
 
 interface KomgaAuthModule {

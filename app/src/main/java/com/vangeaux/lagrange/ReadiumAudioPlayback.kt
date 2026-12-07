@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.annotation.StringRes
 
@@ -47,7 +47,7 @@ import com.google.common.collect.ImmutableList
 import java.io.File
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
-import com.vangeaux.lagrange.provider.resolveActiveProviderAuthenticatedMediaModule
+import com.treypage.tomeward.provider.resolveActiveProviderAuthenticatedMediaModule
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
@@ -88,14 +88,14 @@ import kotlin.coroutines.resume
 internal const val AUDIO_OPEN_CANCELLED_MESSAGE = "Audiobook opening was cancelled."
 internal const val AUDIO_SEEK_BACK_INCREMENT_MS = 10_000L
 internal const val AUDIO_SEEK_FORWARD_INCREMENT_MS = 30_000L
-internal const val AUDIO_SEEK_BACK_SESSION_ACTION = "com.vangeaux.lagrange.AUDIO_SEEK_BACK_10"
-internal const val AUDIO_SEEK_BACK_30_SESSION_ACTION = "com.vangeaux.lagrange.AUDIO_SEEK_BACK_30"
-internal const val AUDIO_SEEK_FORWARD_SESSION_ACTION = "com.vangeaux.lagrange.AUDIO_SEEK_FORWARD_30"
+internal const val AUDIO_SEEK_BACK_SESSION_ACTION = "com.treypage.tomeward.AUDIO_SEEK_BACK_10"
+internal const val AUDIO_SEEK_BACK_30_SESSION_ACTION = "com.treypage.tomeward.AUDIO_SEEK_BACK_30"
+internal const val AUDIO_SEEK_FORWARD_SESSION_ACTION = "com.treypage.tomeward.AUDIO_SEEK_FORWARD_30"
 private const val AUDIO_SERVICE_BIND_TIMEOUT_MILLIS = 10_000L
 private const val AUDIO_ENGINE_PREPARATION_TIMEOUT_MILLIS = 30_000L
 private const val READALONG_SESSION_PREFIX = "epub-readalong:"
-private const val READALONG_PREVIOUS_ACTION = "com.vangeaux.lagrange.READALONG_PREVIOUS"
-private const val READALONG_NEXT_ACTION = "com.vangeaux.lagrange.READALONG_NEXT"
+private const val READALONG_PREVIOUS_ACTION = "com.treypage.tomeward.READALONG_PREVIOUS"
+private const val READALONG_NEXT_ACTION = "com.treypage.tomeward.READALONG_NEXT"
 
 internal val audiobookSeekBackSessionCommand = SessionCommand(
     AUDIO_SEEK_BACK_SESSION_ACTION,
@@ -595,7 +595,7 @@ internal class AudiobookMediaSessionCallback(
 }
 
 @OptIn(ExperimentalReadiumApi::class)
-internal typealias BookOrbitAudioNavigator = AudioNavigator<ExoPlayerSettings, ExoPlayerPreferences>
+internal typealias TomeWardAudioNavigator = AudioNavigator<ExoPlayerSettings, ExoPlayerPreferences>
 
 internal data class AudiobookMediaItemSpec(
     val fileId: String,
@@ -647,7 +647,7 @@ internal fun buildAudiobookMediaItemSpecs(files: List<BookFileOption>): List<Aud
 
 internal fun buildAudiobookMediaItems(
     files: List<BookFileOption>,
-    packageName: String = "com.vangeaux.lagrange"
+    packageName: String = "com.treypage.tomeward"
 ): List<MediaItem> =
     buildAudiobookMediaItemSpecs(files).map { spec ->
         val metadataBuilder = androidx.media3.common.MediaMetadata.Builder()
@@ -1078,7 +1078,7 @@ internal sealed interface AudioPlaybackEngine {
 
     data class Readium(
         val publication: Publication,
-        val navigator: BookOrbitAudioNavigator,
+        val navigator: TomeWardAudioNavigator,
         override val player: Player
     ) : AudioPlaybackEngine {
         override fun close() {
@@ -1315,7 +1315,7 @@ class ReadiumAudioPlaybackService : MediaLibraryService() {
         AudiobookMediaSessionCallback(applicationContext) { this }
     }
     private var idlePlayer: ExoPlayer? = null
-    internal var librarySessionPlayer: LagrangeLibrarySessionPlayer? = null
+    internal var librarySessionPlayer: tomewardLibrarySessionPlayer? = null
     internal var mediaLibrarySession: MediaLibrarySession? = null
 
     private fun ensureLibrarySession(): MediaLibrarySession {
@@ -1327,7 +1327,7 @@ class ReadiumAudioPlaybackService : MediaLibraryService() {
             .setSeekForwardIncrementMs(AUDIO_SEEK_FORWARD_INCREMENT_MS)
             .build()
             .also { idlePlayer = it }
-        val forwarding = LagrangeLibrarySessionPlayer(
+        val forwarding = tomewardLibrarySessionPlayer(
             fallbackPlayer,
             ::activeFallbackMediaMetadata,
             sessionProvider = ::activeSession,
@@ -1386,7 +1386,7 @@ class ReadiumAudioPlaybackService : MediaLibraryService() {
             )
             try {
                 val librarySession = ensureLibrarySession()
-                val wrappedPlayer = LagrangeLibrarySessionPlayer(
+                val wrappedPlayer = tomewardLibrarySessionPlayer(
                     engine.player,
                     ::activeFallbackMediaMetadata,
                     sessionProvider = ::activeSession,
@@ -1464,7 +1464,7 @@ class ReadiumAudioPlaybackService : MediaLibraryService() {
             mutableSession.value?.let { current ->
                 idlePlayer?.let { fallback ->
                     fallback.clearMediaItems()
-                    val wrappedFallback = LagrangeLibrarySessionPlayer(
+                    val wrappedFallback = tomewardLibrarySessionPlayer(
                         fallback,
                         ::activeFallbackMediaMetadata,
                         sessionProvider = ::activeSession,
@@ -1643,8 +1643,8 @@ class ReadiumAudioPlaybackService : MediaLibraryService() {
     }
 
     companion object {
-        internal const val SERVICE_INTERFACE = "com.vangeaux.lagrange.READIUM_AUDIO_PLAYBACK"
-        internal const val LIBRARY_SESSION_ID = "lagrange-audiobook-library"
+        internal const val SERVICE_INTERFACE = "com.treypage.tomeward.READIUM_AUDIO_PLAYBACK"
+        internal const val LIBRARY_SESSION_ID = "tomeward-audiobook-library"
 
         internal fun start(application: Application) {
             application.startService(serviceIntent(application))

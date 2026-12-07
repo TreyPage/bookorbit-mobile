@@ -1,15 +1,15 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
 import android.content.Context
-import com.vangeaux.lagrange.*
+import com.treypage.tomeward.*
 import okhttp3.OkHttpClient
 
 /** Native Grimmory transport. Core-owned persistence remains in the legacy data-source delegate. */
 internal class GrimmoryRepository private constructor(
-    private val delegate: BookOrbitRepository,
+    private val delegate: TomeWardRepository,
     context: Context
-) : BookOrbitDataSource by delegate, ProfileSessionAware {
-    constructor(context: Context) : this(BookOrbitRepository(context), context)
+) : TomeWardDataSource by delegate, ProfileSessionAware {
+    constructor(context: Context) : this(TomeWardRepository(context), context)
 
     internal val appContext = context.applicationContext
     internal val auth = GrimmoryAuthModuleImpl(appContext)
@@ -42,7 +42,7 @@ internal class GrimmoryRepository private constructor(
         if (localOnly) delegate.restoreActiveReaderState(localOnly = true) else null
 
     override suspend fun restoreActiveReaderState(
-        session: com.vangeaux.lagrange.core.ActiveReaderSession,
+        session: com.treypage.tomeward.core.ActiveReaderSession,
         localOnly: Boolean
     ): ReaderState? = if (localOnly) delegate.restoreActiveReaderState(session, localOnly = true) else null
 

@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.BookCatalogModule
-import com.vangeaux.lagrange.core.CollectionCatalogModule
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.BookCatalogModule
+import com.treypage.tomeward.core.CollectionCatalogModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

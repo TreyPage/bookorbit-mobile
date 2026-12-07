@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 sealed interface AppScreen {
     data object Loading : AppScreen
@@ -43,9 +43,9 @@ data class ServerSignInState(
 )
 
 data class OidcSignInState(
-    val providers: List<BookOrbitOidcProvider> = emptyList(),
+    val providers: List<TomeWardOidcProvider> = emptyList(),
     val isLoading: Boolean = false,
     val isExchanging: Boolean = false,
-    val transaction: BookOrbitOidcTransaction? = null,
+    val transaction: TomeWardOidcTransaction? = null,
     val error: String? = null
 )

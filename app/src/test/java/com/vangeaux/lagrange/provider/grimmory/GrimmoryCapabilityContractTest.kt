@@ -1,7 +1,7 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
-import com.vangeaux.lagrange.UserFacingException
-import com.vangeaux.lagrange.UserFacingReason
+import com.treypage.tomeward.UserFacingException
+import com.treypage.tomeward.UserFacingReason
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,11 +16,11 @@ class GrimmoryCapabilityContractTest {
         assertTrue(features.extendedReadingStatuses)
         assertEquals(
             listOf(
-                com.vangeaux.lagrange.BookReadStatus.UNREAD,
-                com.vangeaux.lagrange.BookReadStatus.READING,
-                com.vangeaux.lagrange.BookReadStatus.REREADING,
-                com.vangeaux.lagrange.BookReadStatus.READ,
-                com.vangeaux.lagrange.BookReadStatus.ABANDONED
+                com.treypage.tomeward.BookReadStatus.UNREAD,
+                com.treypage.tomeward.BookReadStatus.READING,
+                com.treypage.tomeward.BookReadStatus.REREADING,
+                com.treypage.tomeward.BookReadStatus.READ,
+                com.treypage.tomeward.BookReadStatus.ABANDONED
             ),
             features.readingStatusOptions
         )

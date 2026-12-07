@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import android.util.Base64
@@ -21,12 +21,12 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import com.vangeaux.lagrange.provider.resolveProviderBookCatalogModule
-import com.vangeaux.lagrange.provider.resolveProviderBookDetailModule
-import com.vangeaux.lagrange.provider.resolveProviderLibraryModule
-import com.vangeaux.lagrange.provider.resolveProviderLoginModule
-import com.vangeaux.lagrange.provider.resolveProviderRepository
-import com.vangeaux.lagrange.provider.resolveProviderSessionModule
+import com.treypage.tomeward.provider.resolveProviderBookCatalogModule
+import com.treypage.tomeward.provider.resolveProviderBookDetailModule
+import com.treypage.tomeward.provider.resolveProviderLibraryModule
+import com.treypage.tomeward.provider.resolveProviderLoginModule
+import com.treypage.tomeward.provider.resolveProviderRepository
+import com.treypage.tomeward.provider.resolveProviderSessionModule
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +57,7 @@ internal fun automaticDownloadSessionDisposition(
 }
 
 private suspend fun resolveAutomaticDownloadSession(
-    repository: BookOrbitDataSource
+    repository: TomeWardDataSource
 ): SessionState {
     val loginModule = resolveProviderLoginModule(repository)
     val current = loginModule.getSessionState()

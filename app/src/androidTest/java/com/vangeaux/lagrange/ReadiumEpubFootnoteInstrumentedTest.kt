@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import android.os.SystemClock
@@ -26,9 +26,9 @@ class ReadiumEpubFootnoteInstrumentedTest {
     @Test
     fun tappingNoterefShowsNoteAndKeepsCurrentPosition() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val epub = File(context.cacheDir, "lagrange-footnote-instrumented.epub")
+        val epub = File(context.cacheDir, "tomeward-footnote-instrumented.epub")
         InstrumentationRegistry.getInstrumentation().context
-            .assets.open("Lagrange-Footnote-Test.epub").use { input ->
+            .assets.open("tomeward-Footnote-Test.epub").use { input ->
             epub.outputStream().use(input::copyTo)
         }
         val readerKey = "instrumented-footnote-${System.nanoTime()}"

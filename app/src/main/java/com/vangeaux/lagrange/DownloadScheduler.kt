@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.provider.*
+import com.treypage.tomeward.provider.*
 
-import com.vangeaux.lagrange.core.DownloadModule
+import com.treypage.tomeward.core.DownloadModule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -98,7 +98,7 @@ internal interface DownloadScheduler {
 internal class InProcessDownloadScheduler(
     private val downloadModule: DownloadModule
 ) : DownloadScheduler {
-    constructor(repository: BookOrbitDataSource) : this(resolveProviderDownloadModule(repository))
+    constructor(repository: TomeWardDataSource) : this(resolveProviderDownloadModule(repository))
 
     private data class PendingDownload(
         val serverUrl: String,

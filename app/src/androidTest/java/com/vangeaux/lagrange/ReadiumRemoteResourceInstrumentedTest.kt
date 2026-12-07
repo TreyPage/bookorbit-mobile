@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -186,7 +186,7 @@ class ReadiumRemoteResourceInstrumentedTest {
         server.dispatcher = rangeDispatcher(content)
         server.start()
         try {
-            val application = ApplicationProvider.getApplicationContext<BookOrbitApplication>()
+            val application = ApplicationProvider.getApplicationContext<TomeWardApplication>()
             val url = requireNotNull(
                 AbsoluteUrl(server.url("/api/v1/books/files/42/serve").toString())
             )

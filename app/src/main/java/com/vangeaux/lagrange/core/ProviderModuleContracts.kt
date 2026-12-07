@@ -1,6 +1,6 @@
-package com.vangeaux.lagrange.core
+package com.treypage.tomeward.core
 
-import com.vangeaux.lagrange.*
+import com.treypage.tomeward.*
 import java.io.File
 
 interface ServerSelectionModule {

@@ -1,20 +1,20 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
 import android.content.Context
 import android.webkit.CookieManager
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import com.vangeaux.lagrange.AuthenticatedAccountPrincipal
-import com.vangeaux.lagrange.AuthenticatedAccountScopeStore
-import com.vangeaux.lagrange.R
-import com.vangeaux.lagrange.ServerCheckResult
-import com.vangeaux.lagrange.ServerProfileStore
-import com.vangeaux.lagrange.SessionState
-import com.vangeaux.lagrange.UserFacingException
-import com.vangeaux.lagrange.authenticatedAccountPrincipal
-import com.vangeaux.lagrange.normalizeServerUrl
-import com.vangeaux.lagrange.providerErrorMessage
+import com.treypage.tomeward.AuthenticatedAccountPrincipal
+import com.treypage.tomeward.AuthenticatedAccountScopeStore
+import com.treypage.tomeward.R
+import com.treypage.tomeward.ServerCheckResult
+import com.treypage.tomeward.ServerProfileStore
+import com.treypage.tomeward.SessionState
+import com.treypage.tomeward.UserFacingException
+import com.treypage.tomeward.authenticatedAccountPrincipal
+import com.treypage.tomeward.normalizeServerUrl
+import com.treypage.tomeward.providerErrorMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -392,7 +392,7 @@ private class KavitaCredentialStore(context: Context) {
     }
 
     private companion object {
-        const val KEY_ALIAS = "lagrange_kavita_auth"
+        const val KEY_ALIAS = "tomeward_kavita_auth"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_IV_LENGTH = 12

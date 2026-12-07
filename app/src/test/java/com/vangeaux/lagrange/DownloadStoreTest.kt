@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import java.io.File
 import java.nio.file.Files
@@ -68,7 +68,7 @@ class DownloadStoreTest {
             title = "Portable book",
             localPath = "content://downloads/document/card%3Abook.epub",
             storageTreeUri = "content://downloads/tree/card%3ABooks",
-            storageRootUri = "content://downloads/document/card%3ABooks%2FLagrange",
+            storageRootUri = "content://downloads/document/card%3ABooks%2Ftomeward",
             mediaKind = MediaKind.EPUB,
             sizeBytes = 1234L
         )
@@ -218,7 +218,7 @@ class DownloadStoreTest {
     }
 
     @Test
-    fun `downloadTarget preserves all BookOrbit comic archive extensions`() {
+    fun `downloadTarget preserves all TomeWard comic archive extensions`() {
         val filesDir = Files.createTempDirectory("download-store-comic-target").toFile()
         val store = DownloadStore(filesDir)
 

@@ -1,10 +1,10 @@
-package com.vangeaux.lagrange.epubtts
+package com.treypage.tomeward.epubtts
 
 import android.content.Context
-import com.vangeaux.lagrange.EpubTtsAccountSession
-import com.vangeaux.lagrange.EpubTtsPlaybackService
-import com.vangeaux.lagrange.EpubTtsRequestSession
-import com.vangeaux.lagrange.core.EpubTtsModule
+import com.treypage.tomeward.EpubTtsAccountSession
+import com.treypage.tomeward.EpubTtsPlaybackService
+import com.treypage.tomeward.EpubTtsRequestSession
+import com.treypage.tomeward.core.EpubTtsModule
 
 /** Application implementation of the provider-neutral EPUB TTS capability. */
 object EpubTtsModuleImpl : EpubTtsModule {

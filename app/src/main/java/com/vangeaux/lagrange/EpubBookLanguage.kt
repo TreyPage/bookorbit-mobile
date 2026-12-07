@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import java.util.Locale
@@ -54,10 +54,10 @@ internal fun epubDocumentLanguageScript(override: String?): String {
           var XML = 'http://www.w3.org/XML/1998/namespace';
           [document.documentElement, document.body].forEach(function(el) {
             if (!el) return;
-            var saved = el.__lagrangeLang;
+            var saved = el.__tomewardLang;
             if (lang !== null) {
               if (!saved) {
-                saved = el.__lagrangeLang = {
+                saved = el.__tomewardLang = {
                   lang: el.getAttribute('lang'),
                   xml: el.getAttributeNS(XML, 'lang')
                 };
@@ -67,7 +67,7 @@ internal fun epubDocumentLanguageScript(override: String?): String {
             } else if (saved) {
               if (saved.lang === null) el.removeAttribute('lang'); else el.setAttribute('lang', saved.lang);
               if (saved.xml === null) el.removeAttributeNS(XML, 'lang'); else el.setAttributeNS(XML, 'xml:lang', saved.xml);
-              delete el.__lagrangeLang;
+              delete el.__tomewardLang;
             }
           });
         })($tag);

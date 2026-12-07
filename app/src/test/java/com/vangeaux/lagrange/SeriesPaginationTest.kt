@@ -1,6 +1,6 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
-import com.vangeaux.lagrange.provider.komga.komgaSeriesCatalogPage
+import com.treypage.tomeward.provider.komga.komgaSeriesCatalogPage
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

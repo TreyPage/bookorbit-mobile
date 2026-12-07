@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.Manifest
 import android.os.Build
@@ -1543,7 +1543,7 @@ internal fun NativeLibraryBrowserScreen(
         context.startActivity(
             Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse("https://github.com/van-geaux/lagrange-reader/wiki/FAQ")
+                Uri.parse("https://github.com/treypage/tomeward-reader/wiki/FAQ")
             )
         )
     }
@@ -2667,7 +2667,7 @@ private fun BrowserTopBar(
     onTitleClick: (() -> Unit)? = null,
     titleContent: (@Composable () -> Unit)? = null
 ) {
-    BookOrbitTopBar(
+    TomeWardTopBar(
         title = title,
         showBrand = showBrand,
         onTitleClick = onTitleClick,
@@ -7901,11 +7901,11 @@ private fun AboutScreen(
                 TextButton(onClick = { openLink("https://github.com/TreyPage/tomeward-mobile") }) {
                     Text(stringResource(R.string.settings_about_link_github))
                 }
-                TextButton(onClick = { openLink("https://github.com/van-geaux/lagrange-reader") }) {
+                TextButton(onClick = { openLink("https://github.com/treypage/tomeward-reader") }) {
                     Text(stringResource(R.string.settings_about_link_upstream))
                 }
-                TextButton(onClick = { openLink("https://github.com/bookorbit/bookorbit") }) {
-                    Text(stringResource(R.string.settings_about_link_bookorbit))
+                TextButton(onClick = { openLink("https://github.com/tomeward/tomeward") }) {
+                    Text(stringResource(R.string.settings_about_link_tomeward))
                 }
                 TextButton(onClick = { openLink("https://readium.org/") }) {
                     Text(stringResource(R.string.settings_about_link_readium))
@@ -9479,13 +9479,13 @@ private fun HomeSeriesSectionScreen(
         }.distinctBy { it.id to it.fileId }
         sourceBooks = homeSeriesSeeAllSourceBooks(section, books, loadedBooks)
     }
-    val preferBookOrbitImportSequence =
+    val preferTomeWardImportSequence =
         section == HomeSection.RECENTLY_ADDED_SERIES && !state.homeShelves.isServerProvided
-    val fallbackSeries = remember(sourceBooks, section, preferBookOrbitImportSequence) {
+    val fallbackSeries = remember(sourceBooks, section, preferTomeWardImportSequence) {
         homeSeriesSummaries(
             books = sourceBooks,
             useUpdatedAt = section == HomeSection.RECENTLY_UPDATED_SERIES,
-            preferBookOrbitImportSequence = preferBookOrbitImportSequence
+            preferTomeWardImportSequence = preferTomeWardImportSequence
         )
     }
     val series = if (
@@ -9497,7 +9497,7 @@ private fun HomeSeriesSectionScreen(
             series = authoritativeSeries!!,
             books = books,
             limit = Int.MAX_VALUE,
-            preferBookOrbitImportSequence = preferBookOrbitImportSequence
+            preferTomeWardImportSequence = preferTomeWardImportSequence
         )
     } else {
         authoritativeSeries ?: fallbackSeries
@@ -14520,13 +14520,13 @@ internal fun librarySeriesCount(
 internal fun homeSeriesSummaries(
     books: List<BookSummary>,
     useUpdatedAt: Boolean,
-    preferBookOrbitImportSequence: Boolean = false
+    preferTomeWardImportSequence: Boolean = false
 ): List<SeriesSummary> {
     val grouped = books
         .filter { !it.seriesName.isNullOrBlank() }
         .groupBy { it.seriesId ?: it.seriesName.orEmpty() }
     return grouped.mapNotNull { (seriesKey, members) ->
-        val introductionOrder = seriesIntroductionOrder(members, preferBookOrbitImportSequence)
+        val introductionOrder = seriesIntroductionOrder(members, preferTomeWardImportSequence)
         val representative = (
             if (useUpdatedAt) {
                 members.maxByOrNull { it.updatedAtMillis ?: 0L }
@@ -14572,13 +14572,13 @@ internal fun homeSeriesPreview(
     series: List<SeriesSummary>,
     books: List<BookSummary>? = null,
     limit: Int = HOME_PREVIEW_LIMIT,
-    preferBookOrbitImportSequence: Boolean = false
+    preferTomeWardImportSequence: Boolean = false
 ): List<SeriesSummary> {
     val uniqueSeries = series.groupBy { it.id }
         .values
         .mapNotNull { entries -> entries.maxByOrNull { it.lastAddedAtMillis ?: 0L } }
     val introductionOrderBySeries = books?.let { sourceBooks ->
-        seriesIntroductionOrdersByKey(sourceBooks, preferBookOrbitImportSequence)
+        seriesIntroductionOrdersByKey(sourceBooks, preferTomeWardImportSequence)
     }.orEmpty()
     return uniqueSeries
         .mapNotNull { summary ->
@@ -14604,12 +14604,12 @@ internal fun homeSeriesShelfItems(
     series: List<SeriesSummary>,
     books: List<BookSummary>,
     limit: Int = Int.MAX_VALUE,
-    preferBookOrbitImportSequence: Boolean = false
+    preferTomeWardImportSequence: Boolean = false
 ): List<Pair<String, BookSummary>> = homeSeriesPreview(
     enrichSeriesCoverAspects(enrichSeriesAvailableFormats(series, books), books),
     books = books,
     limit = limit,
-    preferBookOrbitImportSequence = preferBookOrbitImportSequence
+    preferTomeWardImportSequence = preferTomeWardImportSequence
 ).map { item -> item.name to item.asShelfBook() }
 
 private data class SeriesIntroductionOrder(
@@ -14621,9 +14621,9 @@ private fun BookSummary.bookOrbitImportSequence(): Long? = id.toLongOrNull()?.ta
 
 private fun seriesIntroductionOrder(
     members: List<BookSummary>,
-    preferBookOrbitImportSequence: Boolean
+    preferTomeWardImportSequence: Boolean
 ): SeriesIntroductionOrder = SeriesIntroductionOrder(
-    importSequence = if (preferBookOrbitImportSequence) {
+    importSequence = if (preferTomeWardImportSequence) {
         members.mapNotNull(BookSummary::bookOrbitImportSequence).minOrNull()
     } else {
         null
@@ -14633,7 +14633,7 @@ private fun seriesIntroductionOrder(
 
 private fun seriesIntroductionOrdersByKey(
     books: List<BookSummary>,
-    preferBookOrbitImportSequence: Boolean
+    preferTomeWardImportSequence: Boolean
 ): Map<String, SeriesIntroductionOrder> {
     val membersByKey = mutableMapOf<String, MutableList<BookSummary>>()
     books.forEach { book ->
@@ -14644,7 +14644,7 @@ private fun seriesIntroductionOrdersByKey(
         keys.forEach { key -> membersByKey.getOrPut(key) { mutableListOf() }.add(book) }
     }
     return membersByKey.mapValues { (_, members) ->
-        seriesIntroductionOrder(members, preferBookOrbitImportSequence)
+        seriesIntroductionOrder(members, preferTomeWardImportSequence)
     }
 }
 

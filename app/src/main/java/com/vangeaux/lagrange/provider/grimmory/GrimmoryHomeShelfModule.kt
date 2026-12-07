@@ -1,7 +1,7 @@
-package com.vangeaux.lagrange.provider.grimmory
+package com.treypage.tomeward.provider.grimmory
 
 import android.util.Log
-import com.vangeaux.lagrange.*
+import com.treypage.tomeward.*
 import kotlinx.coroutines.CancellationException
 import org.json.JSONArray
 import org.json.JSONObject

@@ -1,4 +1,4 @@
-package com.vangeaux.lagrange
+package com.treypage.tomeward
 
 import android.content.Context
 import androidx.annotation.StringRes
@@ -232,7 +232,7 @@ data class BookSummary(
 
 /**
  * Completed multipart audiobook files remain separate download records, but Local books exposes
- * the BookOrbit book as one logical entry. Preserve input order so the repository can choose the
+ * the TomeWard book as one logical entry. Preserve input order so the repository can choose the
  * authoritative/most useful representative before applying this projection.
  */
 internal fun logicalLocalBooks(books: List<BookSummary>): List<BookSummary> {
@@ -735,7 +735,7 @@ internal fun BookAnnotation.toBookSummary(context: Context? = null): BookSummary
             ?: "Unknown book",
         author = author,
         format = format,
-        mediaKind = BookOrbitPayloadParser.inferMediaKind(format, bookTitle),
+        mediaKind = TomeWardPayloadParser.inferMediaKind(format, bookTitle),
         progressPageIndex = pageno?.coerceAtLeast(0)
     )
 }

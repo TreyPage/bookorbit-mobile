@@ -1,8 +1,8 @@
-package com.vangeaux.lagrange.provider.kavita
+package com.treypage.tomeward.provider.kavita
 
-import com.vangeaux.lagrange.*
-import com.vangeaux.lagrange.core.ReadingProgressModule
-import com.vangeaux.lagrange.core.ReadingStatusModule
+import com.treypage.tomeward.*
+import com.treypage.tomeward.core.ReadingProgressModule
+import com.treypage.tomeward.core.ReadingStatusModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
