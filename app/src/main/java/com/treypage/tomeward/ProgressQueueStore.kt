@@ -120,7 +120,7 @@ class ProgressQueueStore private constructor(
             )
         }
         file.parentFile?.mkdirs()
-        file.writeText(array.toString())
+        file.writeDurableText(array.toString())
     }
 
     private fun compact(items: List<ProgressUpdate>): List<ProgressUpdate> {

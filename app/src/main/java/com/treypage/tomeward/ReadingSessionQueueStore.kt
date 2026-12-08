@@ -76,7 +76,7 @@ internal class ReadingSessionQueueStore private constructor(
             )
         }
         file.parentFile?.mkdirs()
-        file.writeText(array.toString())
+        file.writeDurableText(array.toString())
     }
 
     private fun JSONObject.toPayload(): ReadingSessionPayload? {
