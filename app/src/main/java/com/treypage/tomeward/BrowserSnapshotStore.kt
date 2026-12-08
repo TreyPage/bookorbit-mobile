@@ -332,7 +332,7 @@ class BrowserSnapshotStore private constructor(
             })
         }
         file.parentFile?.mkdirs()
-        file.writeText(root.toString())
+        file.writeDurableText(root.toString())
     }
 
     private fun JSONArray?.toLibraries(): List<LibrarySummary> {
