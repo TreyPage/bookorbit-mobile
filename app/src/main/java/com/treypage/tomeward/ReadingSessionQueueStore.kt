@@ -48,7 +48,7 @@ internal class ReadingSessionQueueStore private constructor(
 
     private fun readUnlocked(): List<ReadingSessionPayload> {
         if (!file.exists()) return emptyList()
-                val array = JSONArray(file.readText())
+        val array = JSONArray(file.readText())
         return buildList {
             for (index in 0 until array.length()) {
                 array.optJSONObject(index)?.toPayload()?.let(::add)
