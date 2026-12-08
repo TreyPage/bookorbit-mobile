@@ -404,7 +404,7 @@ private fun NativeToolStatus(tool: NativeTool, state: JSONObject) {
 }
 
 @Composable
-internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabilities: NativeServerCapabilities? = null) {
+internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabilities: NativeServerCapabilities? = null, embedded: Boolean = false) {
     val tools = capabilities?.tools ?: NativeTool.entries.toList()
     var showMetadataHealth by remember { mutableStateOf(false) }
     var showChapterAssist by remember { mutableStateOf(false) }
@@ -465,7 +465,7 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
             }
         }
     }
-    NativeServerDialog(stringResource(R.string.native_tools_title), onClose) {
+    NativeServerPageContainer(stringResource(R.string.native_tools_title), onClose, onClose, embedded) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = notifyCompletion, onCheckedChange = { notifyCompletion = it })
             Text(stringResource(R.string.native_tool_notify_visible), modifier = Modifier.weight(1f),
