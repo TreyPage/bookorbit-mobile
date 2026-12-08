@@ -1,5 +1,6 @@
 package com.treypage.tomeward
 
+import androidx.activity.compose.BackHandler
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
@@ -33,6 +34,18 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
 @Composable
+private fun NativeServerPageContainer(title: String, onClose: () -> Unit, onBack: () -> Unit,
+    embedded: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    if (embedded) {
+        BackHandler(onBack = onBack)
+        Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onClose) { Text(stringResource(R.string.browse_back)) }
+            content()
+        }
+    } else NativeServerDialog(title, onClose, onBack, content)
+}
+
+@Composable
 internal fun NativeServerDialog(title: String, onClose: () -> Unit, onBack: () -> Unit = onClose,
     content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)) {
@@ -64,7 +77,7 @@ private fun Throwable.rethrowCancellation() {
 }
 
 @Composable
-internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, imageLoader: (suspend (String) -> ByteArray?)? = null, capabilities: NativeServerCapabilities? = null, initialRequest: Pair<NativeRequestCandidate, NativeRequestMedium>? = null) {
+internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, imageLoader: (suspend (String) -> ByteArray?)? = null, capabilities: NativeServerCapabilities? = null, initialRequest: Pair<NativeRequestCandidate, NativeRequestMedium>? = null, embedded: Boolean = false) {
     val scope = rememberCoroutineScope()
     val resultsListState = rememberLazyListState()
     var title by remember { mutableStateOf(initialRequest?.first?.title.orEmpty()) }
@@ -134,8 +147,8 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, ima
         })
         return
     }
-    NativeServerDialog(stringResource(R.string.native_requests_title), onClose,
-        onBack = { if (selected != null) { if (!busy) clearSelection() } else onClose() }) {
+    val back: () -> Unit = { if (selected != null) { if (!busy) clearSelection() } else onClose() }
+    NativeServerPageContainer(stringResource(R.string.native_requests_title), onClose, back, embedded) {
         if (selected == null) {
             if (busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())

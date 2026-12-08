@@ -1602,8 +1602,6 @@ internal fun NativeLibraryBrowserScreen(
     }
 
     if (nativeServerApi != null && !state.isOfflineSnapshot && !appPreferences.readingFocusMode) {
-        if (showNativeRequests) NativeRequestsDialog(nativeServerApi, onClose = { showNativeRequests = false; nativeInitialRequest = null },
-            imageLoader = catalogImageLoader, capabilities = nativeCapabilities, initialRequest = nativeInitialRequest)
         if (showNativeTools) NativeToolsDialog(nativeServerApi, onClose = { showNativeTools = false }, capabilities = nativeCapabilities)
     }
 
@@ -1864,8 +1862,10 @@ internal fun NativeLibraryBrowserScreen(
         )
     }
 
+    val requestsVisible = showNativeRequests && nativeServerApi != null && !state.isOfflineSnapshot && !appPreferences.readingFocusMode
+    val closeRequests: () -> Unit = { showNativeRequests = false; nativeInitialRequest = null }
     val showBrowserBottomNavigation =
-        !isSearchOpen &&
+        requestsVisible || !isSearchOpen &&
             activeBookGenre == null &&
             activeSeriesGenre == null &&
             selectedAuthor == null
@@ -1873,6 +1873,16 @@ internal fun NativeLibraryBrowserScreen(
     Scaffold(
         topBar = {
             when {
+                requestsVisible -> BrowserTopBar(
+                    title = stringResource(R.string.native_requests_title),
+                    onSearch = {},
+                    showSearchAction = false,
+                    onProfile = { showProfileMenu = true },
+                    profileExpanded = showProfileMenu,
+                    onDismissProfile = { showProfileMenu = false },
+                    onSessionAction = { showProfileMenu = false; onSignOut() },
+                    sessionActionLabel = sessionActionLabel
+                )
                 isSearchOpen -> BrowserTopBar(
                     title = stringResource(R.string.browse_search),
                     navigationIcon = {
@@ -2043,6 +2053,7 @@ internal fun NativeLibraryBrowserScreen(
                     BrowserBottomNavigation(
                         destination = destination,
                         onHome = {
+                            closeRequests()
                             destination = BrowserDestination.HOME
                             query = ""
                             selectedCollection = null
@@ -2051,6 +2062,7 @@ internal fun NativeLibraryBrowserScreen(
                             selectedSeriesKey = null
                         },
                         onLibraries = {
+                            closeRequests()
                             destination = BrowserDestination.LIBRARY
                             showLibraryPicker = state.selectedLibraryId == null
                             libraryTab = LibraryTab.RECOMMENDED
@@ -2060,7 +2072,7 @@ internal fun NativeLibraryBrowserScreen(
                             selectedAuthor = null
                             selectedSeriesKey = null
                         },
-                        onMore = { showMoreMenu = true }
+                        onMore = { closeRequests(); showMoreMenu = true }
                     )
                 }
             }
@@ -2069,6 +2081,11 @@ internal fun NativeLibraryBrowserScreen(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
             when {
+                requestsVisible && nativeServerApi != null -> Box(Modifier.padding(padding).fillMaxSize()) {
+                    NativeRequestsDialog(nativeServerApi, onClose = closeRequests,
+                        imageLoader = catalogImageLoader, capabilities = nativeCapabilities,
+                        initialRequest = nativeInitialRequest, embedded = true)
+                }
                 isSearchOpen -> SearchLayerContent(
                     query = query,
                     onQueryChange = { query = it },
