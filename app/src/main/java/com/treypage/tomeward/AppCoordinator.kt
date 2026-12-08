@@ -888,6 +888,9 @@ class AppCoordinator internal constructor(
                     serverUrl = serverUrl,
                     providerId = providerId,
                     displayName = serverName.trim().ifBlank { serverUrl },
+                    selectedLibraryId = serverProfileStore?.readAll()?.firstOrNull {
+                        it.id == targetProfileId && serverUrlsMatch(it.serverUrl, serverUrl) && it.providerId == providerId
+                    }?.selectedLibraryId,
                     lastUsedAtMillis = System.currentTimeMillis()
                 )
             )
@@ -922,6 +925,24 @@ class AppCoordinator internal constructor(
                 bootstrap()
                 return@launch
             }
+            // A saved active profile can survive an upgrade even when the runtime URL is absent.
+            // Restore that exact profile without clearing its encrypted session or account scope.
+            val activeProfile = serverProfileStore?.active()
+            if (oldServerUrl.isBlank() && activeProfile != null &&
+                targetProfileId == activeProfile.id &&
+                serverUrlsMatch(activeProfile.serverUrl, serverUrl) &&
+                activeProfile.providerId == PROVIDER_TOMEWARD &&
+                providerId == PROVIDER_TOMEWARD
+            ) {
+                repository = repositoryResolver?.invoke(serverUrl, providerId, repository) ?: repository
+                repository.setServerUrl(activeProfile.serverUrl)
+                audioPlaybackReconfigurer?.invoke(repository)
+                serverProfileStore?.markActive(activeProfile.id)
+                activeProfile.selectedLibraryId?.let { repository.setSelectedLibraryId(it) }
+                allowCachedLoginFallback = true
+                bootstrap()
+                return@launch
+            }
             // Remove the old provider's browser composition immediately. Keeping the
             // old Browser screen mounted while the target is validated lets stale
             // catalog/local-book state remain visible during the switch.
@@ -952,7 +973,7 @@ class AppCoordinator internal constructor(
             // token from this request; saving first would preserve the stale token
             // while the user is using another provider.
             runCatching { repository.getSessionState() }
-            providerSessionModule()?.saveCurrentProfileSession()
+            if (oldServerUrl.isNotBlank()) providerSessionModule()?.saveCurrentProfileSession()
             _fullAudioPlayerBook.value = null
             closeAccountBoundPlayback()
             resetTransientState(clearBrowserState = true)
