@@ -979,9 +979,15 @@ private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit
 }
 
 @Composable
-private fun NativeChapterAssistDialog(api: NativeServerApi, onClose: () -> Unit, embedded: Boolean = false) {
+private fun NativeChapterAssistDialog(api: NativeServerApi, onClose: () -> Unit, embedded: Boolean = false, initialBook: NativeChapterBook? = null) {
     val scope = rememberCoroutineScope()
-    var bookId by remember { mutableStateOf("") }
+    var bookId by remember { mutableStateOf(initialBook?.id?.toString().orEmpty()) }
+    var selectedBook by remember { mutableStateOf(initialBook) }
+    var query by remember { mutableStateOf("") }
+    var searchResults by remember { mutableStateOf<List<NativeChapterBook>?>(null) }
+    var searchBusy by remember { mutableStateOf(false) }
+    var searchError by remember { mutableStateOf(false) }
+    var showPicker by remember { mutableStateOf(false) }
     var points by remember { mutableStateOf("0") }
     var discover by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -990,7 +996,54 @@ private fun NativeChapterAssistDialog(api: NativeServerApi, onClose: () -> Unit,
     var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     NativeServerPageContainer(stringResource(R.string.native_chapter_assist), onClose, onClose, embedded) {
         Text(stringResource(R.string.native_metadata_review_only))
-        OutlinedTextField(value = bookId, onValueChange = { bookId = it; results = null }, enabled = !busy,
+        selectedBook?.let { book ->
+            Text(book.title.ifBlank { stringResource(R.string.native_review_unknown) }, style = MaterialTheme.typography.titleMedium)
+            if (book.authors.isNotBlank()) Text(book.authors)
+        }
+        OutlinedButton(enabled = !busy, onClick = { showPicker = true }) {
+            Text(stringResource(R.string.native_chapter_pick_book))
+        }
+        if (showPicker) {
+            AlertDialog(onDismissRequest = { showPicker = false },
+                title = { Text(stringResource(R.string.native_chapter_pick_book)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(query, { query = it.take(500); searchResults = null; searchError = false },
+                            enabled = !searchBusy, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                            label = { Text(stringResource(R.string.native_chapter_search_query)) })
+                        Button(enabled = !searchBusy && query.isNotBlank(), onClick = {
+                            searchBusy = true
+                            searchError = false
+                            searchResults = null
+                            scope.launch {
+                                try { searchResults = api.searchChapterBooks(query) }
+                                catch (failure: Exception) { failure.rethrowCancellation(); searchError = true }
+                                finally { searchBusy = false }
+                            }
+                        }) { Text(stringResource(R.string.native_chapter_search)) }
+                        if (searchBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (searchError) Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
+                        if (searchResults?.isEmpty() == true) Text(stringResource(R.string.native_chapter_no_books))
+                        LazyColumn(Modifier.heightIn(max = 240.dp)) {
+                            items(searchResults.orEmpty(), key = { it.id }) { book ->
+                                Column(Modifier.fillMaxWidth().clickable {
+                                    selectedBook = book
+                                    bookId = book.id.toString()
+                                    results = null
+                                    error = false
+                                    showPicker = false
+                                }.padding(8.dp)) {
+                                    Text(book.title.ifBlank { stringResource(R.string.native_review_unknown) })
+                                    Text(listOf(book.authors, book.library).filter { it.isNotBlank() }.joinToString(" · "),
+                                        style = MaterialTheme.typography.bodySmall)
+                                }
+                                HorizontalDivider()
+                            }
+                        }
+                    }
+                }, confirmButton = { TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.common_close)) } })
+        }
+        OutlinedTextField(value = bookId, onValueChange = { bookId = it; selectedBook = null; results = null; error = false }, enabled = !busy,
             label = { Text(stringResource(R.string.native_metadata_book_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(value = points, onValueChange = { points = it; results = null }, enabled = !busy,
             label = { Text(stringResource(R.string.native_chapter_points)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
