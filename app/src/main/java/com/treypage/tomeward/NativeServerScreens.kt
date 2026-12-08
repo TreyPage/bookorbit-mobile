@@ -638,6 +638,7 @@ private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> 
     LaunchedEffect(api, page, revision, allFiles) {
         busy = true
         error = false
+        data = null
         try {
             data = api.reviewPage(page, allFiles)
             if (page > 1 && data?.optJSONArray("items")?.length() == 0) page--
@@ -651,6 +652,7 @@ private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> 
             Checkbox(checked = allFiles, enabled = !busy, onCheckedChange = { allFiles = it; page = 1 })
             Text(stringResource(R.string.native_review_all_files))
         }
+        TextButton(enabled = !busy, onClick = { revision++ }) { Text(stringResource(R.string.native_tool_refresh)) }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (error) {
             Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
@@ -679,7 +681,7 @@ private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> 
                         }
                         val fileId = entry.optInt("fileId")
                         if (fileId > 0) {
-                            if (canEdit) TextButton(enabled = !busy, onClick = { verifyPending = fileId }) { Text(stringResource(R.string.native_review_verify_file)) }
+                            if (canEdit) TextButton(enabled = !busy && !error, onClick = { verifyPending = fileId }) { Text(stringResource(R.string.native_review_verify_file)) }
                             TextButton(enabled = !busy, onClick = {
                                 busy = true
                                 scope.launch {
@@ -705,7 +707,7 @@ private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             TextButton(enabled = page > 1 && !busy, onClick = { page-- }) { Text(stringResource(R.string.native_review_previous)) }
             Text(stringResource(R.string.native_review_page, page))
-            TextButton(enabled = !busy && page < (data?.optInt("totalPages") ?: 0), onClick = { page++ }) {
+            TextButton(enabled = !busy && !error && page < (data?.optInt("totalPages") ?: 0), onClick = { page++ }) {
                 Text(stringResource(R.string.native_review_next))
             }
         }
