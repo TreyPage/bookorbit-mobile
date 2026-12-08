@@ -1380,17 +1380,53 @@ class DownloadStore private constructor(
         }
     }
 
+    private fun verifiedLegacyDownloadScopes(serverUrl: String, scope: String): Set<String> {
+        val context = appContext ?: return emptySet()
+        val profile = ServerProfileStore(context).active() ?: return emptySet()
+        if (profile.providerId != PROVIDER_TOMEWARD || !serverUrlsMatch(profile.serverUrl, serverUrl) ||
+            downloadStorageScopeId(context, serverUrl) != scope) return emptySet()
+        val normalized = normalizeServerUrl(serverUrl) ?: serverUrl.trim().trimEnd('/')
+        return AuthenticatedAccountScopeStore(context).legacyBrandAccountScopes(profile.id)
+            .map { account -> sha256Hex("bookorbit\u0000$normalized\u0000${profile.id}\u0000$account").take(32) }
+            .toSet()
+    }
+
+    /** Read-only audit; only indexed, complete, account-owned internal files are considered. */
+    internal suspend fun findIdenticalDownloads(serverUrl: String): List<List<DownloadRecord>> {
+        val scope = currentScopeOrNull(serverUrl) ?: return emptyList()
+        val candidates = mutex.withLock {
+            val allowed = verifiedLegacyDownloadScopes(serverUrl, scope) + scope
+            readUnlocked().filter {
+                it.serverUrl == serverUrl && it.storageScopeId in allowed &&
+                    it.status == DownloadRecordStatus.COMPLETE && !it.localPath.isContentLocator()
+            }
+        }
+        val root = downloadDir.canonicalFile
+        val groups = candidates.mapNotNull { record ->
+            val file = runCatching { File(record.localPath).canonicalFile }.getOrNull()
+                ?: return@mapNotNull null
+            if (!file.path.startsWith(root.path + File.separator) || !file.isFile ||
+                file.length() <= 0L || file.length() != record.sizeBytes) null
+            else record to file
+        }.distinctBy { it.second.path }.groupBy { it.second.length() }
+        val result = groups.values.filter { it.size > 1 }.flatMap { group ->
+            group.mapNotNull { (record, file) ->
+                val length = file.length()
+                val modified = file.lastModified()
+                val hash = runCatching { sha256Hex(file) }.getOrNull()
+                if (hash == null || file.length() != length || file.lastModified() != modified) null
+                else hash to record
+            }.groupBy({ it.first }, { it.second }).values.filter { it.size > 1 }
+        }
+        return if (currentScopeOrNull(serverUrl) == scope) result else emptyList()
+    }
+
     private fun recoverLegacyBrandRecords(
         records: List<DownloadRecord>, serverUrl: String, scope: String
     ): List<DownloadRecord> {
         val context = appContext ?: return records
         val profile = ServerProfileStore(context).active() ?: return records
-        if (profile.providerId != PROVIDER_TOMEWARD || !serverUrlsMatch(profile.serverUrl, serverUrl) ||
-            downloadStorageScopeId(context, serverUrl) != scope) return records
-        val normalized = normalizeServerUrl(serverUrl) ?: serverUrl.trim().trimEnd('/')
-        val legacyScopes = AuthenticatedAccountScopeStore(context).legacyBrandAccountScopes(profile.id)
-            .map { account -> sha256Hex("bookorbit\u0000$normalized\u0000${profile.id}\u0000$account").take(32) }
-            .toSet()
+        val legacyScopes = verifiedLegacyDownloadScopes(serverUrl, scope)
         val occupied = records.filter { it.inScope(serverUrl, scope) }.map { it.fileId }.toMutableSet()
         return records.map { record ->
             if (record.profileId == profile.id && record.serverUrl == serverUrl &&
