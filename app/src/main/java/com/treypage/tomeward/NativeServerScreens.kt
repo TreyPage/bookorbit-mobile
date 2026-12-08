@@ -39,7 +39,6 @@ private fun NativeServerPageContainer(title: String, onClose: () -> Unit, onBack
     if (embedded) {
         BackHandler(onBack = onBack)
         Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onClose) { Text(stringResource(R.string.browse_back)) }
             content()
         }
     } else NativeServerDialog(title, onClose, onBack, content)
