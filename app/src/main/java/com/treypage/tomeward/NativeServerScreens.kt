@@ -454,7 +454,7 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
     }
     val toolsListState = rememberLazyListState()
     if (showMetadataHealth) {
-        NativeMetadataHealthDialog(api, onClose = { showMetadataHealth = false }, embedded = embedded)
+        NativeMetadataHealthDialog(api, onClose = { showMetadataHealth = false }, embedded = embedded, canAssist = capabilities?.chapterAssist == true)
         return
     }
     if (showChapterAssist) {
@@ -854,7 +854,7 @@ private fun nativeMetadataIssueRes(issue: String): Int = when (issue) {
 }
 
 @Composable
-private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit, embedded: Boolean = false) {
+private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit, embedded: Boolean = false, canAssist: Boolean = false) {
     val scope = rememberCoroutineScope()
     var issue by remember { mutableStateOf("all") }
     var page by remember { mutableIntStateOf(1) }
@@ -868,6 +868,8 @@ private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit
     var detailBusy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
+
+    var assistBook by remember { mutableStateOf<NativeChapterBook?>(null) }
 
     LaunchedEffect(api, page, issue, refresh) {
         busy = true
@@ -883,6 +885,10 @@ private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit
         }
         catch (failure: Exception) { failure.rethrowCancellation(); error = true }
         finally { busy = false }
+    }
+    assistBook?.let { book ->
+        NativeChapterAssistDialog(api, onClose = { assistBook = null }, embedded = embedded, initialBook = book)
+        return
     }
     NativeServerPageContainer(stringResource(R.string.native_metadata_health), onClose, onClose, embedded) {
         Box {
@@ -930,6 +936,15 @@ private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit
                         }) { Text(stringResource(R.string.native_metadata_evidence)) }
                         if (selected == bookId) {
                             if (evidence?.length() == 0) Text(stringResource(R.string.native_metadata_empty))
+                            if (canAssist && evidence?.objects()?.any { entry ->
+                                entry.optString("format").lowercase(java.util.Locale.ROOT) in setOf("m4b", "m4a", "mp3", "opus", "ogg", "flac")
+                            } == true) TextButton(enabled = !detailBusy && !busy, onClick = {
+                                val authors = row.optJSONArray("authors")
+                                assistBook = NativeChapterBook(bookId, if (row.isNull("title")) "" else row.optString("title"),
+                                    authors?.let { names -> (0 until names.length()).mapNotNull { index ->
+                                        if (names.isNull(index)) null else names.optString(index)
+                                    }.joinToString(", ") }.orEmpty(), "")
+                            }) { Text(stringResource(R.string.native_chapter_assist)) }
                             evidence?.objects()?.forEach { entry ->
                                 HorizontalDivider()
                                 Text(listOf(entry.optString("format"), entry.optString("status").replace('_', ' ')).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.titleSmall)
