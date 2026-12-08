@@ -16,6 +16,55 @@ import org.junit.Test
 
 class DownloadStoreTest {
     @Test
+    fun `book id reconciliation preserves bytes and rejects ambiguous matches`() = runBlocking {
+        val root = Files.createTempDirectory("reconcile-book-id").toFile()
+        try {
+            val store = DownloadStore(root)
+            val server = "https://example.test"
+            val target = store.downloadTarget(server, "6810", "Book", MediaKind.AUDIO, "m4b")
+                .apply { parentFile?.mkdirs(); writeText("audio") }
+            store.save(DownloadRecord(serverUrl = server, fileId = "6810", bookId = "559",
+                libraryId = "1", title = "Book", localPath = target.absolutePath,
+                mediaKind = MediaKind.AUDIO, sizeBytes = target.length()))
+            val match = BookSummary("1", "397", "6810", "Book", mediaKind = MediaKind.AUDIO)
+            assertEquals("559", store.reconcileBookIds(server, listOf(match, match.copy(id = "398"))).single().bookId)
+            assertEquals("559", store.reconcileBookIds(server, listOf(match.copy(libraryId = "2"))).single().bookId)
+            assertEquals("397", store.reconcileBookIds(server, listOf(match)).single().bookId)
+            assertEquals("397", DownloadStore(root).readAll(server).single().bookId)
+            assertEquals("audio", target.readText())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test
+    fun `duplicate audit compares bytes and isolates accounts without deleting files`() = runBlocking {
+        val root = Files.createTempDirectory("duplicate-audit").toFile()
+        try {
+            var account = "account-a"
+            val store = DownloadStore(root) { account }
+            val server = "https://example.test"
+            suspend fun add(id: String, bytes: String): DownloadRecord {
+                val target = store.downloadTarget(server, id, "Book", MediaKind.AUDIO, "m4b")
+                    .apply { parentFile?.mkdirs(); writeText(bytes) }
+                store.save(DownloadRecord(serverUrl = server, fileId = id, bookId = id,
+                    libraryId = "1", title = "Book", localPath = target.absolutePath,
+                    mediaKind = MediaKind.AUDIO, sizeBytes = target.length()))
+                return requireNotNull(store.find(server, id))
+            }
+            val first = add("first", "audio")
+            val second = add("second", "audio")
+            val different = add("different", "other")
+            account = "account-b"
+            val foreign = add("foreign", "audio")
+            assertTrue(store.findIdenticalDownloads(server).isEmpty())
+            account = "account-a"
+            assertEquals(setOf("first", "second"), store.findIdenticalDownloads(server).single().map { it.fileId }.toSet())
+            assertFalse(store.removeApprovedLegacyDuplicate(server, first, second))
+            assertFalse(store.removeApprovedLegacyDuplicate(server, first, foreign))
+            assertTrue(listOf(first, second, different, foreign).all { File(it.localPath).isFile })
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test
     fun `portable retry does not delete a recreated document with the same uri`() {
         val stageUri = "content://downloads/tree/card%3ABooks/document/card%3ABooks%2Fbook.epub"
         val current = DownloadAttempt(
