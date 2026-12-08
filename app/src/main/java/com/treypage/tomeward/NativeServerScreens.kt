@@ -405,34 +405,18 @@ private fun NativeToolStatus(tool: NativeTool, state: JSONObject) {
 @Composable
 internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabilities: NativeServerCapabilities? = null, embedded: Boolean = false) {
     val tools = capabilities?.tools ?: NativeTool.entries.toList()
-    var showMetadataHealth by remember { mutableStateOf(false) }
-    var showChapterAssist by remember { mutableStateOf(false) }
-    if (showMetadataHealth) {
-        NativeMetadataHealthDialog(api, onClose = { showMetadataHealth = false }, embedded = embedded)
-        return
-    }
-    if (showChapterAssist) {
-        NativeChapterAssistDialog(api, onClose = { showChapterAssist = false }, embedded = embedded)
-        return
-    }
-    var showReview by remember { mutableStateOf(false) }
-    var showChapterReview by remember { mutableStateOf(false) }
-    if (showChapterReview) {
-        NativeChapterReviewDialog(api, onClose = { showChapterReview = false }, embedded = embedded)
-        return
-    }
-    if (showReview) {
-        NativeVerificationReviewDialog(api, onClose = { showReview = false }, canEdit = capabilities?.verificationEdit != false, embedded = embedded)
-        return
-    }
+    var showMetadataHealth by remember(api) { mutableStateOf(false) }
+    var showChapterAssist by remember(api) { mutableStateOf(false) }
+    var showReview by remember(api) { mutableStateOf(false) }
+    var showChapterReview by remember(api) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val context = LocalContext.current
     var notifyCompletion by remember { mutableStateOf(false) }
     val unsupported = remember(api) { mutableStateMapOf<NativeTool, Boolean>() }
     val completionKeys = remember(api) { mutableStateMapOf<NativeTool, String>() }
-    val states = remember { mutableStateMapOf<NativeTool, JSONObject>() }
-    val failures = remember { mutableStateMapOf<NativeTool, Boolean>() }
+    val states = remember(api) { mutableStateMapOf<NativeTool, JSONObject>() }
+    val failures = remember(api) { mutableStateMapOf<NativeTool, Boolean>() }
     val lock = remember { Mutex() }
     var busy by remember { mutableStateOf<NativeTool?>(null) }
     var providerHealth by remember { mutableStateOf<JSONObject?>(null) }
@@ -456,7 +440,7 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
             else failures[tool] = true
         }
     }
-    LaunchedEffect(api, lifecycle) {
+    LaunchedEffect(api, lifecycle, tools, capabilities) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 lock.withLock { tools.filter { unsupported[it] != true && (it != NativeTool.VERIFICATION || capabilities?.verificationStatus != false) }.forEach { refresh(it) } }
@@ -464,13 +448,30 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
             }
         }
     }
+    val toolsListState = rememberLazyListState()
+    if (showMetadataHealth) {
+        NativeMetadataHealthDialog(api, onClose = { showMetadataHealth = false }, embedded = embedded)
+        return
+    }
+    if (showChapterAssist) {
+        NativeChapterAssistDialog(api, onClose = { showChapterAssist = false }, embedded = embedded)
+        return
+    }
+    if (showChapterReview) {
+        NativeChapterReviewDialog(api, onClose = { showChapterReview = false }, embedded = embedded)
+        return
+    }
+    if (showReview) {
+        NativeVerificationReviewDialog(api, onClose = { showReview = false }, canEdit = capabilities?.verificationEdit != false, embedded = embedded)
+        return
+    }
     NativeServerPageContainer(stringResource(R.string.native_tools_title), onClose, onClose, embedded) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = notifyCompletion, onCheckedChange = { notifyCompletion = it })
             Text(stringResource(R.string.native_tool_notify_visible), modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall)
         }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = toolsListState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (capabilities?.metadataHealth == true) item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
