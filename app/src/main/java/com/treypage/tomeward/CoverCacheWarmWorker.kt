@@ -114,6 +114,8 @@ class CoverCacheWarmWorker(
                 .setConstraints(
                     Constraints.Builder()
                         .setRequiredNetworkType(networkType)
+                        .setRequiresBatteryNotLow(true)
+                        .setRequiresStorageNotLow(true)
                         .build()
                 )
                 .setInputData(
