@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -288,7 +289,7 @@ internal fun ReadiumFullAudioPlayer(
         color = palette.background,
         contentColor = palette.content
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             val groupScale = fullPlayerGroupScale(maxHeight.value, landscape = false)
             val contentPadding = (24f * groupScale).coerceAtLeast(16f).dp
             val verticalPadding = (8f * groupScale).coerceAtLeast(4f).dp
@@ -302,6 +303,7 @@ internal fun ReadiumFullAudioPlayer(
             )
             Column(
             modifier = Modifier
+                .widthIn(max = 600.dp)
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
