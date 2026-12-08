@@ -10667,6 +10667,7 @@ private fun LocalDownloadHealthDialog(serverUrl: String, onClose: () -> Unit) {
     var scanning by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var results by remember { mutableStateOf<List<List<DownloadRecord>>?>(null) }
+    var inventory by remember { mutableStateOf<DownloadHealthInventory?>(null) }
     var approval by remember { mutableStateOf<Pair<DownloadRecord, DownloadRecord>?>(null) }
     val activeScope = downloadStorageScopeId(context, serverUrl)
     AlertDialog(
@@ -10675,6 +10676,15 @@ private fun LocalDownloadHealthDialog(serverUrl: String, onClose: () -> Unit) {
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text("Check indexed internal downloads for identical files. No files will be deleted.")
+                inventory?.let { report ->
+                    Text(stringResource(R.string.local_health_physical, report.physical))
+                    Text(stringResource(R.string.local_health_verified, report.accessible))
+                    Text(stringResource(R.string.local_health_excluded, report.excluded))
+                    Text(stringResource(R.string.local_health_missing, report.missing))
+                    Text(stringResource(R.string.local_health_unindexed, report.unindexed))
+                    if (!report.identityResolved) Text(stringResource(R.string.local_health_unresolved))
+                    if (report.excluded > 0) Text(stringResource(R.string.local_health_excluded_warning))
+                }
                 if (scanning) Text("Checking file checksums…")
                 if (failed) Text("Unable to complete the scan.")
                 results?.let { groups ->
@@ -10699,11 +10709,15 @@ private fun LocalDownloadHealthDialog(serverUrl: String, onClose: () -> Unit) {
                 scanning = true
                 failed = false
                 results = null
+                inventory = null
                 scope.launch {
                     try {
-                        results = withContext(Dispatchers.IO) {
-                            DownloadStore(context).findIdenticalDownloads(serverUrl)
+                        val report = withContext(Dispatchers.IO) {
+                            val store = DownloadStore(context)
+                            store.downloadHealthInventory(serverUrl) to store.findIdenticalDownloads(serverUrl)
                         }
+                        inventory = report.first
+                        results = report.second
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
@@ -10732,9 +10746,12 @@ private fun LocalDownloadHealthDialog(serverUrl: String, onClose: () -> Unit) {
                                 DownloadStore(context).removeApprovedLegacyDuplicate(serverUrl, keep, extra)
                             }
                             failed = !removed
-                            results = withContext(Dispatchers.IO) {
-                                DownloadStore(context).findIdenticalDownloads(serverUrl)
+                            val report = withContext(Dispatchers.IO) {
+                                val store = DownloadStore(context)
+                                store.downloadHealthInventory(serverUrl) to store.findIdenticalDownloads(serverUrl)
                             }
+                            inventory = report.first
+                            results = report.second
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (_: Exception) {

@@ -229,4 +229,11 @@
     <string name="native_chapter_no_heading">No heading detected</string>
     <string name="native_chapter_sample">Approximate sample: %1$.2f–%2$.2f seconds</string>
     <string name="browse_both_formats">BOTH</string>
+    <string name="local_health_physical">Managed media files: %1$d</string>
+    <string name="local_health_verified">Complete records in verified scopes: %1$d</string>
+    <string name="local_health_excluded">Excluded records (unverified scope): %1$d</string>
+    <string name="local_health_missing">Missing indexed internal files: %1$d</string>
+    <string name="local_health_unindexed">Unindexed media files: %1$d</string>
+    <string name="local_health_unresolved">Authenticated storage identity is unresolved.</string>
+    <string name="local_health_excluded_warning">Excluded records are not checked for duplicates or eligible for removal.</string>
 </resources>

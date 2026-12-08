@@ -60,6 +60,11 @@ internal fun verifiedBrandStorageScopes(
     }
 }.toSet()
 
+internal data class DownloadHealthInventory(
+    val accessible: Int, val excluded: Int, val missing: Int,
+    val unindexed: Int, val physical: Int, val identityResolved: Boolean
+)
+
 internal data class DownloadGroupDeleteResult(
     val protectedByTransfer: Boolean,
     val deletedFileIds: Set<String> = emptySet(),
@@ -1401,6 +1406,30 @@ class DownloadStore private constructor(
         val active = accounts.read(profile.id) ?: return emptySet()
         return verifiedBrandStorageScopes(normalized, profile.id, active,
             accounts.legacyBrandAccountScopes(profile.id)) - scope
+    }
+
+    /** Aggregate diagnostics only: never expose titles or paths from unverified accounts. */
+    internal suspend fun downloadHealthInventory(serverUrl: String): DownloadHealthInventory = mutex.withLock {
+        val scope = currentScopeOrNull(serverUrl)
+        val allowed = if (scope == null) emptySet() else verifiedLegacyDownloadScopes(serverUrl, scope) + scope
+        val records = readUnlocked()
+        val selected = records.filter { it.serverUrl == serverUrl && it.storageScopeId in allowed }
+        val internal = selected.filter { !it.localPath.isContentLocator() }
+        val root = downloadDir.canonicalFile
+        val indexedPaths = records.filter { !it.localPath.isContentLocator() }
+            .mapNotNull { runCatching { File(it.localPath).canonicalPath }.getOrNull() }.toSet()
+        val physical = root.walkTopDown().filter { it.isFile && it.extension.lowercase() in
+            setOf("epub", "m4b", "mp3", "pdf", "cbz", "cbr", "cb7") }
+            .mapNotNull { runCatching { it.canonicalFile }.getOrNull() }
+            .filter { it.path.startsWith(root.path + File.separator) }.distinctBy { it.path }.toList()
+        DownloadHealthInventory(
+            accessible = selected.count { it.status == DownloadRecordStatus.COMPLETE },
+            excluded = records.count { it.serverUrl == serverUrl && it.storageScopeId !in allowed },
+            missing = internal.count { it.status == DownloadRecordStatus.COMPLETE && !File(it.localPath).isFile },
+            unindexed = physical.count { it.path !in indexedPaths },
+            physical = physical.size,
+            identityResolved = scope != null
+        )
     }
 
     /** Read-only audit; only indexed, complete, account-owned internal files are considered. */
