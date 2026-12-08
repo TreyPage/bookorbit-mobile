@@ -49,6 +49,17 @@ internal fun downloadStorageScopeId(
         .take(32)
 }
 
+/** Historical provider namespaces may have been combined with either proven account hash. */
+internal fun verifiedBrandStorageScopes(
+    normalizedServer: String, profileId: String, activeAccount: String, legacyAccounts: Set<String>
+): Set<String> = (legacyAccounts + activeAccount).flatMap { account ->
+    listOf("bookorbit", PROVIDER_TOMEWARD).map { provider ->
+        MessageDigest.getInstance("SHA-256")
+            .digest("$provider\u0000$normalizedServer\u0000$profileId\u0000$account".toByteArray(Charsets.UTF_8))
+            .joinToString("") { byte -> "%02x".format(byte) }.take(32)
+    }
+}.toSet()
+
 internal data class DownloadGroupDeleteResult(
     val protectedByTransfer: Boolean,
     val deletedFileIds: Set<String> = emptySet(),
@@ -1386,9 +1397,10 @@ class DownloadStore private constructor(
         if (profile.providerId != PROVIDER_TOMEWARD || !serverUrlsMatch(profile.serverUrl, serverUrl) ||
             downloadStorageScopeId(context, serverUrl) != scope) return emptySet()
         val normalized = normalizeServerUrl(serverUrl) ?: serverUrl.trim().trimEnd('/')
-        return AuthenticatedAccountScopeStore(context).legacyBrandAccountScopes(profile.id)
-            .map { account -> sha256Hex("bookorbit\u0000$normalized\u0000${profile.id}\u0000$account").take(32) }
-            .toSet()
+        val accounts = AuthenticatedAccountScopeStore(context)
+        val active = accounts.read(profile.id) ?: return emptySet()
+        return verifiedBrandStorageScopes(normalized, profile.id, active,
+            accounts.legacyBrandAccountScopes(profile.id)) - scope
     }
 
     /** Read-only audit; only indexed, complete, account-owned internal files are considered. */
