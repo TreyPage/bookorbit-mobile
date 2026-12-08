@@ -10643,6 +10643,8 @@ private fun LocalDownloadHealthDialog(serverUrl: String, onClose: () -> Unit) {
     var scanning by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var results by remember { mutableStateOf<List<List<DownloadRecord>>?>(null) }
+    var approval by remember { mutableStateOf<Pair<DownloadRecord, DownloadRecord>?>(null) }
+    val activeScope = downloadStorageScopeId(context, serverUrl)
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Local Library Health") },
@@ -10656,6 +10658,14 @@ private fun LocalDownloadHealthDialog(serverUrl: String, onClose: () -> Unit) {
                     Text("${groups.size} duplicate groups · ${bytes / (1024L * 1024L)} MiB redundant")
                     groups.forEach { group ->
                         Text("${group.first().title} — ${group.size} identical copies")
+                        val keep = group.singleOrNull { it.storageScopeId == activeScope }
+                        if (keep != null) group.filter {
+                            it.storageScopeId != activeScope && it.fileId == keep.fileId
+                        }.forEach { extra ->
+                            TextButton(enabled = !scanning, onClick = { approval = keep to extra }) {
+                                Text("Remove redundant legacy copy")
+                            }
+                        }
                     }
                 }
             }
@@ -10682,6 +10692,38 @@ private fun LocalDownloadHealthDialog(serverUrl: String, onClose: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onClose) { Text("Close") } }
     )
+    approval?.let { (keep, extra) ->
+        AlertDialog(
+            onDismissRequest = { approval = null },
+            title = { Text("Remove redundant copy?") },
+            text = { Text("Remove the legacy copy of ${extra.title}? The current account copy will be retained and both checksums verified again.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    approval = null
+                    scanning = true
+                    failed = false
+                    scope.launch {
+                        try {
+                            val removed = withContext(Dispatchers.IO) {
+                                DownloadStore(context).removeApprovedLegacyDuplicate(serverUrl, keep, extra)
+                            }
+                            failed = !removed
+                            results = withContext(Dispatchers.IO) {
+                                DownloadStore(context).findIdenticalDownloads(serverUrl)
+                            }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            failed = true
+                        } finally {
+                            scanning = false
+                        }
+                    }
+                }) { Text("Remove copy") }
+            },
+            dismissButton = { TextButton(onClick = { approval = null }) { Text("Cancel") } }
+        )
+    }
 }
 
 @Composable
