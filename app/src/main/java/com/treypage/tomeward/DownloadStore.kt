@@ -1421,6 +1421,40 @@ class DownloadStore private constructor(
         return if (currentScopeOrNull(serverUrl) == scope) result else emptyList()
     }
 
+    internal suspend fun removeApprovedLegacyDuplicate(
+        serverUrl: String, keep: DownloadRecord, redundant: DownloadRecord
+    ): Boolean = mutex.withLock {
+        val scope = currentScopeOrNull(serverUrl) ?: return@withLock false
+        val legacy = verifiedLegacyDownloadScopes(serverUrl, scope)
+        val records = readUnlocked()
+        if (keep !in records || redundant !in records ||
+            !keep.inScope(serverUrl, scope) || redundant.serverUrl != serverUrl ||
+            redundant.storageScopeId !in legacy || redundant.storageScopeId == scope ||
+            keep.profileId != redundant.profileId || keep.fileId != redundant.fileId ||
+            keep.mediaKind != redundant.mediaKind || keep.libraryId != redundant.libraryId ||
+            keep.status != DownloadRecordStatus.COMPLETE || redundant.status != DownloadRecordStatus.COMPLETE ||
+            keep.localPath.isContentLocator() || redundant.localPath.isContentLocator()) return@withLock false
+        if (readQueueUnlocked().any { it.serverUrl == serverUrl && it.fileId == keep.fileId } ||
+            readAttemptsUnlocked().any { it.serverUrl == serverUrl && it.fileId == keep.fileId }) return@withLock false
+        val root = downloadDir.canonicalFile
+        val retained = File(keep.localPath).canonicalFile
+        val extra = File(redundant.localPath).canonicalFile
+        if (retained == extra || listOf(retained, extra).any {
+                !it.path.startsWith(root.path + File.separator) || !it.isFile || it.length() <= 0L
+            } || retained.length() != extra.length() || retained.length() != keep.sizeBytes ||
+            extra.length() != redundant.sizeBytes ||
+            records.any { it != redundant && locatorsMatch(it.localPath, redundant.localPath) }) return@withLock false
+        val retainedModified = retained.lastModified()
+        val extraModified = extra.lastModified()
+        if (sha256Hex(retained) != sha256Hex(extra) ||
+            retained.lastModified() != retainedModified || extra.lastModified() != extraModified ||
+            retained.length() != keep.sizeBytes || extra.length() != redundant.sizeBytes ||
+            currentScopeOrNull(serverUrl) != scope) return@withLock false
+        if (!deleteManagedRecordFile(redundant)) return@withLock false
+        writeUnlocked(records.filterNot { it == redundant })
+        true
+    }
+
     private fun recoverLegacyBrandRecords(
         records: List<DownloadRecord>, serverUrl: String, scope: String
     ): List<DownloadRecord> {
