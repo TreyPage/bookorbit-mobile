@@ -863,6 +863,7 @@ private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit
     var selected by remember { mutableStateOf<Int?>(null) }
     var evidence by remember { mutableStateOf<org.json.JSONArray?>(null) }
     var suggestions by remember { mutableStateOf<JSONObject?>(null) }
+    var suggestionFileId by remember { mutableStateOf<Int?>(null) }
     var busy by remember { mutableStateOf(true) }
     var detailBusy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
@@ -874,8 +875,12 @@ private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit
         selected = null
         evidence = null
         suggestions = null
+        suggestionFileId = null
         error = false
-        try { data = api.metadataHealth(page, issue) }
+        try {
+            data = api.metadataHealth(page, issue)
+            if (page > 1 && data?.optJSONArray("items")?.length() == 0) page--
+        }
         catch (failure: Exception) { failure.rethrowCancellation(); error = true }
         finally { busy = false }
     }
@@ -914,6 +919,7 @@ private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit
                             selected = bookId
                             evidence = null
                             suggestions = null
+                            suggestionFileId = null
                             detailBusy = true
                             error = false
                             scope.launch {
@@ -925,14 +931,16 @@ private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit
                         if (selected == bookId) {
                             if (evidence?.length() == 0) Text(stringResource(R.string.native_metadata_empty))
                             evidence?.objects()?.forEach { entry ->
-                                Text(listOf(entry.optString("format"), entry.optString("status")).joinToString(" · "))
+                                HorizontalDivider()
+                                Text(listOf(entry.optString("format"), entry.optString("status").replace('_', ' ')).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.titleSmall)
                                 if (entry.optBoolean("stale")) Text(stringResource(R.string.native_metadata_stale))
-                                if (!entry.isNull("detectedTitle")) Text(entry.optString("detectedTitle"))
+                                if (!entry.isNull("detectedTitle")) Text(stringResource(R.string.native_review_detected, entry.optString("detectedTitle")))
                                 if (!entry.isNull("detectedAuthor")) Text(entry.optString("detectedAuthor"))
                                 val fileId = entry.optInt("fileId")
                                 if (fileId > 0 && nativeCanSuggest(entry)) TextButton(enabled = !detailBusy, onClick = {
                                     detailBusy = true
                                     suggestions = null
+                                    suggestionFileId = fileId
                                     error = false
                                     scope.launch {
                                         try { suggestions = api.metadataSuggestions(bookId, fileId) }
@@ -940,18 +948,18 @@ private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit
                                         finally { detailBusy = false }
                                     }
                                 }) { Text(stringResource(R.string.native_metadata_suggestions)) }
-                            }
-                            suggestions?.let { result ->
-                                Text(stringResource(R.string.native_metadata_review_only))
-                                listOf("localMatches" to R.string.native_metadata_matches, "providerCandidates" to R.string.native_metadata_providers,
-                                    "seriesSuggestions" to R.string.native_metadata_series).forEach { (key, label) ->
-                                    Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
-                                    val entries = result.optJSONArray(key)?.objects().orEmpty()
-                                    if (entries.isEmpty()) Text(stringResource(R.string.native_metadata_empty))
-                                    entries.forEach { candidate ->
-                                        Text(listOf("title", "name", "provider", "position").mapNotNull { field ->
-                                            if (candidate.isNull(field)) null else candidate.optString(field).takeIf { it.isNotBlank() }
-                                        }.joinToString(" · "))
+                                if (suggestionFileId == fileId) suggestions?.let { result ->
+                                    Text(stringResource(R.string.native_metadata_review_only))
+                                    listOf("localMatches" to R.string.native_metadata_matches, "providerCandidates" to R.string.native_metadata_providers,
+                                        "seriesSuggestions" to R.string.native_metadata_series).forEach { (key, label) ->
+                                        Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
+                                        val entries = result.optJSONArray(key)?.objects().orEmpty()
+                                        if (entries.isEmpty()) Text(stringResource(R.string.native_metadata_empty))
+                                        entries.forEach { candidate ->
+                                            Text(listOf("title", "name", "provider", "position").mapNotNull { field ->
+                                                if (candidate.isNull(field)) null else candidate.optString(field).takeIf { it.isNotBlank() }
+                                            }.joinToString(" · "))
+                                        }
                                     }
                                 }
                             }
