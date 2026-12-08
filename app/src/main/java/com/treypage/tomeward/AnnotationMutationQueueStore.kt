@@ -135,7 +135,7 @@ internal class AnnotationMutationQueueStore private constructor(
             )
         }
         file.parentFile?.mkdirs()
-        file.writeText(array.toString())
+        file.writeDurableText(array.toString())
     }
 
     private fun JSONObject.toPayload(): AnnotationMutationPayload? {
@@ -221,7 +221,7 @@ internal class AnnotationLocalIdMappingStore private constructor(
         val obj = JSONObject()
         map.forEach { (key, value) -> obj.put(key, value) }
         file.parentFile?.mkdirs()
-        file.writeText(obj.toString())
+        file.writeDurableText(obj.toString())
     }
 
     private companion object {

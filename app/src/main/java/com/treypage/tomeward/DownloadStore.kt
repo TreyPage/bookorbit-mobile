@@ -6,8 +6,6 @@ import android.provider.DocumentsContract
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -1732,28 +1730,7 @@ class DownloadStore private constructor(
     }
 
     private fun writeAtomically(target: File, content: String) {
-        val parent = target.parentFile ?: return
-        parent.mkdirs()
-        val temporary = File.createTempFile(".${target.name}.", ".tmp", parent)
-        try {
-            temporary.writeText(content)
-            try {
-                java.nio.file.Files.move(
-                    temporary.toPath(),
-                    target.toPath(),
-                    StandardCopyOption.ATOMIC_MOVE,
-                    StandardCopyOption.REPLACE_EXISTING
-                )
-            } catch (_: AtomicMoveNotSupportedException) {
-                java.nio.file.Files.move(
-                    temporary.toPath(),
-                    target.toPath(),
-                    StandardCopyOption.REPLACE_EXISTING
-                )
-            }
-        } finally {
-            temporary.delete()
-        }
+        target.writeDurableText(content)
     }
 
     private fun sanitize(value: String): String {
