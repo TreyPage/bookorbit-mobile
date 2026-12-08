@@ -780,15 +780,24 @@ private fun NativeChapterReviewDialog(api: NativeServerApi, onClose: () -> Unit,
     LaunchedEffect(api, page, revision) {
         busy = true
         error = false
-        try { data = api.chapterReviewPage(page) }
+        data = null
+        try {
+            data = api.chapterReviewPage(page)
+            if (page > 1 && data?.optJSONArray("items")?.length() == 0) page--
+        }
         catch (failure: Exception) { failure.rethrowCancellation(); error = true }
         finally { busy = false }
     }
     NativeServerPageContainer(stringResource(R.string.native_chapter_review), onClose, onClose, embedded) {
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        if (error) Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
+        if (error) {
+            Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
+            TextButton(enabled = !busy, onClick = { revision++ }) { Text(stringResource(R.string.common_retry)) }
+        }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(data?.optJSONArray("items")?.objects().orEmpty()) { book ->
+            val entries = data?.optJSONArray("items")?.objects().orEmpty()
+            if (entries.isEmpty() && !busy && !error) item { Text(stringResource(R.string.native_review_empty)) }
+            items(entries) { book ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
                         Text(book.optString("title"), style = MaterialTheme.typography.titleMedium)
@@ -798,7 +807,7 @@ private fun NativeChapterReviewDialog(api: NativeServerApi, onClose: () -> Unit,
                                 Text(stringResource(R.string.native_chapter_review_count, summary.optInt("chapterCount")))
                             }
                         }
-                        TextButton(enabled = !busy && book.optInt("bookId") > 0, onClick = { pending = book.optInt("bookId") }) {
+                        TextButton(enabled = !busy && !error && book.optInt("bookId") > 0, onClick = { pending = book.optInt("bookId") }) {
                             Text(stringResource(R.string.native_chapter_dismiss))
                         }
                     }
@@ -807,7 +816,8 @@ private fun NativeChapterReviewDialog(api: NativeServerApi, onClose: () -> Unit,
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(enabled = page > 1 && !busy, onClick = { page-- }) { Text(stringResource(R.string.native_review_previous)) }
-            TextButton(enabled = !busy && page * 20 < (data?.optInt("total") ?: 0), onClick = { page++ }) { Text(stringResource(R.string.native_review_next)) }
+            Text(stringResource(R.string.native_review_page, page))
+            TextButton(enabled = !busy && !error && page * 20 < (data?.optInt("total") ?: 0), onClick = { page++ }) { Text(stringResource(R.string.native_review_next)) }
         }
         pending?.let { bookId ->
             AlertDialog(onDismissRequest = { pending = null },
