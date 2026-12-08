@@ -16,6 +16,22 @@ import org.junit.Test
 
 class DownloadStoreTest {
     @Test
+    fun `brand migration recognizes intermediate namespace and account combinations`() {
+        val server = "https://example.test"
+        val profile = "profile-test"
+        val current = "current-account"
+        val legacy = "legacy-account"
+        fun expected(provider: String, account: String): String =
+            java.security.MessageDigest.getInstance("SHA-256")
+                .digest(listOf(provider, server, profile, account).joinToString("\u0000").toByteArray(Charsets.UTF_8))
+                .joinToString("") { "%02x".format(it) }.take(32)
+        val scopes = verifiedBrandStorageScopes(server, profile, current, setOf(legacy))
+        assertEquals(setOf(expected("bookorbit", legacy), expected("bookorbit", current),
+            expected(PROVIDER_TOMEWARD, legacy), expected(PROVIDER_TOMEWARD, current)), scopes)
+        assertFalse(expected("bookorbit", "unrelated-account") in scopes)
+    }
+
+    @Test
     fun `book id reconciliation preserves bytes and rejects ambiguous matches`() = runBlocking {
         val root = Files.createTempDirectory("reconcile-book-id").toFile()
         try {
