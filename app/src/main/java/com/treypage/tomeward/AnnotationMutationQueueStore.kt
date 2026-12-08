@@ -103,14 +103,12 @@ internal class AnnotationMutationQueueStore private constructor(
 
     private fun readUnlocked(): List<AnnotationMutationPayload> {
         if (!file.exists()) return emptyList()
-        return runCatching {
-            val array = JSONArray(file.readText())
-            buildList {
-                for (index in 0 until array.length()) {
-                    array.optJSONObject(index)?.toPayload()?.let(::add)
-                }
-            }.sortedBy { it.updatedAtMillis }
-        }.getOrDefault(emptyList())
+                val array = JSONArray(file.readText())
+        return buildList {
+            for (index in 0 until array.length()) {
+                array.optJSONObject(index)?.toPayload()?.let(::add)
+            }
+        }.sortedBy { it.updatedAtMillis }
     }
 
     private fun writeUnlocked(items: List<AnnotationMutationPayload>) {
@@ -209,12 +207,10 @@ internal class AnnotationLocalIdMappingStore private constructor(
 
     private fun readUnlocked(): Map<String, String> {
         if (!file.exists()) return emptyMap()
-        return runCatching {
-            val obj = JSONObject(file.readText())
-            buildMap {
-                obj.keys().forEach { key -> put(key, obj.optString(key)) }
-            }
-        }.getOrDefault(emptyMap())
+                val obj = JSONObject(file.readText())
+        return buildMap {
+            obj.keys().forEach { key -> put(key, obj.optString(key)) }
+        }
     }
 
     private fun writeUnlocked(map: Map<String, String>) {
