@@ -191,6 +191,23 @@ internal fun nativeCanSuggest(entry: JSONObject): Boolean =
         !entry.stringOrNull("detectedTitle").isNullOrBlank() &&
         !entry.stringOrNull("detectedAuthor").isNullOrBlank()
 
+internal data class NativeChapterBook(val id: Int, val title: String, val authors: String, val library: String)
+
+internal fun parseNativeChapterBooks(raw: String): List<NativeChapterBook> =
+    JSONArray(raw).objects().mapNotNull { row ->
+        val id = row.optInt("id")
+        val formats = row.optJSONArray("formats") ?: return@mapNotNull null
+        val audio = (0 until formats.length()).any {
+            formats.optString(it).lowercase(java.util.Locale.ROOT) in setOf("m4b", "m4a", "mp3", "opus", "ogg", "flac")
+        }
+        if (id <= 0 || !audio) return@mapNotNull null
+        val authors = row.optJSONArray("authors")
+        NativeChapterBook(id, row.stringOrNull("title").orEmpty(),
+            authors?.let { names -> (0 until names.length()).mapNotNull { index ->
+                if (names.isNull(index)) null else names.optString(index).takeIf { it.isNotBlank() }
+            }.joinToString(", ") }.orEmpty(), row.stringOrNull("libraryName").orEmpty())
+    }.distinctBy { it.id }
+
 internal class NativeServerApi(private val stream: NativeServerStream? = null, private val request: NativeServerRequest) {
     suspend fun search(title: String, author: String, isbn: String, media: Set<NativeRequestMedium>, boundedSearch: Boolean = true): List<NativeRequestCandidate> =
         parseNativeMetadataCandidates(request(nativeMetadataSearchPath(title, author, isbn, media, boundedSearch), "GET", null))
@@ -281,6 +298,12 @@ internal class NativeServerApi(private val stream: NativeServerStream? = null, p
     suspend fun metadataSuggestions(bookId: Int, fileId: Int): JSONObject {
         require(bookId > 0 && fileId > 0)
         return JSONObject(request("/api/v1/maintenance/metadata-health/$bookId/suggestions?fileId=$fileId", "GET", null))
+    }
+
+    suspend fun searchChapterBooks(query: String): List<NativeChapterBook> {
+        val value = query.trim()
+        require(value.isNotEmpty() && value.length <= 500)
+        return parseNativeChapterBooks(request("/api/v1/books/search?q=" + URLEncoder.encode(value, "UTF-8") + "&limit=20", "GET", null))
     }
 
     suspend fun chapterAssist(bookId: Int, points: List<Long>, discover: Boolean): JSONObject {
