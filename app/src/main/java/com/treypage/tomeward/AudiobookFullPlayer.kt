@@ -235,7 +235,7 @@ internal fun ReadiumFullAudioPlayer(
     val sleepTimer by controller.sleepTimer.collectAsState()
     val context = LocalContext.current
     val preferences = remember { AppPreferencesStore(context) }
-    val scaleBySpeed = remember(playback.speed, playback.positionMs) { preferences.read().scaleProgressByPlaybackSpeed }
+    val scaleBySpeed = remember(preferences, playback.speed) { preferences.read().scaleProgressByPlaybackSpeed }
     var skipBackSeconds by remember { mutableIntStateOf(preferences.readAudioSkipBackSeconds()) }
     var skipForwardSeconds by remember { mutableIntStateOf(preferences.readAudioSkipForwardSeconds()) }
     var intervalDirection by remember { mutableStateOf<SkipDirection?>(null) }
@@ -855,7 +855,7 @@ private fun FullPlayerLandscape(
     BackHandler(onBack = { if (!playerLocked) onCollapse() })
     val context = LocalContext.current
     val preferences = remember { AppPreferencesStore(context) }
-    val scaleBySpeed = remember(playback.speed, playback.positionMs) { preferences.read().scaleProgressByPlaybackSpeed }
+    val scaleBySpeed = remember(preferences, playback.speed) { preferences.read().scaleProgressByPlaybackSpeed }
     val sleepTimer by controller.sleepTimer.collectAsState()
     var showCoverViewer by remember(current.book.id, current.book.fileId) { mutableStateOf(false) }
     var chapterMenuExpanded by remember { mutableStateOf(false) }
