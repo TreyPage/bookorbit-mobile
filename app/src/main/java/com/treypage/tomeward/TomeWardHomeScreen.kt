@@ -1601,9 +1601,6 @@ internal fun NativeLibraryBrowserScreen(
         }
     }
 
-    if (nativeServerApi != null && !state.isOfflineSnapshot && !appPreferences.readingFocusMode) {
-        if (showNativeTools) NativeToolsDialog(nativeServerApi, onClose = { showNativeTools = false }, capabilities = nativeCapabilities)
-    }
 
     if (showMoreMenu) {
         val moreSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -1636,6 +1633,8 @@ internal fun NativeLibraryBrowserScreen(
                 }),
                 onNativeTools = if (nativeServerApi == null || nativeCapabilities?.tools.isNullOrEmpty() || state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
                     showMoreMenu = false
+                    showNativeRequests = false
+                    nativeInitialRequest = null
                     showNativeTools = true
                 }),
                 onCollections = {
@@ -1864,8 +1863,10 @@ internal fun NativeLibraryBrowserScreen(
 
     val requestsVisible = showNativeRequests && nativeServerApi != null && !state.isOfflineSnapshot && !appPreferences.readingFocusMode
     val closeRequests: () -> Unit = { showNativeRequests = false; nativeInitialRequest = null }
+    val toolsVisible = showNativeTools && nativeServerApi != null && !state.isOfflineSnapshot && !appPreferences.readingFocusMode
+    val closeTools: () -> Unit = { showNativeTools = false }
     val showBrowserBottomNavigation =
-        requestsVisible || !isSearchOpen &&
+        requestsVisible || toolsVisible || !isSearchOpen &&
             activeBookGenre == null &&
             activeSeriesGenre == null &&
             selectedAuthor == null
@@ -1873,8 +1874,8 @@ internal fun NativeLibraryBrowserScreen(
     Scaffold(
         topBar = {
             when {
-                requestsVisible -> BrowserTopBar(
-                    title = stringResource(R.string.native_requests_title),
+                requestsVisible || toolsVisible -> BrowserTopBar(
+                    title = stringResource(if (toolsVisible) R.string.native_tools_title else R.string.native_requests_title),
                     onSearch = {},
                     showSearchAction = false,
                     onProfile = { showProfileMenu = true },
@@ -2054,6 +2055,7 @@ internal fun NativeLibraryBrowserScreen(
                         destination = destination,
                         onHome = {
                             closeRequests()
+                            closeTools()
                             destination = BrowserDestination.HOME
                             query = ""
                             selectedCollection = null
@@ -2063,6 +2065,7 @@ internal fun NativeLibraryBrowserScreen(
                         },
                         onLibraries = {
                             closeRequests()
+                            closeTools()
                             destination = BrowserDestination.LIBRARY
                             showLibraryPicker = state.selectedLibraryId == null
                             libraryTab = LibraryTab.RECOMMENDED
@@ -2072,7 +2075,7 @@ internal fun NativeLibraryBrowserScreen(
                             selectedAuthor = null
                             selectedSeriesKey = null
                         },
-                        onMore = { closeRequests(); showMoreMenu = true }
+                        onMore = { closeRequests(); closeTools(); showMoreMenu = true }
                     )
                 }
             }
@@ -2081,6 +2084,10 @@ internal fun NativeLibraryBrowserScreen(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
             when {
+                toolsVisible && nativeServerApi != null -> Box(Modifier.padding(padding).fillMaxSize()) {
+                    NativeToolsDialog(nativeServerApi, onClose = closeTools,
+                        capabilities = nativeCapabilities, embedded = true)
+                }
                 requestsVisible && nativeServerApi != null -> Box(Modifier.padding(padding).fillMaxSize()) {
                     NativeRequestsDialog(nativeServerApi, onClose = closeRequests,
                         imageLoader = catalogImageLoader, capabilities = nativeCapabilities,
