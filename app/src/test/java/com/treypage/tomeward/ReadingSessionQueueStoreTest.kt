@@ -43,6 +43,32 @@ class ReadingSessionQueueStoreTest {
         assertEquals(listOf("two"), store.readAll().map { it.sessionId })
     }
 
+    @Test
+    fun `malformed session snapshot is preserved by enqueue and acknowledge`() = runBlocking {
+        val root = Files.createTempDirectory("session-corruption").toFile()
+        try {
+            val snapshot = java.io.File(root, "pending_reading_sessions.json")
+            val original = "[{"
+            snapshot.writeText(original)
+            val store = ReadingSessionQueueStore(root)
+            org.junit.Assert.assertTrue(runCatching { store.enqueue(payload("new", updatedAtMillis = 10L)) }.isFailure)
+            assertEquals(original, snapshot.readText())
+            org.junit.Assert.assertTrue(runCatching { store.acknowledge(setOf("old")) }.isFailure)
+            assertEquals(original, snapshot.readText())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test
+    fun `session queue survives store recreation and scoped clearing`() = runBlocking {
+        val root = Files.createTempDirectory("session-reopen").toFile()
+        try {
+            ReadingSessionQueueStore(root).enqueue(payload("first", updatedAtMillis = 10L))
+            ReadingSessionQueueStore(root).enqueue(payload("other", serverUrl = "https://other.example", updatedAtMillis = 20L))
+            ReadingSessionQueueStore(root).clearServer("https://example.test")
+            assertEquals(listOf("other"), ReadingSessionQueueStore(root).readAll().map { it.sessionId })
+        } finally { root.deleteRecursively() }
+    }
+
     private fun payload(
         sessionId: String,
         serverUrl: String = "https://example.test",
