@@ -9,9 +9,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 
 /** Coordinates reader/policy changes with irreversible local-copy deletion. */
 internal val localCopyDeletionGuard = Mutex()
@@ -117,7 +114,7 @@ class ActiveReaderStore private constructor(
     ) = localCopyDeletionGuard.withLock {
         activeReaderStoreProcessMutex.withLock {
             file.parentFile?.mkdirs()
-            file.writeText(sessionJson(null, null, book, launchMode, serverUrl).toString())
+            file.writeDurableText(sessionJson(null, null, book, launchMode, serverUrl).toString())
         }
     }
 
@@ -364,12 +361,6 @@ class ActiveReaderStore private constructor(
         }
         val root = JSONObject().put("version", 2).put("sessions", JSONArray(sessions))
         file.parentFile?.mkdirs()
-        val staged = File(file.parentFile, "${file.name}.tmp")
-        staged.writeText(root.toString())
-        try {
-            Files.move(staged.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-        } catch (_: AtomicMoveNotSupportedException) {
-            Files.move(staged.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        }
+        file.writeDurableText(root.toString())
     }
 }

@@ -73,27 +73,12 @@ class BookDetailCacheStore private constructor(
         val target = entryFile(cacheKey(serverUrl, bookId, fileId))
         lockFor(target).withLock {
             directory.mkdirs()
-            val temporary = File(directory, "${target.name}.tmp")
-            temporary.writeText(
+            target.writeDurableText(
                 JSONObject().apply {
                     putNullable("sourceUpdatedAtMillis", sourceUpdatedAtMillis)
                     put("detail", detail.toJson())
                 }.toString()
             )
-            runCatching {
-                java.nio.file.Files.move(
-                    temporary.toPath(),
-                    target.toPath(),
-                    java.nio.file.StandardCopyOption.ATOMIC_MOVE,
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING
-                )
-            }.getOrElse {
-                if (target.exists()) target.delete()
-                if (!temporary.renameTo(target)) {
-                    target.writeText(temporary.readText())
-                    temporary.delete()
-                }
-            }
         }
     }
 
@@ -107,7 +92,7 @@ class BookDetailCacheStore private constructor(
             if (!legacyFile.isFile) return@withLock
             val root = runCatching { JSONObject(legacyFile.readText()) }.getOrNull() ?: return@withLock
             root.remove(key)
-            legacyFile.writeText(root.toString())
+            legacyFile.writeDurableText(root.toString())
         }
     }
 

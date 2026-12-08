@@ -64,7 +64,7 @@ class CatalogSnapshotStore(context: Context) {
         pages.put(key, payload)
         root.put("version", SNAPSHOT_VERSION)
         file.parentFile?.mkdirs()
-        file.writeText(root.toString())
+        file.writeDurableText(root.toString())
     }
 
     private fun readPage(serverUrl: String, catalog: String, key: String): String? {
