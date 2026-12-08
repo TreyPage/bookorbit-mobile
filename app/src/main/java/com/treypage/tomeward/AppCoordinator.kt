@@ -888,9 +888,6 @@ class AppCoordinator internal constructor(
                     serverUrl = serverUrl,
                     providerId = providerId,
                     displayName = serverName.trim().ifBlank { serverUrl },
-                    selectedLibraryId = serverProfileStore?.readAll()?.firstOrNull {
-                        it.id == targetProfileId && serverUrlsMatch(it.serverUrl, serverUrl) && it.providerId == providerId
-                    }?.selectedLibraryId,
                     lastUsedAtMillis = System.currentTimeMillis()
                 )
             )
