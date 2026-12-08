@@ -408,21 +408,21 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
     var showMetadataHealth by remember { mutableStateOf(false) }
     var showChapterAssist by remember { mutableStateOf(false) }
     if (showMetadataHealth) {
-        NativeMetadataHealthDialog(api, onClose = { showMetadataHealth = false })
+        NativeMetadataHealthDialog(api, onClose = { showMetadataHealth = false }, embedded = embedded)
         return
     }
     if (showChapterAssist) {
-        NativeChapterAssistDialog(api, onClose = { showChapterAssist = false })
+        NativeChapterAssistDialog(api, onClose = { showChapterAssist = false }, embedded = embedded)
         return
     }
     var showReview by remember { mutableStateOf(false) }
     var showChapterReview by remember { mutableStateOf(false) }
     if (showChapterReview) {
-        NativeChapterReviewDialog(api, onClose = { showChapterReview = false })
+        NativeChapterReviewDialog(api, onClose = { showChapterReview = false }, embedded = embedded)
         return
     }
     if (showReview) {
-        NativeVerificationReviewDialog(api, onClose = { showReview = false }, canEdit = capabilities?.verificationEdit != false)
+        NativeVerificationReviewDialog(api, onClose = { showReview = false }, canEdit = capabilities?.verificationEdit != false, embedded = embedded)
         return
     }
     val scope = rememberCoroutineScope()
@@ -622,7 +622,7 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
 }
 
 @Composable
-private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> Unit, canEdit: Boolean = true) {
+private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> Unit, canEdit: Boolean = true, embedded: Boolean = false) {
     val scope = rememberCoroutineScope()
     var page by remember { mutableIntStateOf(1) }
     var revision by remember { mutableIntStateOf(0) }
@@ -645,7 +645,7 @@ private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> 
             error = true
         } finally { busy = false }
     }
-    NativeServerDialog(stringResource(R.string.native_review_title), onClose) {
+    NativeServerPageContainer(stringResource(R.string.native_review_title), onClose, onClose, embedded) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = allFiles, enabled = !busy, onCheckedChange = { allFiles = it; page = 1 })
             Text(stringResource(R.string.native_review_all_files))
@@ -768,7 +768,7 @@ private fun NativeVerificationReviewDialog(api: NativeServerApi, onClose: () -> 
 
 
 @Composable
-private fun NativeChapterReviewDialog(api: NativeServerApi, onClose: () -> Unit) {
+private fun NativeChapterReviewDialog(api: NativeServerApi, onClose: () -> Unit, embedded: Boolean = false) {
     val scope = rememberCoroutineScope()
     var page by remember { mutableIntStateOf(1) }
     var revision by remember { mutableIntStateOf(0) }
@@ -783,7 +783,7 @@ private fun NativeChapterReviewDialog(api: NativeServerApi, onClose: () -> Unit)
         catch (failure: Exception) { failure.rethrowCancellation(); error = true }
         finally { busy = false }
     }
-    NativeServerDialog(stringResource(R.string.native_chapter_review), onClose) {
+    NativeServerPageContainer(stringResource(R.string.native_chapter_review), onClose, onClose, embedded) {
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (error) Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -837,7 +837,7 @@ private fun nativeMetadataIssueRes(issue: String): Int = when (issue) {
 }
 
 @Composable
-private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit) {
+private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit, embedded: Boolean = false) {
     val scope = rememberCoroutineScope()
     var issue by remember { mutableStateOf("all") }
     var page by remember { mutableIntStateOf(1) }
@@ -862,7 +862,7 @@ private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit
         catch (failure: Exception) { failure.rethrowCancellation(); error = true }
         finally { busy = false }
     }
-    NativeServerDialog(stringResource(R.string.native_metadata_health), onClose) {
+    NativeServerPageContainer(stringResource(R.string.native_metadata_health), onClose, onClose, embedded) {
         Box {
             OutlinedButton(enabled = !busy && !detailBusy, onClick = { expanded = true }) {
                 Text(stringResource(nativeMetadataIssueRes(issue)))
@@ -954,7 +954,7 @@ private fun NativeMetadataHealthDialog(api: NativeServerApi, onClose: () -> Unit
 }
 
 @Composable
-private fun NativeChapterAssistDialog(api: NativeServerApi, onClose: () -> Unit) {
+private fun NativeChapterAssistDialog(api: NativeServerApi, onClose: () -> Unit, embedded: Boolean = false) {
     val scope = rememberCoroutineScope()
     var bookId by remember { mutableStateOf("") }
     var points by remember { mutableStateOf("0") }
@@ -963,7 +963,7 @@ private fun NativeChapterAssistDialog(api: NativeServerApi, onClose: () -> Unit)
     var error by remember { mutableStateOf(false) }
     var results by remember { mutableStateOf<JSONObject?>(null) }
     var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    NativeServerDialog(stringResource(R.string.native_chapter_assist), onClose) {
+    NativeServerPageContainer(stringResource(R.string.native_chapter_assist), onClose, onClose, embedded) {
         Text(stringResource(R.string.native_metadata_review_only))
         OutlinedTextField(value = bookId, onValueChange = { bookId = it; results = null }, enabled = !busy,
             label = { Text(stringResource(R.string.native_metadata_book_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
