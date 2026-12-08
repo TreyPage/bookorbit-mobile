@@ -3,6 +3,7 @@ package com.treypage.tomeward
 import com.treypage.tomeward.provider.*
 
 import android.content.Context
+import kotlinx.coroutines.CancellationException
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 
@@ -18,6 +19,9 @@ internal class AnnotationMutationSyncWorker(
                 SyncAttemptResult.Unsupported -> Result.success()
                 SyncAttemptResult.TransientFailure -> Result.retry()
             }
-        }.getOrElse { Result.retry() }
+        }.getOrElse { error ->
+            if (error is CancellationException) throw error
+            Result.retry()
+        }
     }
 }
