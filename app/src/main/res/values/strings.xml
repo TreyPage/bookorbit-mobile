@@ -236,4 +236,8 @@
     <string name="local_health_unindexed">Unindexed media files: %1$d</string>
     <string name="local_health_unresolved">Authenticated storage identity is unresolved.</string>
     <string name="local_health_excluded_warning">Excluded records are not checked for duplicates or eligible for removal.</string>
+    <string name="native_chapter_pick_book">Select audiobook</string>
+    <string name="native_chapter_search_query">Title or author</string>
+    <string name="native_chapter_search">Search library</string>
+    <string name="native_chapter_no_books">No audiobooks in these search results. Try a more specific title or author.</string>
 </resources>
