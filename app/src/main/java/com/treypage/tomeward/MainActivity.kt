@@ -13,6 +13,10 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -186,7 +190,7 @@ class MainActivity : ComponentActivity() {
             graph.coordinator.screen.value is AppScreen.Loading
         }
 
-        WindowCompat.setDecorFitsSystemWindows(window, true)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowCompat.getInsetsController(window, window.decorView).apply {
             show(WindowInsetsCompat.Type.statusBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -215,6 +219,7 @@ class MainActivity : ComponentActivity() {
                 LocalLowResourceMode provides appPreferences.lowResourceMode
             ) {
                 TomeWardTheme(themeMode = appPreferences.themeMode) {
+                    Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
                     TomeWardApp(
                         screen = screen,
                         coordinator = graph.coordinator,
@@ -255,6 +260,7 @@ class MainActivity : ComponentActivity() {
                         onOpenReleasePage = ::openGitHubReleasePage,
                         onClearReleaseDownloadState = ::cancelReleaseDownload
                     )
+                    }
                 }
             }
         }
