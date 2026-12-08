@@ -10677,13 +10677,13 @@ private fun LocalDownloadHealthDialog(serverUrl: String, onClose: () -> Unit) {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text("Check indexed internal downloads for identical files. No files will be deleted.")
                 inventory?.let { report ->
-                    Text("Managed media files: ${report.physical}")
-                    Text("Complete records in verified scopes: ${report.accessible}")
-                    Text("Excluded records (unverified scope): ${report.excluded}")
-                    Text("Missing indexed internal files: ${report.missing}")
-                    Text("Unindexed media files: ${report.unindexed}")
-                    if (!report.identityResolved) Text("Authenticated storage identity is unresolved.")
-                    if (report.excluded > 0) Text("Excluded records are not checked for duplicates or eligible for removal.")
+                    Text(stringResource(R.string.local_health_physical, report.physical))
+                    Text(stringResource(R.string.local_health_verified, report.accessible))
+                    Text(stringResource(R.string.local_health_excluded, report.excluded))
+                    Text(stringResource(R.string.local_health_missing, report.missing))
+                    Text(stringResource(R.string.local_health_unindexed, report.unindexed))
+                    if (!report.identityResolved) Text(stringResource(R.string.local_health_unresolved))
+                    if (report.excluded > 0) Text(stringResource(R.string.local_health_excluded_warning))
                 }
                 if (scanning) Text("Checking file checksums…")
                 if (failed) Text("Unable to complete the scan.")
