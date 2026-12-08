@@ -100,8 +100,20 @@ internal class AuthenticatedAccountScopeStore(context: Context) {
                 editor.putString(equivalentBindingKey, selectedScope)
             }
         }
+        if (providerId == PROVIDER_TOMEWARD || providerId == "bookorbit") {
+            val legacy = (equivalentPrincipals.filter(::isStableAuthoritativePrincipal) + normalizedPrincipal)
+                .filter(::isStableAuthoritativePrincipal)
+                .map { authenticatedAccountScope("bookorbit", it) }.toSet()
+            editor.putStringSet("brand_aliases_${key(profileId)}_$selectedScope", legacy)
+        }
         check(editor.commit()) { "Unable to persist authenticated account identity." }
         selectedScope
+    }
+
+    /** Legacy identity is derived only from the currently authenticated stable principal. */
+    fun legacyBrandAccountScopes(profileId: String): Set<String> = synchronized(monitor) {
+        val active = preferences.getString(key(profileId), null) ?: return@synchronized emptySet()
+        preferences.getStringSet("brand_aliases_${key(profileId)}_$active", emptySet()).orEmpty().toSet()
     }
 
     /** Removes the active selection while preserving the binding for a later sign-in. */
