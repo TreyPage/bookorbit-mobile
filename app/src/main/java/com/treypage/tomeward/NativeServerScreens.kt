@@ -444,11 +444,15 @@ internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabi
             else failures[tool] = true
         }
     }
-    LaunchedEffect(api, lifecycle, tools, capabilities) {
+    val dashboardVisible = !showMetadataHealth && !showChapterAssist && !showReview && !showChapterReview
+    LaunchedEffect(api, lifecycle, tools, capabilities, dashboardVisible, notifyCompletion) {
+        if (!dashboardVisible && !notifyCompletion) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 lock.withLock { tools.filter { unsupported[it] != true && (it != NativeTool.VERIFICATION || capabilities?.verificationStatus != false) }.forEach { refresh(it) } }
-                delay(if (states.any { (tool, state) -> nativeToolIsRunning(tool, state) }) 5000 else 20000)
+                val lowResource = AppPreferencesStore(context).read().lowResourceMode
+                val running = states.any { (tool, state) -> nativeToolIsRunning(tool, state) }
+                delay(nativeToolPollInterval(running, lowResource))
             }
         }
     }
