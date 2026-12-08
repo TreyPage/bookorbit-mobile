@@ -10637,6 +10637,54 @@ private fun DownloadTransferRowItem(
 }
 
 @Composable
+private fun LocalDownloadHealthDialog(serverUrl: String, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var scanning by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var results by remember { mutableStateOf<List<List<DownloadRecord>>?>(null) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Local Library Health") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text("Check indexed internal downloads for identical files. No files will be deleted.")
+                if (scanning) Text("Checking file checksums…")
+                if (failed) Text("Unable to complete the scan.")
+                results?.let { groups ->
+                    val bytes = groups.sumOf { group -> group.drop(1).sumOf { it.sizeBytes ?: 0L } }
+                    Text("${groups.size} duplicate groups · ${bytes / (1024L * 1024L)} MiB redundant")
+                    groups.forEach { group ->
+                        Text("${group.first().title} — ${group.size} identical copies")
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = !scanning, onClick = {
+                scanning = true
+                failed = false
+                results = null
+                scope.launch {
+                    try {
+                        results = withContext(Dispatchers.IO) {
+                            DownloadStore(context).findIdenticalDownloads(serverUrl)
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        failed = true
+                    } finally {
+                        scanning = false
+                    }
+                }
+            }) { Text("Scan") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("Close") } }
+    )
+}
+
+@Composable
 private fun LocalBooksScreen(
     state: BrowserState,
     modifier: Modifier,
@@ -10656,6 +10704,9 @@ private fun LocalBooksScreen(
     appPreferences: AppPreferences,
     onAppPreferencesChange: (AppPreferences) -> Unit
 ) {
+    val auditContext = LocalContext.current
+    val auditProfile = ServerProfileStore(auditContext).active()
+    var showHealth by remember(auditProfile?.id) { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
     var reloadKey by remember { mutableIntStateOf(0) }
     val books by produceState<List<BookSummary>?>(initialValue = null, state.localBooksRevision, reloadKey) {
@@ -10700,6 +10751,9 @@ private fun LocalBooksScreen(
             .testTag("local_books_pull_to_refresh")
     ) {
     Column(modifier = Modifier.fillMaxSize()) {
+        if (auditProfile != null) {
+            TextButton(onClick = { showHealth = true }) { Text("Local Library Health") }
+        }
         if (transferRows.isNotEmpty()) {
             DownloadTransfersSection(
                 rows = transferRows,
@@ -10742,6 +10796,9 @@ private fun LocalBooksScreen(
             )
         }
     }
+    }
+    if (showHealth && auditProfile != null) {
+        LocalDownloadHealthDialog(auditProfile.serverUrl, onClose = { showHealth = false })
     }
     if (showFilter) {
         BookFilterSheet(
