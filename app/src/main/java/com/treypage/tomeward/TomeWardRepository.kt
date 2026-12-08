@@ -1629,7 +1629,6 @@ class TomeWardRepository(private val context: Context) : TomeWardDataSource, Pro
 
     override suspend fun loadLocalBooks(): List<BookSummary> = withContext(Dispatchers.IO) {
         val serverUrl = getServerUrl().orEmpty()
-        val downloads = downloadStore.readAll(serverUrl)
         val catalogBooks = libraryCatalogStore.readAllBooks(serverUrl)
         val snapshotBooks = catalogBooks.ifEmpty {
             browserSnapshotStore.read(serverUrl)
@@ -1638,6 +1637,7 @@ class TomeWardRepository(private val context: Context) : TomeWardDataSource, Pro
                 ?.flatten()
                 .orEmpty()
         }
+        val downloads = downloadStore.reconcileBookIds(serverUrl, snapshotBooks)
         val localAccess = LocalDownloadAccess(context)
         downloads
             .filter { it.status == DownloadRecordStatus.COMPLETE && localAccess.exists(it.localPath) }

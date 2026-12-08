@@ -153,6 +153,25 @@ class DownloadStore private constructor(
     private fun DownloadAttempt.inScope(serverUrl: String, storageScopeId: String): Boolean =
         this.serverUrl == serverUrl && this.storageScopeId == storageScopeId
 
+    /** Reconcile only an unambiguous file identity within the active account. */
+    suspend fun reconcileBookIds(serverUrl: String, books: List<BookSummary>): List<DownloadRecord> = mutex.withLock {
+        val scope = currentScopeOrNull(serverUrl) ?: return@withLock emptyList()
+        val records = readSanitizedUnlocked(serverUrl, scope)
+        val byFile = books.filter { !it.fileId.isNullOrBlank() }.groupBy { it.fileId }
+        val updated = records.map { record ->
+            if (!record.inScope(serverUrl, scope) || record.status != DownloadRecordStatus.COMPLETE) record
+            else {
+                val matches = byFile[record.fileId].orEmpty().filter {
+                    it.libraryId == record.libraryId && it.mediaKind == record.mediaKind
+                }.distinctBy { it.id }
+                val match = matches.singleOrNull()
+                if (match != null && match.id != record.bookId) record.copy(bookId = match.id) else record
+            }
+        }
+        if (updated != records) writeUnlocked(updated)
+        updated.filter { it.inScope(serverUrl, scope) }
+    }
+
     suspend fun save(record: DownloadRecord) = mutex.withLock {
         val scopedRecord = record.copy(storageScopeId = usableScope(
             record.storageScopeId.ifBlank { currentScope(record.serverUrl) }
