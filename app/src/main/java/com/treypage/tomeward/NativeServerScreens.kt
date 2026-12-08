@@ -319,10 +319,14 @@ internal fun NativeRequestsDialog(api: NativeServerApi, onClose: () -> Unit, ima
                                         if (remaining.isNotEmpty()) {
                                             api.submit(candidate, remaining, language)
                                             submitted = remaining
-                                            availabilityRevision++
                                         }
+                                        availabilityRevision++
                                     } catch (failure: Exception) {
                                         failure.rethrowCancellation()
+                                        // A failed response does not prove the server rejected the request.
+                                        // Require a fresh availability check before another submission.
+                                        availability = emptyMap()
+                                        availabilityRevision++
                                         error = true
                                     } finally { busy = false }
                                 }
