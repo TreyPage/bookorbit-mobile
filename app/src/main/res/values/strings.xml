@@ -128,7 +128,7 @@
     <string name="management_webview_unsupported">This WebView does not support isolated profiles. Update Android System WebView to use server management.</string>
     <string name="management_external_blocked">Navigation outside the configured server is blocked.</string>
     <string name="native_requests_title">Requests</string>
-    <string name="native_tools_title">AI &amp; library tools</string>
+    <string name="native_tools_title">Server activity</string>
     <string name="native_request_title">Book title</string>
     <string name="native_request_author">Author</string>
     <string name="native_request_isbn">ISBN</string>
@@ -240,4 +240,6 @@
     <string name="native_chapter_search_query">Title or author</string>
     <string name="native_chapter_search">Search library</string>
     <string name="native_chapter_no_books">No audiobooks in these search results. Try a more specific title or author.</string>
+    <string name="native_monitor_description">Live, read-only status of server background jobs. Manage jobs and review results on the server.</string>
+    <string name="native_monitor_stale">Last known status (refresh failed)</string>
 </resources>
