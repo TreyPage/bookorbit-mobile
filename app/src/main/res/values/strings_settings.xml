@@ -237,8 +237,8 @@
     <!-- About screen -->
     <string name="settings_about_eyebrow">About</string>
     <string name="settings_about_title">TomeWard Mobile</string>
-    <string name="settings_about_intro">An independent native Android reader and audiobook player for supported library servers.</string>
-    <string name="settings_about_description">TomeWard Mobile is the native companion to TomeWard, with reading, listening, downloads, offline support, requests and library tools.</string>
+    <string name="settings_about_intro">Your library. Under your control.</string>
+    <string name="settings_about_description">TomeWard Server manages acquisition, organization and background verification of your personal library. TomeWard Mobile is its distraction-free companion for discovering, requesting, downloading, reading and listening to books, even offline. Server Activity lets you monitor background work without administering the library from your phone or tablet.</string>
     <string name="settings_about_build_info">Build information</string>
     <string name="settings_about_version">Version %1$s (%2$d)</string>
     <string name="settings_about_connected_server">Connected server</string>
@@ -247,19 +247,21 @@
     <string name="settings_about_up_to_date">You are up to date.</string>
     <string name="settings_about_update_available">An update is available.</string>
     <string name="settings_about_update_error">Unable to check for updates.</string>
-    <string name="settings_about_not_official">Independent community project</string>
-    <string name="settings_about_not_official_body">Modified from Tomeward Reader on December 5, 2026. Not an official Tomeward or TomeWard release. Distributed under GPLv3, without warranty. Original copyright and third-party notices remain applicable.</string>
+    <string name="settings_about_not_official">Open-source project</string>
+    <string name="settings_about_not_official_body">TomeWard is an independent project built on open-source foundations. The server builds on BookOrbit and the Android client builds on Lagrange Reader. Distributed under GPLv3 without warranty; original copyright and third-party notices remain applicable.</string>
     <string name="settings_about_acknowledgements">Acknowledgements</string>
-    <string name="settings_about_acknowledgements_body">Thanks to the Tomeward Reader and TomeWard maintainers and contributors, the Readium Foundation, and the Android and Kotlin open-source communities.</string>
-    <string name="settings_about_acknowledgements_libraries">The app uses TomeWard, Readium, AndroidX, Jetpack Compose, Kotlin, Media3, OkHttp, Room, and other open-source libraries. Their respective licenses and notices remain authoritative.</string>
+    <string name="settings_about_acknowledgements_body">Thanks to the BookOrbit and Lagrange Reader maintainers and contributors for the foundations of TomeWard, and to the Readium Foundation and Android and Kotlin open-source communities.</string>
+    <string name="settings_about_acknowledgements_libraries">TomeWard Mobile uses Readium, AndroidX, Jetpack Compose, Kotlin, Media3, OkHttp, Room and other open-source libraries. Their respective licenses and notices remain authoritative.</string>
     <string name="settings_about_project_links">Project links</string>
     <string name="settings_about_link_github">TomeWard Mobile source code</string>
-    <string name="settings_about_link_tomeward">TomeWard on GitHub</string>
+    <string name="settings_about_link_tomeward">TomeWard Server on GitHub</string>
     <string name="settings_about_link_readium">Readium Foundation</string>
     <string name="settings_about_link_license">GPLv3 license</string>
     <string name="settings_about_link_notices">Third-party notices</string>
-    <string name="settings_about_link_upstream">Original Tomeward Reader project</string>
+    <string name="settings_about_link_upstream">Lagrange Reader (original mobile project)</string>
     <string name="settings_about_debug_updates">Automatic and manual release checks are disabled in debug builds.</string>
     <string name="settings_reading_focus">Reading focus mode</string>
     <string name="settings_reading_focus_summary">Hide server management while keeping native browsing, reading, listening and downloads available.</string>
+    <string name="settings_external_link_unavailable">No browser available. Link copied to clipboard.</string>
+    <string name="settings_external_link_failed">Unable to open this link.</string>
 </resources>
