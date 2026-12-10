@@ -1,8 +1,6 @@
 package com.treypage.tomeward
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
@@ -157,13 +155,7 @@ class MainActivity : ComponentActivity() {
             .appendPath("tag")
             .appendPath(update.tagName)
             .build()
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, releaseUri))
-        } catch (_: ActivityNotFoundException) {
-            releaseDownloadState.value = releaseDownloadState.value.copy(
-                errorMessage = getString(R.string.release_download_browser_unavailable)
-            )
-        }
+        openExternalWebLink(this, releaseUri.toString())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
