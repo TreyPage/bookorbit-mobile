@@ -2,12 +2,12 @@
 
 **Your library. Under your control.**
 
-An offline-first native Android reader and audiobook player, forked from [Tomeward Reader](https://github.com/treypage/tomeward-reader) and developed as the mobile companion to the TomeWard server. Existing TomeWard, Komga, Kavita and Grimmory provider support is retained. Native request submission and AI/library tools are available on compatible TomeWard servers.
+An offline-first native Android reader and audiobook player, built on [Lagrange Reader](https://github.com/van-geaux/lagrange-reader) and developed as the mobile companion to the TomeWard server. Existing TomeWard, Komga, Kavita and Grimmory provider support is retained. Native request submission and read-only Server Activity monitoring are available on compatible TomeWard servers. Library administration stays on the server.
 
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
 [![Build](https://img.shields.io/github/actions/workflow/status/TreyPage/tomeward-mobile/android-debug.yml?branch=main&label=build)](https://github.com/TreyPage/tomeward-mobile/actions/workflows/android-debug.yml)
 
-This is an unofficial modified version of Tomeward Reader, not an official Tomeward or TomeWard release. Original copyright and license notices are retained. Screenshots and detailed provider documentation below originate from the upstream project and may show its branding. Report fork-specific issues in the [TomeWard Mobile issue tracker](https://github.com/TreyPage/tomeward-mobile/issues).
+TomeWard is an independent open-source project: the server builds on BookOrbit and the mobile app builds on Lagrange Reader. Original copyright and license notices are retained. Screenshots and detailed provider documentation below originate from the upstream project and may show its branding. Report fork-specific issues in the [TomeWard Mobile issue tracker](https://github.com/TreyPage/tomeward-mobile/issues).
 
 ## Screenshots
 
@@ -50,7 +50,7 @@ Use TomeWard Mobile if you have:
 - an Android phone or tablet running Android 8.0 (API 26) or newer;
 - books, comics, PDFs, or audiobooks that you want available away from the server.
 
-TomeWard Mobile is not a standalone ebook reader and does not provide a TomeWard, Komga, or Kavita server. If you do not already have server access, start with the [TomeWard project](https://github.com/TomeWard), [Komga](https://komga.org/), or [Kavita](https://www.kavitareader.com/).
+TomeWard Mobile is not a standalone ebook reader and does not provide a TomeWard, Komga, or Kavita server. If you do not already have server access, start with the [TomeWard Server](https://github.com/TreyPage/tomeward), [Komga](https://komga.org/), or [Kavita](https://www.kavitareader.com/).
 
 ## Get started
 
