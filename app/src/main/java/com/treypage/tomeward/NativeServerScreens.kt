@@ -408,224 +408,73 @@ private fun NativeToolStatus(tool: NativeTool, state: JSONObject) {
 
 @Composable
 internal fun NativeToolsDialog(api: NativeServerApi, onClose: () -> Unit, capabilities: NativeServerCapabilities? = null, embedded: Boolean = false) {
-    val tools = capabilities?.tools ?: NativeTool.entries.toList()
-    var showMetadataHealth by remember(api) { mutableStateOf(false) }
-    var showChapterAssist by remember(api) { mutableStateOf(false) }
-    var showReview by remember(api) { mutableStateOf(false) }
-    var showChapterReview by remember(api) { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+    val tools = (capabilities?.tools ?: NativeTool.entries.toList()).filter {
+        it != NativeTool.VERIFICATION || capabilities?.verificationStatus != false
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val context = LocalContext.current
-    var notifyCompletion by remember { mutableStateOf(false) }
-    val unsupported = remember(api) { mutableStateMapOf<NativeTool, Boolean>() }
-    val completionKeys = remember(api) { mutableStateMapOf<NativeTool, String>() }
     val states = remember(api) { mutableStateMapOf<NativeTool, JSONObject>() }
     val failures = remember(api) { mutableStateMapOf<NativeTool, Boolean>() }
-    val lock = remember { Mutex() }
-    var busy by remember { mutableStateOf<NativeTool?>(null) }
-    var providerHealth by remember { mutableStateOf<JSONObject?>(null) }
-    var schedule by remember { mutableStateOf<JSONObject?>(null) }
-    var confirmControl by remember { mutableStateOf<String?>(null) }
+    val unsupported = remember(api) { mutableStateMapOf<NativeTool, Boolean>() }
+    var refreshRevision by remember(api) { mutableIntStateOf(0) }
+    var refreshing by remember(api) { mutableStateOf(false) }
 
-    suspend fun refresh(tool: NativeTool) {
-        try {
-            val previous = states[tool]
-            val next = api.status(tool)
-            states[tool] = next
-            failures[tool] = false
-            val completion = nativeToolCompletion(tool, previous, next)
-            if (notifyCompletion && completion != null && completionKeys[tool] != completion.key) {
-                completionKeys[tool] = completion.key
-                postNativeToolNotification(context, tool.labelRes(), completion.failed)
-            }
-        } catch (failure: Exception) {
-            failure.rethrowCancellation()
-            if (failure is HttpRequestException && (failure.code == 404 || failure.code == 405)) unsupported[tool] = true
-            else failures[tool] = true
-        }
-    }
-    val dashboardVisible = !showMetadataHealth && !showChapterAssist && !showReview && !showChapterReview
-    LaunchedEffect(api, lifecycle, tools, capabilities, dashboardVisible, notifyCompletion) {
-        if (!dashboardVisible && !notifyCompletion) return@LaunchedEffect
+    LaunchedEffect(api, lifecycle, tools, refreshRevision) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                lock.withLock { tools.filter { unsupported[it] != true && (it != NativeTool.VERIFICATION || capabilities?.verificationStatus != false) }.forEach { refresh(it) } }
-                val lowResource = AppPreferencesStore(context).read().lowResourceMode
-                val running = states.any { (tool, state) -> nativeToolIsRunning(tool, state) }
-                delay(nativeToolPollInterval(running, lowResource))
-            }
-        }
-    }
-    val toolsListState = rememberLazyListState()
-    if (showMetadataHealth) {
-        NativeMetadataHealthDialog(api, onClose = { showMetadataHealth = false }, embedded = embedded, canAssist = capabilities?.chapterAssist == true)
-        return
-    }
-    if (showChapterAssist) {
-        NativeChapterAssistDialog(api, onClose = { showChapterAssist = false }, embedded = embedded)
-        return
-    }
-    if (showChapterReview) {
-        NativeChapterReviewDialog(api, onClose = { showChapterReview = false }, embedded = embedded)
-        return
-    }
-    if (showReview) {
-        NativeVerificationReviewDialog(api, onClose = { showReview = false }, canEdit = capabilities?.verificationEdit != false, embedded = embedded)
-        return
-    }
-    NativeServerPageContainer(stringResource(R.string.native_tools_title), onClose, onClose, embedded) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = notifyCompletion, onCheckedChange = { notifyCompletion = it })
-            Text(stringResource(R.string.native_tool_notify_visible), modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall)
-        }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = toolsListState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (capabilities?.metadataHealth == true) item {
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(stringResource(R.string.native_metadata_health), style = MaterialTheme.typography.titleMedium)
-                        TextButton(onClick = { showMetadataHealth = true }) { Text(stringResource(R.string.native_metadata_open)) }
-                    }
-                }
-            }
-            if (capabilities?.chapterAssist == true) item {
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(stringResource(R.string.native_chapter_assist), style = MaterialTheme.typography.titleMedium)
-                        TextButton(onClick = { showChapterAssist = true }) { Text(stringResource(R.string.native_metadata_open)) }
-                    }
-                }
-            }
-            items(tools) { tool ->
-                val state = states[tool]
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(tool.labelRes()), style = MaterialTheme.typography.titleMedium)
-                        if (unsupported[tool] == true) {
-                            Text(stringResource(R.string.native_tool_unsupported), style = MaterialTheme.typography.bodySmall)
-                            return@Column
-                        }
-                        if (state != null) NativeToolStatus(tool, state)
-                        if (failures[tool] == true) Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
-                        val canReadStatus = tool != NativeTool.VERIFICATION || capabilities?.verificationStatus != false
-                        val canStart = tool != NativeTool.VERIFICATION || capabilities?.verificationControls != false
-                        if (canReadStatus && state == null && failures[tool] != true) LinearProgressIndicator(Modifier.fillMaxWidth())
-                        if (canStart) Button(enabled = busy == null && state != null && failures[tool] != true &&
-                            nativeToolCanStart(tool, state), onClick = {
-                            busy = tool
-                            scope.launch {
-                                try {
-                                    lock.withLock {
-                                        api.start(tool)
-                                        refresh(tool)
-                                    }
-                                } catch (failure: Exception) {
-                                    failure.rethrowCancellation()
-                                    failures[tool] = true
-                                } finally { busy = null }
-                            }
-                        }) { Text(stringResource(R.string.native_tool_run)) }
-                        if (canReadStatus) TextButton(enabled = busy == null, onClick = {
-                            busy = tool
-                            scope.launch {
-                                try { lock.withLock { refresh(tool) } }
-                                finally { busy = null }
-                            }
-                        }) { Text(stringResource(R.string.native_tool_refresh)) }
-                        if (tool == NativeTool.VERIFICATION) {
-                            if (capabilities?.verificationReview != false) TextButton(enabled = busy == null,
-                                onClick = { showReview = true }) { Text(stringResource(R.string.native_review_title)) }
-                            if (canStart && state?.has("paused") == true) {
-                                val action = if (state.optBoolean("paused")) "resume" else "pause"
-                                TextButton(enabled = busy == null, onClick = { confirmControl = action }) {
-                                    Text(stringResource(if (action == "pause") R.string.native_tool_pause else R.string.native_tool_resume))
-                                }
-                                if (state.optInt("errors") > 0) TextButton(enabled = busy == null, onClick = { confirmControl = "retry" }) {
-                                    Text(stringResource(R.string.native_tool_retry))
-                                }
-                                if (nativeToolIsRunning(tool, state) || state.optInt("queued") > 0) {
-                                    TextButton(enabled = busy == null, onClick = { confirmControl = "cancel" }) {
-                                        Text(stringResource(R.string.native_tool_cancel))
-                                    }
-                                }
-                            }
-                            if (canReadStatus) TextButton(enabled = busy == null, onClick = {
-                                busy = tool
-                                scope.launch {
-                                    try {
-                                        providerHealth = api.verificationProviders()
-                                        schedule = api.verificationSchedule()
-                                    } catch (failure: Exception) {
-                                        failure.rethrowCancellation()
-                                        failures[tool] = true
-                                    } finally { busy = null }
-                                }
-                            }) { Text(stringResource(R.string.native_tool_diagnostics)) }
-                            providerHealth?.let { health ->
-                                listOf("ai" to R.string.native_tool_ai_provider, "transcription" to R.string.native_tool_transcription).forEach { (key, label) ->
-                                    health.optJSONObject(key)?.let { provider ->
-                                        val statusRes = when {
-                                            !provider.optBoolean("configured", true) -> R.string.native_tool_not_configured
-                                            provider.isNull("healthy") -> R.string.native_tool_unknown
-                                            provider.optBoolean("healthy") -> R.string.native_tool_healthy
-                                            else -> R.string.native_status_failed
-                                        }
-                                        Text(stringResource(R.string.native_request_availability, stringResource(label), stringResource(statusRes)))
-                                    }
-                                }
-                            }
-                            schedule?.let {
-                                if (it.optBoolean("enabled")) Text(stringResource(R.string.native_tool_schedule,
-                                    it.optString("startTime"), it.optString("endTime"), it.optInt("batchSize")))
-                                else Text(stringResource(R.string.native_tool_schedule_disabled))
-                            }
-                        }
-                        if (tool == NativeTool.CHAPTERS) {
-                            TextButton(enabled = busy == null && state != null,
-                                onClick = { showChapterReview = true }) { Text(stringResource(R.string.native_chapter_review)) }
-                            if ((state?.optInt("queued") ?: 0) > 0) TextButton(enabled = busy == null,
-                                onClick = { confirmControl = "chapter_cancel" }) { Text(stringResource(R.string.native_chapter_cancel_queued)) }
-                            if (nativeFinishedChapterCount(state) > 0 && state?.let { !nativeToolIsRunning(tool, it) } == true)
-                                TextButton(enabled = busy == null, onClick = { confirmControl = "chapter_clear" }) {
-                                    Text(stringResource(R.string.native_chapter_clear_finished))
-                                }
-                        }
-                    }
-                }
-            }
-        }
-        confirmControl?.let { action ->
-            AlertDialog(onDismissRequest = { confirmControl = null },
-                title = { Text(stringResource(R.string.native_tool_confirm)) },
-                text = { Text(stringResource(when (action) {
-                    "pause" -> R.string.native_tool_pause
-                    "resume" -> R.string.native_tool_resume
-                    "retry" -> R.string.native_tool_retry
-                    "chapter_cancel" -> R.string.native_chapter_cancel_queued
-                    "chapter_clear" -> R.string.native_chapter_clear_finished
-                    else -> R.string.native_tool_cancel
-                })) },
-                confirmButton = { TextButton(onClick = {
-                    confirmControl = null
-                    val tool = if (action.startsWith("chapter_")) NativeTool.CHAPTERS else NativeTool.VERIFICATION
-                    busy = tool
-                    scope.launch {
+                refreshing = true
+                try {
+                    tools.filter { unsupported[it] != true }.forEach { tool ->
                         try {
-                            lock.withLock {
-                                when (action) {
-                                    "chapter_cancel" -> api.cancelQueuedChapters()
-                                    "chapter_clear" -> api.clearFinishedChapters()
-                                    else -> api.verificationControl(action)
-                                }
-                                refresh(tool)
-                            }
+                            states[tool] = api.status(tool)
+                            failures[tool] = false
                         } catch (failure: Exception) {
                             failure.rethrowCancellation()
-                            failures[tool] = true
-                        } finally { busy = null }
+                            if (failure is HttpRequestException && failure.code in setOf(403, 404, 405)) {
+                                unsupported[tool] = true
+                                states.remove(tool)
+                            } else {
+                                failures[tool] = true
+                            }
+                        }
                     }
-                }) { Text(stringResource(R.string.native_review_confirm)) } },
-                dismissButton = { TextButton(onClick = { confirmControl = null }) { Text(stringResource(R.string.common_cancel)) } })
+                } finally { refreshing = false }
+                val running = states.any { (tool, state) -> nativeToolIsRunning(tool, state) }
+                delay(nativeToolPollInterval(running, AppPreferencesStore(context).read().lowResourceMode))
+            }
+        }
+    }
+    NativeServerPageContainer(stringResource(R.string.native_tools_title), onClose, onClose, embedded) {
+        Text(stringResource(R.string.native_monitor_description), style = MaterialTheme.typography.bodySmall)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(enabled = !refreshing, onClick = {
+                unsupported.clear()
+                refreshRevision++
+            }) { Text(stringResource(R.string.native_tool_refresh)) }
+            if (refreshing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (tools.isEmpty()) item { Text(stringResource(R.string.native_tool_unsupported)) }
+            items(tools, key = { it.name }) { tool ->
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(stringResource(tool.labelRes()), style = MaterialTheme.typography.titleMedium)
+                        val state = states[tool]
+                        when {
+                            unsupported[tool] == true -> Text(stringResource(R.string.native_tool_unsupported))
+                            failures[tool] == true -> {
+                                Text(stringResource(R.string.native_server_error), color = MaterialTheme.colorScheme.error)
+                                if (state != null) {
+                                    Text(stringResource(R.string.native_monitor_stale), style = MaterialTheme.typography.bodySmall)
+                                    NativeToolStatus(tool, state)
+                                }
+                            }
+                            state != null -> NativeToolStatus(tool, state)
+                            else -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
         }
     }
 }
