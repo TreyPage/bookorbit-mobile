@@ -1313,7 +1313,7 @@ internal fun NativeLibraryBrowserScreen(
     }
     var showProfileMenu by rememberSaveable { mutableStateOf(false) }
     var isSearchOpen by rememberSaveable { mutableStateOf(false) }
-    var libraryTab by rememberSaveable { mutableStateOf(LibraryTab.RECOMMENDED) }
+    var libraryTab by rememberSaveable { mutableStateOf(LibraryTab.BROWSE) }
     var selectedCollection by remember(state.serverUrl, state.profileId) {
         mutableStateOf<BookCollection?>(null)
     }
@@ -1615,11 +1615,11 @@ internal fun NativeLibraryBrowserScreen(
             windowInsets = WindowInsets(0, 0, 0, 0)
         ) {
             MoreMenu(
-                onOptions = openOptions,
-                onStatistics = if (statisticsAvailable) openStatistics else null,
-                onAchievements = if (achievementsAvailable) openAchievements else null,
+                onOptions = { showNativeRequests = false; showNativeTools = false; nativeInitialRequest = null; openOptions() },
+                onStatistics = if (statisticsAvailable) ({ showNativeRequests = false; showNativeTools = false; nativeInitialRequest = null; openStatistics() }) else null,
+                onAchievements = if (achievementsAvailable) ({ showNativeRequests = false; showNativeTools = false; nativeInitialRequest = null; openAchievements() }) else null,
                 onFaq = { showMoreMenu = false; openFaq() },
-                onAbout = openAbout,
+                onAbout = { showNativeRequests = false; showNativeTools = false; nativeInitialRequest = null; openAbout() },
                 onChangeServer = { showMoreMenu = false; openChangeServerEditor() },
                 seriesAvailable = seriesCatalogAvailable,
                 authorsAvailable = authorsAvailable,
@@ -1628,6 +1628,7 @@ internal fun NativeLibraryBrowserScreen(
                 nativeFeatureCheckFailed = nativeServerApi != null && nativeCapabilitiesFailed && !state.isOfflineSnapshot && !appPreferences.readingFocusMode,
                 onNativeRequests = if (nativeServerApi == null || nativeCapabilities?.requestAccess != true || state.isOfflineSnapshot || appPreferences.readingFocusMode) null else ({
                     showMoreMenu = false
+                    showNativeTools = false
                     nativeInitialRequest = null
                     showNativeRequests = true
                 }),
@@ -1638,6 +1639,9 @@ internal fun NativeLibraryBrowserScreen(
                     showNativeTools = true
                 }),
                 onCollections = {
+                    showNativeRequests = false
+                    showNativeTools = false
+                    nativeInitialRequest = null
                     showMoreMenu = false
                     destination = BrowserDestination.COLLECTIONS
                     showLibraryPicker = false
@@ -1650,6 +1654,9 @@ internal fun NativeLibraryBrowserScreen(
                     activeSeriesGenre = null
                 },
                 onSeries = {
+                    showNativeRequests = false
+                    showNativeTools = false
+                    nativeInitialRequest = null
                     showMoreMenu = false
                     selectedBook = null
                     destination = BrowserDestination.SERIES
@@ -1658,6 +1665,9 @@ internal fun NativeLibraryBrowserScreen(
                     selectedSeriesKey = null
                 },
                 onAuthors = {
+                    showNativeRequests = false
+                    showNativeTools = false
+                    nativeInitialRequest = null
                     showMoreMenu = false
                     selectedBook = null
                     destination = BrowserDestination.AUTHORS
@@ -1666,6 +1676,9 @@ internal fun NativeLibraryBrowserScreen(
                     selectedSeriesKey = null
                 },
                 onAnnotations = {
+                    showNativeRequests = false
+                    showNativeTools = false
+                    nativeInitialRequest = null
                     showMoreMenu = false
                     selectedBook = null
                     destination = BrowserDestination.ANNOTATIONS
@@ -1674,6 +1687,9 @@ internal fun NativeLibraryBrowserScreen(
                     selectedSeriesKey = null
                 },
                 onLocalBooks = {
+                    showNativeRequests = false
+                    showNativeTools = false
+                    nativeInitialRequest = null
                     showMoreMenu = false
                     selectedBook = null
                     localBooksLibraryId = null
@@ -2068,14 +2084,15 @@ internal fun NativeLibraryBrowserScreen(
                             closeTools()
                             destination = BrowserDestination.LIBRARY
                             showLibraryPicker = state.selectedLibraryId == null
-                            libraryTab = LibraryTab.RECOMMENDED
+                            libraryTab = LibraryTab.BROWSE
                             selectedCollection = null
                             query = ""
                             selectedBook = null
                             selectedAuthor = null
                             selectedSeriesKey = null
                         },
-                        onMore = { closeRequests(); closeTools(); showMoreMenu = true }
+                        onMore = { showMoreMenu = true },
+                        morePageVisible = requestsVisible || toolsVisible
                     )
                 }
             }
@@ -2661,7 +2678,8 @@ private fun BrowserBottomNavigation(
     destination: BrowserDestination,
     onHome: () -> Unit,
     onLibraries: () -> Unit,
-    onMore: () -> Unit
+    onMore: () -> Unit,
+    morePageVisible: Boolean = false
 ) {
     val colorEink = LocalColorEinkTheme.current
     val itemColors = if (colorEink) {
@@ -2683,21 +2701,21 @@ private fun BrowserBottomNavigation(
         tonalElevation = if (colorEink) 0.dp else NavigationBarDefaults.Elevation
     ) {
         NavigationBarItem(
-            selected = destination == BrowserDestination.HOME,
+            selected = !morePageVisible && destination == BrowserDestination.HOME,
             onClick = onHome,
             icon = { Icon(Icons.Default.Home, contentDescription = null) },
             label = { Text(stringResource(R.string.browse_home)) },
             colors = itemColors
         )
         NavigationBarItem(
-            selected = destination == BrowserDestination.LIBRARY,
+            selected = !morePageVisible && destination == BrowserDestination.LIBRARY,
             onClick = onLibraries,
             icon = { Icon(Icons.Default.LocalLibrary, contentDescription = stringResource(R.string.browse_cd_libraries)) },
             label = { Text(stringResource(R.string.browse_libraries)) },
             colors = itemColors
         )
         NavigationBarItem(
-            selected = destination == BrowserDestination.COLLECTIONS ||
+            selected = morePageVisible || destination == BrowserDestination.COLLECTIONS ||
                 destination == BrowserDestination.SERIES ||
                 destination == BrowserDestination.AUTHORS ||
                 destination == BrowserDestination.LOCAL_BOOKS ||
@@ -8740,7 +8758,7 @@ private fun LibraryContentScreen(
         value = runCatching { localBooksLoader() }.getOrNull()
     }
     LaunchedEffect(tab, state.selectedLibraryId) {
-        if (tab == LibraryTab.BROWSE && state.books.isEmpty() && !state.isCatalogComplete && !state.isCatalogSyncing) {
+        if (state.books.isEmpty() && !state.isCatalogComplete && !state.isCatalogSyncing) {
             onLoadMoreLibraryBooks()
         }
     }
@@ -8871,41 +8889,8 @@ private fun LibraryContentScreen(
         modifier = modifier.fillMaxSize()
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            TabRow(selectedTabIndex = tab.ordinal) {
-                Tab(
-                    selected = tab == LibraryTab.RECOMMENDED,
-                    onClick = { onTabChange(LibraryTab.RECOMMENDED) },
-                    text = { Text(stringResource(R.string.browse_recommended)) }
-                )
-                Tab(
-                    selected = tab == LibraryTab.BROWSE,
-                    onClick = { onTabChange(LibraryTab.BROWSE) },
-                    text = { Text(stringResource(R.string.browse_browse)) }
-                )
-            }
             when (tab) {
-                LibraryTab.RECOMMENDED -> HomeFeed(
-                    state = state,
-                    localOnDeckEnabled = appPreferences.showOnDeckWhenShelfSyncDisabled,
-                    downloadedLocalBooks = downloadedLocalBooks,
-                    modifier = Modifier.weight(1f),
-                    coverLoader = coverLoader,
-                    onBookSelected = onBookSelected,
-                    onSeriesSelected = onSeriesSelected,
-                    onRemoveFromCurrentlyReading = onRemoveFromCurrentlyReading,
-                    onDownload = onDownload,
-                    onCancelDownload = onCancelDownload,
-                    onClearFailedDownload = onClearFailedDownload,
-                    onDeleteLocalCopy = onDeleteLocalCopy,
-                    onMarkAsRead = onMarkAsRead,
-                    onMarkAsUnread = onMarkAsUnread,
-                    onMarkAsStatus = onMarkAsStatus,
-                    onHomeSectionSelected = onHomeSectionSelected,
-                    onLocalBooksSelected = onLocalBooksSelected,
-                    localBooksLibraryId = state.selectedLibraryId,
-                    showHeader = false
-                )
-                LibraryTab.BROWSE -> if (!libraryBookCatalogAvailable) {
+                LibraryTab.RECOMMENDED, LibraryTab.BROWSE -> if (!libraryBookCatalogAvailable) {
                     SeriesCatalogScreen(
                         catalogScope = state.serverUrl to state.profileId,
                         query = "",
