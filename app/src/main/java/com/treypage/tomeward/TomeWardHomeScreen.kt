@@ -1540,12 +1540,7 @@ internal fun NativeLibraryBrowserScreen(
     }
     val openFaq = {
         showProfileMenu = false
-        context.startActivity(
-            Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse("https://github.com/treypage/tomeward-reader/wiki/FAQ")
-            )
-        )
+        openExternalWebLink(context, "https://github.com/TreyPage/tomeward-mobile#readme")
     }
     val openChangeServerEditor = {
         showProfileMenu = false
@@ -7748,7 +7743,7 @@ private fun AboutScreen(
 ) {
     val context = LocalContext.current
     val openLink: (String) -> Unit = { url ->
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        openExternalWebLink(context, url)
     }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -7864,10 +7859,10 @@ private fun AboutScreen(
                 TextButton(onClick = { openLink("https://github.com/TreyPage/tomeward-mobile") }) {
                     Text(stringResource(R.string.settings_about_link_github))
                 }
-                TextButton(onClick = { openLink("https://github.com/treypage/tomeward-reader") }) {
+                TextButton(onClick = { openLink("https://github.com/van-geaux/lagrange-reader") }) {
                     Text(stringResource(R.string.settings_about_link_upstream))
                 }
-                TextButton(onClick = { openLink("https://github.com/tomeward/tomeward") }) {
+                TextButton(onClick = { openLink("https://github.com/TreyPage/tomeward") }) {
                     Text(stringResource(R.string.settings_about_link_tomeward))
                 }
                 TextButton(onClick = { openLink("https://readium.org/") }) {
@@ -13357,8 +13352,7 @@ private fun BookDetailProviderLinks(providerIds: List<BookProviderId>) {
                 Card(
                     modifier = Modifier
                         .clickable {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                            runCatching { context.startActivity(intent) }
+                            openExternalWebLink(context, url)
                         }
                         .semantics { contentDescription = providerPageDescription },
                     colors = CardDefaults.cardColors(
